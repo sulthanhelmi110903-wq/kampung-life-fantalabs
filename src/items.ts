@@ -1,0 +1,16 @@
+export interface Item{n:string;buy?:number;sell?:number;food?:number;water?:number;i:[keyof typeof shapes,string]}
+const shapes={cup:'M6 6h12l-2 15H8zM13 6l3-4',bowl:'M3 11h18c0 6-4 9-9 9s-9-3-9-9zM6 11c1-6 11-6 12 0',bag:'M7 8 9 4h6l-2 4c5 3 7 12 1 13H10c-6-1-4-10 1-13z',
+ leaf:'M4 20C3 8 11 3 21 3c0 11-6 18-17 17z',hoe:'M5 22 16 4M10 3h11l-2 7-5-2z',shovel:'M5 3h6M8 3l6 11M11 14l7-3 2 6c-3 5-8 4-9-3z',can:'M5 10h11v10H5zM16 13l6-5M7 10c0-7 7-7 7 0',
+ rod:'M3 22 18 3l3 3v8c0 4-5 4-5 0',basket:'M3 10h18l-3 11H6zM7 10c0-9 10-9 10 0',fish:'M3 12c5-9 13-7 15 0-2 7-10 9-15 0zM17 12l5-6v12z',worm:'M3 17c4-9 6 4 10-4s6-3 8-7'};
+const it=(n:string,i:Item['i'],o:Partial<Item>={}):Item=>({n,i,...o});
+export const items:Record<string,Item>={
+ teh:it('Es teh',['cup','#d9883a'],{buy:3000,water:40}),kopi:it('Kopi',['cup','#6a4020'],{buy:4000,water:20,food:5}),nasi:it('Nasi bungkus',['bowl','#f4f1e0'],{buy:8000,food:40}),gorengan:it('Gorengan',['bowl','#d9a13b'],{buy:2000,food:15}),
+ ikanbakar:it('Ikan bakar',['fish','#a8602a'],{food:60,sell:14000}),
+ b_padi:it('Benih padi',['bag','#d8c25a'],{buy:3000}),b_cabai:it('Benih cabai',['bag','#d2453a'],{buy:4000}),b_tomat:it('Benih tomat',['bag','#e8693a'],{buy:3500}),b_jagung:it('Benih jagung',['bag','#e8c53a'],{buy:4000}),b_singkong:it('Stek singkong',['bag','#a8805a'],{buy:2500}),
+ padi:it('Padi',['leaf','#e0c040'],{sell:4000,}),cabai:it('Cabai',['leaf','#d2453a'],{sell:5000}),tomat:it('Tomat',['leaf','#e8693a'],{sell:4500}),jagung:it('Jagung',['leaf','#f0cc3a'],{sell:5500}),singkong:it('Singkong',['leaf','#a8805a'],{sell:4000,food:10}),
+ pupuk:it('Pupuk',['bag','#6f9a4a'],{buy:5000}),pakan:it('Pakan ternak',['bag','#b08a5a'],{buy:6000}),
+ cacing:it('Umpan cacing',['worm','#c96a5a'],{buy:1000}),pelet:it('Umpan pelet',['worm','#b08a4a'],{buy:2000}),udang:it('Umpan udang',['worm','#f08a70'],{buy:4000}),
+ lele:it('Lele',['fish','#55606a'],{sell:7000}),nila:it('Nila',['fish','#8aa0a8'],{sell:8000}),mujair:it('Mujair',['fish','#7a8a5a'],{sell:6000}),gabus:it('Gabus',['fish','#6a5a3a'],{sell:12000}),sidat:it('Sidat langka',['fish','#3a6a8a'],{sell:40000}),gurame:it('Gurame emas',['fish','#f0b830'],{sell:45000}),
+ cangkul:it('Cangkul',['hoe','#c8ccd0'],{buy:35000}),sekop:it('Sekop',['shovel','#c8ccd0'],{buy:30000}),penyiram:it('Penyiram',['can','#5aa7d0'],{buy:25000}),pancing:it('Pancing',['rod','#e0b06a'],{buy:30000}),keranjang:it('Keranjang',['basket','#c99a55'],{buy:20000}),karung:it('Karung',['bag','#e0cfa0'],{buy:15000})};
+export const fish=['lele','nila','mujair','gabus','sidat','gurame'];
+export const icon=(k:string)=>{const[s,c]=items[k].i;return `<svg viewBox="0 0 24 24" width="30" height="30"><path d="${shapes[s]}" fill="${['hoe','shovel','rod','worm'].includes(s)?'none':c}" stroke="${['hoe','shovel','rod','worm'].includes(s)?c:'#2a190b'}" stroke-width="${['hoe','shovel','rod','worm'].includes(s)?2.6:1.3}" stroke-linejoin="round" stroke-linecap="round"/></svg>`};

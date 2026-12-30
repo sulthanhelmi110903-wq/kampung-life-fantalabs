@@ -1,0 +1,110 @@
+import Phaser from 'phaser';
+import {items,icon,fish} from './items';
+import {close} from './ui';
+import {tex,dab} from './art';
+import {riverX} from './world';
+import {Save,storeSave} from './save';
+const rp=(n:number)=>'Rp'+n.toLocaleString('id-ID');
+export const lvl=(xp:number)=>1+Math.floor(Math.sqrt(xp/50));
+const crops:Record<string,[number,string]>={padi:[600,'#e0c040'],cabai:[480,'#d2453a'],tomat:[420,'#e8693a'],jagung:[540,'#f0cc3a'],singkong:[720,'#a8805a']};
+type Cell={k?:string;label:string;off?:boolean;fn:()=>void};
+export function sheet(title:string,sub:string,cells:Cell[],buttons:[string,()=>void][]=[]){
+  close();const d=document.createElement('div');d.id='dlg';d.className='panel sheet';d.innerHTML=`<h3>${title}</h3><p>${sub}</p><div class="cells"></div>`;
+  const grid=d.querySelector('.cells')!;
+  for(const c of cells){const b=document.createElement('button');b.className='cell';b.disabled=!!c.off;b.innerHTML=(c.k?icon(c.k):'')+`<span>${c.label}</span>`;b.onclick=()=>{close();c.fn()};grid.append(b)}
+  for(const[l,fn]of[...buttons,['Tutup',()=>{}] as [string,()=>void]]){const b=document.createElement('button');b.className='btn';b.textContent=l;b.onclick=()=>{close();fn()};d.append(b)}
+  document.getElementById('ui')!.append(d);
+}
+export const shops:Record<string,{name:string;sell:string[];buys:string[];bonus?:number}>={
+  warung:{name:'Warung Bu Sri',sell:['teh','kopi','nasi','gorengan'],buys:['ikanbakar']},
+  pasar:{name:'Pasar Desa',sell:['cabai','tomat','singkong'],buys:['padi','cabai','tomat','jagung','singkong',...fish]},
+  tani:{name:'Toko Tani',sell:['b_padi','b_cabai','b_tomat','b_jagung','b_singkong','pupuk','pakan','cangkul','sekop','penyiram','keranjang','karung'],buys:[]},
+  bengkel:{name:'Bengkel Mas Eko',sell:['cangkul','sekop','pancing'],buys:[]},
+  ikan:{name:'Toko Ikan',sell:['pancing','cacing','pelet','udang'],buys:fish,bonus:1.15}};
+const places:[string,number,number][]=[['warung',1360,470],['pasar',1290,790],['tani',1665,470],['bengkel',1280,2265],['ikan',3060,1030]];
+export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
+  const has=(k:string)=>s.inv[k]??0;
+  const add=(k:string,n=1)=>{s.inv[k]=has(k)+n;if(s.inv[k]<=0)delete s.inv[k]};
+  const money=(n:number,why:string)=>{s.money+=n;if(n<0)s.spent-=n;else s.earned+=n;s.log=[`H${s.day} ${why} ${n<0?'-':'+'}${rp(Math.abs(n))}`,...s.log].slice(0,12)};
+  for(const k of['teh','nasi'] as const){if(s[k])add(k,s[k]);s[k]=0}
+  const save=()=>storeSave(s);
+  function shop(id:string){
+    const h=shops[id];
+    if(s.stockDay!==s.day){s.stockDay=s.day;s.stock={}}
+    const cells:Cell[]=h.sell.map(k=>{const left=s.stock[id+k]??(['cangkul','sekop','penyiram','pancing','keranjang','karung'].includes(k)?1:10),price=items[k].buy??Math.round((items[k].sell??0)*1.6);
+      return{k,label:`${items[k].n}<br>Beli ${rp(price)}<br>Stok ${left}`,off:!left||s.money<price,fn:()=>{money(-price,'Beli '+items[k].n);add(k);s.stock[id+k]=left-1;if(k==='cangkul'||k==='pancing')s.dur[k]=100;save();shop(id)}}});
+    for(const k of h.buys)if(has(k)){const price=Math.round(items[k].sell!*(h.bonus??1)*(has('karung')?1.1:1));
+      cells.push({k,label:`${items[k].n} x${has(k)}<br>Jual ${rp(price)}`,fn:()=>{add(k,-1);money(price,'Jual '+items[k].n);s.xp+=2;save();shop(id)}})}
+    sheet(h.name,`Uang ${rp(s.money)} · Modal ${rp(s.spent)} · Pendapatan ${rp(s.earned)} · Selisih ${rp(s.earned-s.spent)}`,cells,
+      id==='bengkel'?[['Perbaiki alat Rp5.000',()=>{if(s.money<5000)return say('Uang kurang.');money(-5000,'Servis alat');s.dur={cangkul:100,pancing:100};save();say('Alat seperti baru.')}]]:[]);
+  }
+  function bag(){
+    const cells:Cell[]=Object.keys(s.inv).filter(k=>items[k]).map(k=>{const t=items[k];return{k,label:`${t.n} x${s.inv[k]}${s.dur[k]!==undefined?`<br>Awet ${s.dur[k]}%`:''}`,fn:()=>sheet(t.n,`Jumlah ${has(k)}`,[],[
+      ...(t.food||t.water?[[t.water?'Minum':'Makan',()=>{add(k,-1);s.food=Math.min(100,s.food+(t.food??0));s.water=Math.min(100,s.water+(t.water??0));save();say(t.n+' memulihkan tenaga.')}] as [string,()=>void]]:[]),
+      ['Buang 1',()=>{add(k,-1);save();bag()}],['Kembali',bag]])}});
+    sheet('Tas',`${rp(s.money)} · Tabungan ${rp(s.bank)}<br>Level ${lvl(s.xp)} · Tani ${lvl(s.farmXp)} · Pancing ${lvl(s.fishXp)} · Air siram ${s.can}/10<br>Misi Panen Padi: ${['belum','berjalan','selesai'][s.quest]}`,cells,[['Riwayat uang',()=>sheet('Riwayat',s.log.join('<br>')||'Belum ada transaksi.',[],[['Kembali',bag]])]]);
+  }
+  const bank=()=>sheet('Koperasi Desa',`Uang ${rp(s.money)} · Tabungan ${rp(s.bank)}`,[],[['Tabung Rp10.000',()=>{if(s.money>=10000){s.money-=10000;s.bank+=10000;s.log=[`H${s.day} Menabung Rp10.000`,...s.log].slice(0,12);save()}bank()}],['Tarik Rp10.000',()=>{if(s.bank>=10000){s.bank-=10000;s.money+=10000;save()}bank()}]]);
+  // lahan
+  if(s.plots.length!==20)s.plots=Array.from({length:20},()=>({t:0,c:'',g:0,w:0,p:0}));
+  const pos=s.plots.map((_,i):[number,number]=>i<12?[660+(i%4)*84,1215+Math.floor(i/4)*84]:[2170+(i%4)*84,1180+Math.floor((i-12)/4)*90]);
+  for(const[k,col]of[['soil0','#9a7444'],['soil1','#6d4726'],['soil2','#46301c']])tex(sc,k,76,70,c=>{c.fillStyle=col;c.beginPath();c.roundRect(2,2,72,66,9);c.fill();c.strokeStyle='#3a2410';c.lineWidth=3;c.stroke();if(k!=='soil0')for(let y=13;y<66;y+=13){c.fillStyle='#0004';c.fillRect(7,y,62,4);c.fillStyle='#fff2';c.fillRect(7,y-3,62,2)}else for(let i=0;i<30;i++)dab(c,8+(i*23)%60,8+(i*17)%54,4,2,'#7a9a3a')});
+  for(const[name,[,col]]of Object.entries(crops))for(let g=0;g<4;g++)tex(sc,`${name}${g}`,70,80,c=>{for(const[x,y]of[[18,66],[50,70],[34,52]]){const h=6+g*11;c.strokeStyle='#4f8a2a';c.lineWidth=3;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-h);c.stroke();for(let j=0;j<=g*2;j++)dab(c,x+(j%2?7:-7),y-4-j*h/(g*2+1),8,4,j%3?'#5f9a30':'#9ccc4a');if(g===3)for(const d of[-6,5]){dab(c,x+d,y-h+(d>0?8:2),4.5,5.5,col);dab(c,x+d-1,y-h+(d>0?6:0),1.5,1.5,'#fff')}}});
+  const soil=pos.map(([x,y])=>sc.add.image(x,y,'soil0').setDepth(1)),plant=pos.map(([x,y])=>sc.add.image(x,y+32,'padi0').setOrigin(.5,1).setDepth(y+10));
+  const stage=(i:number)=>{const p=s.plots[i];return p.c?Math.min(3,Math.floor(p.g/crops[p.c][0]*3)):0};
+  const draw=()=>s.plots.forEach((p,i)=>{soil[i].setTexture(`soil${p.t?(p.w>0?2:1):0}`);plant[i].setVisible(!!p.c);if(p.c)plant[i].setTexture(p.c+stage(i))});
+  draw();
+  const tick=(min:number,rain:boolean)=>{for(const p of s.plots){if(rain&&p.t)p.w=360;if(p.c&&p.w>0)p.g+=Math.min(min,p.w)*(p.p?1.5:1);p.w=Math.max(0,p.w-min)}draw()};
+  const work=(cost:number)=>{if(s.stamina<cost){say('Stamina kurang. Makan atau istirahat.');return false}s.stamina-=cost;return true};
+  function farm(i:number){
+    const p=s.plots[i];
+    if(!p.t){if(!has('cangkul')||!(s.dur.cangkul>0))return say('Butuh cangkul yang layak (bengkel).');if(!work(6))return;p.t=1;s.dur.cangkul-=2;say('Tanah dicangkul.')}
+    else if(!p.c){const seeds=Object.keys(crops).filter(c=>has('b_'+c));if(!seeds.length)return say('Beli benih di Toko Tani.');
+      return sheet('Tanam','Pilih benih',seeds.map(c=>({k:'b_'+c,label:`${items['b_'+c].n} x${has('b_'+c)}`,fn:()=>{if(!work(3))return;add('b_'+c,-1);p.c=c;p.g=0;p.p=0;draw();save();say('Ditanam. Siram agar tumbuh.')}})))}
+    else if(stage(i)===3){if(!work(5))return;const n=2+(has('keranjang')?1:0)+(Math.random()<lvl(s.farmXp)*.08?1:0);add(p.c,n);say(`Panen ${items[p.c].n} x${n}.`);p.c='';p.t=0;p.w=0;s.xp+=10;s.farmXp+=12}
+    else if(p.w<=0){if(!has('penyiram'))return say('Butuh penyiram.');if(!s.can)return say('Penyiram kosong. Isi di sumur atau sungai.');if(!work(2))return;s.can--;p.w=360;s.farmXp+=2;say('Disiram.')}
+    else if(!p.p&&has('pupuk')){add('pupuk',-1);p.p=1;say('Dipupuk. Tumbuh lebih cepat.')}
+    else return sheet(items[p.c].n,`Tumbuh ${Math.min(99,Math.floor(p.g/crops[p.c][0]*100))}% · tanah basah`,[],has('sekop')?[['Cabut dengan sekop',()=>{p.c='';draw();save()}]]:[]);
+    draw();save();
+  }
+  function sleep(){
+    const min=(1440-s.minutes+360)%1440||1440;if(s.minutes+min>=1440)s.day++;s.minutes=360;tick(min,false);
+    s.hp=s.stamina=100;s.food=Math.max(10,s.food-15);s.water=Math.max(10,s.water-20);save();say('Bangun pagi. Badan segar.');
+  }
+  const rest=()=>sheet('Istirahat','Tidur sampai pukul 06.00?',fish.filter(has).map(k=>({k,label:`Bakar ${items[k].n}`,fn:()=>{add(k,-1);add('ikanbakar');save();rest()}})),[['Tidur',sleep]]);
+  function cast(px:number,py:number,dock:boolean){
+    if(!has('pancing')||!(s.dur.pancing>0))return say('Butuh pancing yang layak (toko ikan atau bengkel).');
+    const baits=['cacing','pelet','udang'].filter(has);if(!baits.length)return say('Beli umpan di Toko Ikan.');
+    sheet('Memancing',dock?'Kolam dermaga':'Sungai desa',baits.map(b=>({k:b,label:`${items[b].n} x${has(b)}`,fn:()=>{
+      if(!work(4))return;add(b,-1);s.dur.pancing-=2;
+      const bx=dock?px+110:riverX(py),by=py-(dock?10:0),line=sc.add.graphics().setDepth(4000),bob=sc.add.circle(px,py-60,6,0xd2453a).setStrokeStyle(2,0xffffff).setDepth(4001);
+      sc.tweens.add({targets:bob,x:bx,y:by,duration:600,ease:'Sine.out',onUpdate:()=>{line.clear().lineStyle(1.5,0xffffff,.8).lineBetween(px,py-60,bob.x,bob.y)}});
+      const end=()=>{bob.destroy();line.destroy();save()};
+      sheet('Memancing','Tunggu sampai ikan menggigit...',[],[['Gulung',end]]);const wait=document.getElementById('dlg')!;
+      sc.time.delayedCall(2000+Math.random()*3500,()=>{if(!wait.isConnected)return end();
+        sc.tweens.add({targets:bob,y:by+9,duration:150,yoyo:true,repeat:8});
+        const zone=Math.min(42,18+lvl(s.fishXp)*4),at=Math.random()*(100-zone);let x=0;const t0=performance.now();
+        sheet('Ikan menggigit!',`<div class="reel"><i style="left:${at}%;width:${zone}%"></i><b></b></div>Tarik saat penanda di zona hijau.`,[],[['Tarik',()=>{
+          if(x<at||x>at+zone){end();return say('Lepas. Ikan kabur.')}
+          const r=Math.random(),rare=b==='udang'?.14:.05,got=r<rare?(dock?'gurame':'sidat'):dock?(b==='pelet'&&r<.6?'nila':r<.65?'lele':'mujair'):(r<.25?'gabus':b==='pelet'||r<.6?'nila':'mujair');
+          add(got);s.fishXp+=15;s.xp+=8;end();say(`Dapat ${items[got].n}!`)}]]);
+        const d=document.getElementById('dlg')!,mark=d.querySelector('b')!;
+        const move=()=>{if(!d.isConnected)return;const q=((performance.now()-t0)/1300)%2;x=(q>1?2-q:q)*100;mark.style.left=x+'%';requestAnimationFrame(move)};move();
+        sc.time.delayedCall(6000,()=>{const open=d.isConnected;d.remove();end();if(open)say('Terlambat ditarik.')})});
+    }})));
+  }
+  function find(x:number,y:number):{label:string;run:()=>void}|undefined{
+    const near=(a:number,b:number,r=80)=>Math.hypot(x-a,y-b)<r;
+    const i=pos.findIndex(([a,b])=>near(a,b,44));
+    if(i>=0){const p=s.plots[i];return{label:!p.t?'Cangkul':!p.c?'Tanam':stage(i)===3?'Panen':p.w<=0?'Siram':'Rawat tanaman',run:()=>farm(i)}}
+    const sh=places.find(([,a,b])=>near(a,b));if(sh)return{label:shops[sh[0]].name,run:()=>shop(sh[0])};
+    if(near(900,2265))return{label:'Koperasi Desa',run:bank};
+    if(near(240,430)||near(420,1380,90))return{label:'Istirahat',run:rest};
+    const well=near(620,560,90),river=Math.abs(x-riverX(y))<135&&!(y>830&&y<970)&&!(y>2870&&y<3030),pond=x>2880&&x<3120&&y>1150&&y<1445;
+    const fill=()=>{s.can=10;s.water=Math.min(100,s.water+(well?40:0));save();say(well?'Minum dan isi penyiram.':'Penyiram terisi.')};
+    if(well)return{label:'Sumur',run:fill};
+    if(river||pond)return{label:'Air',run:()=>sheet('Tepi air','Mau apa?',[],[['Memancing',()=>cast(x,y,pond)],['Isi penyiram',fill]])};
+  }
+  if(!s.tut){s.tut=1;sheet('Selamat bertani','Tombol Aksi mengikuti tempatmu: cangkul, tanam, siram, panen di petak tanah; belanja di warung dan toko; memancing di tepi sungai atau dermaga; tidur di rumah atau saung. Buka Tas untuk makan dan minum.',[])}
+  return{shop,bag,find,tick};
+}

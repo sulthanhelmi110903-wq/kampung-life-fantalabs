@@ -29,7 +29,7 @@ export function buildWorld(sc:Phaser.Scene){
   homes.forEach(([x,y,wall,roof,sign],i)=>{tex(sc,'h'+i,sign?.startsWith('WARUNG')?385:330,sign?.startsWith('WARUNG')?322:276,c=>house(c,wall,roof,sign));put('h'+i,x,y,sign?.startsWith('WARUNG')?290:250,108)});
   tex(sc,'tree',286,333,tree);
   const trees:[number,number][]=[[80,160],[500,150],[1080,240],[1090,700],[80,560],[1740,200],[1720,1030],[80,1040],[760,1010],[1220,1020]];
-  for(let x=2100;x<2580;x+=150)for(let y=180;y<1760;y+=190)if(y<780||y>1080)trees.push([x+rnd()*40,y]);
+  for(let x=2100;x<2580;x+=150)for(let y=180;y<1760;y+=190)if(y<780||y>1450)trees.push([x+rnd()*40,y]);
   trees.forEach(([x,y])=>put('tree',x,y,28,20));
   tex(sc,'well',80,80,c=>{dab(c,40,64,34,10,'#000',.25);dab(c,40,52,30,18,'#8d8779');dab(c,40,46,22,11,'#264a52');c.fillStyle='#6a4526';c.fillRect(12,8,6,44);c.fillRect(62,8,6,44);c.fillRect(8,6,64,10)});
   put('well',620,530,56,28);
