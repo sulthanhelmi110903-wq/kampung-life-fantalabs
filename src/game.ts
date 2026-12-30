@@ -15,6 +15,7 @@ import {animal} from './props';
 import {dialog,isOpen,bar,faces} from './ui';
 import {Nav} from './nav';
 import {DPR} from './hd';
+import {makeU3} from './u3';
 import {res} from './perf';
 import {doors,Door} from './places';
 import {makeRooms,Room,Act,stand,RY,RW,RH} from './interior';
@@ -74,6 +75,7 @@ export class Game extends Phaser.Scene{
     this.p4=makeP4(this,this.s,this.folk,t=>this.say(t));
     this.p5=makeP5(this,this.s,this.folk,t=>this.say(t),()=>this.p3.rest());
     this.u2=makeU2(this,this.s,this.folk,t=>this.say(t));
+    makeU3(this,this.s,t=>this.say(t));
     if(!this.s.guide){this.s.guide=1;dialog('Cara bermain','Joystick bergerak, Lari berlari, Aksi (atau E) berinteraksi sesuai tempat.<br>Cangkul, tanam, siram, panen di sawah. Belanja di warung dan toko. Tidur di rumah atau saung.<br>Balai Desa: papan kerja. Jurnal: quest. Relasi: warga. Milik: kendaraan, properti, bangun, bisnis.<br>Menu: jeda, pengaturan, simpan.',[['Mulai',()=>{}]])}
     this.fx=makeFx(this,this.s,this.cfg,this.statics,()=>this.s.p4.main>=4);
     const rich=!this.cfg.eco;

@@ -1,3 +1,4 @@
+import {priceRate} from './u3';
 import Phaser from 'phaser';
 import {items,icon,fish} from './items';
 import {close} from './ui';
@@ -33,7 +34,7 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
     if(s.stockDay!==s.day){s.stockDay=s.day;s.stock={}}
     const cells:Cell[]=h.sell.map(k=>{const left=s.stock[id+k]??(['cangkul','sekop','penyiram','pancing','keranjang','karung'].includes(k)?1:10),price=items[k].buy??Math.round((items[k].sell??0)*1.6);
       return{k,label:`${items[k].n}<br>Beli ${rp(price)}<br>Stok ${left}`,off:!left||s.money<price,fn:()=>{money(-price,'Beli '+items[k].n);add(k);s.stock[id+k]=left-1;if(k==='cangkul'||k==='pancing')s.dur[k]=100;save();shop(id)}}});
-    for(const k of h.buys)if(has(k)){const price=Math.round(items[k].sell!*(h.bonus??1)*(has('karung')?1.1:1));
+    for(const k of h.buys)if(has(k)){const price=Math.round(items[k].sell!*(h.bonus??1)*(has('karung')?1.1:1)*priceRate(k,s.day));
       cells.push({k,label:`${items[k].n} x${has(k)}<br>Jual ${rp(price)}`,fn:()=>{add(k,-1);money(price,'Jual '+items[k].n);s.xp+=2;save();shop(id)}})}
     sheet(h.name,`Uang ${rp(s.money)} · Modal ${rp(s.spent)} · Pendapatan ${rp(s.earned)} · Selisih ${rp(s.earned-s.spent)}`,cells,
       id==='bengkel'?[['Perbaiki alat Rp5.000',()=>{if(s.money<5000)return say('Uang kurang.');money(-5000,'Servis alat');s.dur={cangkul:100,pancing:100};save();say('Alat seperti baru.')}]]:[]);
@@ -55,6 +56,9 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
     tex(sc,'lahan'+k,c*80+8,r*80+8,g=>{g.fillStyle='#8a6a3a';g.fillRect(0,0,c*80+8,r*80+8);g.strokeStyle='#f0d9a8';g.lineWidth=3;g.strokeRect(2,2,c*80+4,r*80+4)});
     sc.add.image(x-44,y-44,'lahan'+k).setOrigin(0).setDepth(0);
   }
+  // tanaman hias yang menutupi petak disembunyikan (alpha, agar tidak dinyalakan lagi oleh culling)
+  for(const o of sc.children.list){if(!(o instanceof Phaser.GameObjects.Image)||o.depth<=10||/^(lahan|soil|p\d|kid)/.test(o.texture.key))continue;const b=o.getBounds();
+    if(pos.some(([x,y])=>b.right>x-30&&b.x<x+30&&b.bottom>y-20&&b.y<y+28&&o.y>y-35))o.setAlpha(0)}
   const soil=pos.map(([x,y])=>sc.add.image(x,y,'soil0').setDepth(1)),plant=pos.map(([x,y])=>sc.add.image(x,y+32,'padi0').setOrigin(.5,1).setDepth(y+10));
   const stage=(i:number)=>{const p=s.plots[i];return p.c?Math.min(3,Math.floor(p.g/crops[p.c][0]*3)):0};
   const draw=()=>s.plots.forEach((p,i)=>{soil[i].setTexture(`soil${p.t?(p.w>0?2:1):0}`);plant[i].setVisible(!!p.c);if(p.c)plant[i].setTexture(p.c+stage(i))});
