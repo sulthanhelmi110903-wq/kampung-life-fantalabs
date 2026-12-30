@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import {tex,hero,dab} from './art';
 import {makeP3} from './p3';
 import {makeP4,level} from './p4';
+import {makeP5,lotSolids} from './p5';
 import {Folk,Npc} from './npc';
 import {makeSky} from './sky';
 import {buildWorld,zones,spots,glows,W,H,Rect} from './world';
@@ -16,13 +17,13 @@ export class Game extends Phaser.Scene{
   private night!:Phaser.GameObjects.Rectangle;private lamps:Phaser.GameObjects.Image[]=[];
   private actors:Actor[]=[];private gold:Phaser.GameObjects.Image[]=[];private rain!:Phaser.GameObjects.Particles.ParticleEmitter;private cloud!:Phaser.GameObjects.Rectangle;private weather=0;private weatherT=45;private map!:CanvasRenderingContext2D;private dot=0;
   private mist:Phaser.GameObjects.Image[]=[];private dust!:Phaser.GameObjects.Particles.ParticleEmitter;
-  private folk!:Folk;private p3!:ReturnType<typeof makeP3>;private p4!:ReturnType<typeof makeP4>;private sky!:(dt:number,h:number,w:number)=>number;private statics:Phaser.GameObjects.Image[]=[];private cullT=0;
+  private folk!:Folk;private p3!:ReturnType<typeof makeP3>;private p4!:ReturnType<typeof makeP4>;private p5!:ReturnType<typeof makeP5>;private sky!:(dt:number,h:number,w:number)=>number;private statics:Phaser.GameObjects.Image[]=[];private cullT=0;
   private dir=0;private t=0;private saveT=0;private birdT=3;private tired=false;private foot=0;private toastT=0;
   private cfg=loadSettings();private hud!:HTMLElement;private toast!:HTMLElement;
   constructor(){super('game')}
   create(data:Save){
     this.s=data;this.dir=this.t=this.saveT=this.toastT=0;this.tired=false;this.lamps=[];this.cfg=loadSettings();
-    this.solids=buildWorld(this);
+    this.solids=[...buildWorld(this),...lotSolids(data)];
     for(let d=0;d<4;d++)for(let f=0;f<5;f++)tex(this,`p${d}${f}`,96,126,c=>hero(c,d,f,this.s.shirt,this.s.pants));
     this.statics=this.children.list.filter(o=>o instanceof Phaser.GameObjects.Image) as Phaser.GameObjects.Image[];
     if(this.blocked(this.s.x,this.s.y)){search:for(let r=20;r<900;r+=20)for(let a=0;a<6.3;a+=.4){const x=this.s.x+Math.cos(a)*r,y=this.s.y+Math.sin(a)*r;if(!this.blocked(x,y)){this.s.x=x;this.s.y=y;break search}}}
@@ -55,16 +56,18 @@ export class Game extends Phaser.Scene{
     ui.querySelector<HTMLElement>('#menu')!.onclick=()=>{persist();input.x=input.y=0;input.run=false;this.scene.start('menu')};
     this.p3=makeP3(this,this.s,t=>this.say(t),()=>this.p4.board());
     this.p4=makeP4(this,this.s,this.folk,t=>this.say(t));
+    this.p5=makeP5(this,this.s,this.folk,t=>this.say(t),()=>this.p3.rest());
     persist();
   }
   private blocked(x:number,y:number){
-    return x<16||x>W-16||y<30||y>H-8||this.solids.some(r=>x+13>r.x&&x-13<r.x+r.w&&y>r.y&&y-10<r.y+r.h);
+    const car=this.s.p5.v[this.s.p5.ride]?.k==='mobil'?36:13;
+    return x<16||x>W-16||y<30||y>H-8||this.solids.some(r=>x+car>r.x&&x-car<r.x+r.w&&y>r.y&&y-10<r.y+r.h);
   }
   update(_:number,ms:number){
     if(innerHeight>innerWidth){input.x=input.y=0;input.run=false;return}
     const dt=Math.min(ms,50)/1000,a=isOpen()?{x:0,y:0,run:false}:axis(),s=this.s,moving=Math.hypot(a.x,a.y)>.15;
     if(s.stamina<=0)this.tired=true;if(s.stamina>25)this.tired=false;
-    const run=moving&&a.run&&!this.tired,v=run?250:140;
+    const ride=this.p5.speed(),run=!ride&&moving&&a.run&&!this.tired,v=ride||(run?250:140);
     if(moving){
       if(!this.blocked(s.x+a.x*v*dt,s.y))s.x+=a.x*v*dt;
       if(!this.blocked(s.x,s.y+a.y*v*dt))s.y+=a.y*v*dt;
@@ -73,9 +76,10 @@ export class Game extends Phaser.Scene{
     }else this.t=0;
     s.stamina=Phaser.Math.Clamp(s.stamina+(run?-14:moving?3:9)*dt,0,100);
     const f=moving?1+Math.floor(this.t)%4:0;
-    if(f!==this.foot&&f%2){if(this.cfg.sound)step();if(this.cfg.particles)this.dust.emitParticleAt(s.x,s.y-2)}this.foot=f;
+    if(!ride&&f!==this.foot&&f%2){if(this.cfg.sound)step();if(this.cfg.particles)this.dust.emitParticleAt(s.x,s.y-2)}this.foot=f;
     this.p.setTexture(`p${this.dir}${f}`).setPosition(s.x,s.y).setDepth(s.y).setAngle(run?a.x*5:0)
       .setScale(1,moving?1:1+Math.sin(this.time.now/450)*.012);
+    this.p5.draw(dt,moving,a.x,this.p,this.dust);this.p5.tick(dt);
     if(s.minutes+dt>=1440)s.day++;s.minutes=(s.minutes+dt)%1440;
     const h=s.minutes/60;
     const dark=this.sky(dt,h,this.weather);
@@ -88,6 +92,8 @@ export class Game extends Phaser.Scene{
     if(isOpen())input.act=false;
     this.p4.tick(dt);
     const mine=isOpen()?undefined:this.p4.find(s.x,s.y);
+    const own=isOpen()?undefined:this.p5.find(s.x,s.y),useOwn=!!own&&(s.p5.ride>=0||!who&&!mine);
+    if(input.act&&useOwn){input.act=false;own!.run()}
     if(input.act&&mine&&(mine.job||!who)){input.act=false;mine.run()}
     if(input.act&&who){input.act=false;this.talk(who)}
     if(input.act&&crop){input.act=false;crop.setVisible(false);s.padi++;this.say(`Padi dipanen (${s.padi}/5).`)}
@@ -97,7 +103,7 @@ export class Game extends Phaser.Scene{
     const near=spots.find(o=>Math.hypot(o.x-s.x,o.y-s.y)<90);
     if(input.act){input.act=false;
       if(near){if(near.rest){s.stamina=100;if(near.label==='Sumur')s.water=100}this.toast.textContent=near.text;this.toastT=3}}
-    if((this.toastT-=dt)<0)this.toast.textContent=mine&&(mine.job||!who)?`${mine.label}: tekan Aksi / E`:who?`${who.name}: tekan Aksi / E`:crop?'Aksi: panen padi':job?`${job.label}: tekan Aksi / E`:near?`${near.label}: tekan Aksi / E`:'';
+    if((this.toastT-=dt)<0)this.toast.textContent=useOwn?`${own!.label}: tekan Aksi / E`:mine&&(mine.job||!who)?`${mine.label}: tekan Aksi / E`:who?`${who.name}: tekan Aksi / E`:crop?'Aksi: panen padi':job?`${job.label}: tekan Aksi / E`:near?`${near.label}: tekan Aksi / E`:'';
     const zone=zones.find(([,r])=>s.x>=r.x&&s.x<r.x+r.w&&s.y>=r.y&&s.y<r.y+r.h)?.[0]??'';
     const esc=s.name.replace(/[<&]/g,'');
     const phase=h<5||h>=19?'Malam':h<11?'Pagi':h<15?'Siang':'Sore';
@@ -106,12 +112,12 @@ export class Game extends Phaser.Scene{
     const icon=`<svg viewBox="0 0 16 16" width="14" height="14"><path fill="${dark<.5?'#ffd23f':'#cfe0ff'}" d="${dark<.5?'M8 4a4 4 0 1 0 .1 0M7 0h2v3H7zM7 13h2v3H7zM0 7h3v2H0zM13 7h3v2h-3z':'M10 1A7 7 0 1 0 15 11 6 6 0 0 1 10 1z'}"/></svg>`;
     const top=`${icon} <b>Rp${s.money.toLocaleString('id-ID')}</b> · ${String(Math.floor(h)).padStart(2,'0')}.${String(Math.floor(s.minutes%60)).padStart(2,'0')} ${phase}, ${['Cerah','Mendung','Hujan'][this.weather]}<br><small>${zone}${this.p4.info()}${s.quest===1?` · Panen Padi ${s.padi}/5`:''}</small>`;
     const bar2=document.querySelector('.top');if(bar2&&bar2.innerHTML!==top)bar2.innerHTML=top;
-    if((this.dot-=dt)<0){this.dot=.15;const m=this.map,k=130/700,ox=s.x-350,oy=s.y-350;m.fillStyle='#4f7c30';m.fillRect(0,0,130,130);
+    if((this.dot-=dt)<0){this.dot=.25;const m=this.map,k=130/700,ox=s.x-350,oy=s.y-350;m.fillStyle='#4f7c30';m.fillRect(0,0,130,130);
       m.drawImage(this.textures.get('ground').getSourceImage() as HTMLCanvasElement,-ox*k,-oy*k,W*k,H*k);
       m.fillStyle='#b4452f';for(const r of this.solids)if(r.w>110&&r.h>60&&r.h<200&&r.w<=310)m.fillRect((r.x-ox)*k,(r.y-oy-30)*k,r.w*k,(r.h+30)*k);
       m.fillStyle='#ffd34d';m.strokeStyle='#ffe9bd88';for(const[,r]of zones)m.strokeRect((r.x-ox)*k,(r.y-oy)*k,r.w*k,r.h*k);
       m.fillStyle='#ffd34d';for(const n of this.folk.list)if(this.folk.visible(n))m.fillRect((n.x-ox)*k-2,(n.y-oy)*k-2,4,4);
-      const g=this.p4.point();if(g){m.fillStyle='#ff3b30';m.beginPath();m.arc(Phaser.Math.Clamp((g[0]-ox)*k,6,124),Phaser.Math.Clamp((g[1]-oy)*k,6,124),6,0,7);m.fill()}
+      this.p5.mini(m,ox,oy,k);const g=this.p4.point();if(g){m.fillStyle='#ff3b30';m.beginPath();m.arc(Phaser.Math.Clamp((g[0]-ox)*k,6,124),Phaser.Math.Clamp((g[1]-oy)*k,6,124),6,0,7);m.fill()}
       m.fillStyle='#fff';m.beginPath();m.arc(65,65,4,0,7);m.fill()}
     if((this.saveT+=dt)>4){this.saveT=0;storeSave(s)}
   }

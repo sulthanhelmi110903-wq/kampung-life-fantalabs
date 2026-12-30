@@ -69,10 +69,10 @@ export function makeP4(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void){
   // ternak
   const pen:P=[1630,2390],sprites:Phaser.GameObjects.Image[]=[];
   sc.add.rectangle(pen[0],pen[1],260,120,0x9a7444,.5).setStrokeStyle(6,0x5a3a1c).setDepth(2);
-  const draw=()=>{sprites.splice(0).forEach(o=>o.destroy());q.animals.forEach((a,i)=>sprites.push(sc.add.image(pen[0]-90+(i%4)*60,pen[1]-15+Math.floor(i/4)*45,a.k).setScale(a.k==='sapi'?1:.75)))};
+  const draw=()=>{sprites.splice(0).forEach(o=>o.destroy());q.animals.forEach((a,i)=>sprites.push(sc.add.image(pen[0]-90+(i%4)*60,pen[1]-15+Math.floor(i/4)*30,a.k).setScale(a.k==='sapi'?1:.75)))};
   draw();
   function barn(){
-    const cells=Object.entries(beasts).map(([k,b])=>({label:`Beli ${k}<br>${rp(b.price)}`,off:s.money<b.price||q.animals.length>=8,fn:()=>{s.money-=b.price;s.spent+=b.price;q.animals.push({k,fed:0,happy:70,health:100,ready:0});draw();save();cry(b.f);barn()}}));
+    const cells=Object.entries(beasts).map(([k,b])=>({label:`Beli ${k}<br>${rp(b.price)}`,off:s.money<b.price||q.animals.length>=8+['ayam','sapi'].filter(k=>s.p5.b.includes(k)).length*4,fn:()=>{s.money-=b.price;s.spent+=b.price;q.animals.push({k,fed:0,happy:70,health:100,ready:0});draw();save();cry(b.f);barn()}}));
     q.animals.forEach((a,i)=>cells.push({label:`${a.k} ${i+1}<br>sehat ${a.health} · senang ${a.happy}<br>${a.ready?'ada '+beasts[a.k].prod:a.fed===s.day?'kenyang':'lapar'}`,off:false,fn:()=>one(i)}));
     sheet('Peternakan',`Uang ${rp(s.money)} · pakan ${has('pakan')} (Toko Tani)`,cells);
   }

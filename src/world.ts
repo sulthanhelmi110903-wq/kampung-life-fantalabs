@@ -49,13 +49,13 @@ export function buildWorld(sc:Phaser.Scene){
   tex(sc,'bush',80,60,bush);
   for(let i=0;i<150;i++){const x=40+rnd()*2500,y=40+rnd()*2400;
     const road=(y>820&&y<1000)||(x>480&&x<640)||(y>1870&&y<2020)||(x>1390&&x<1550&&y<870)||(y>490&&y<610&&x<1180);
-    if(!road&&Math.abs(x-riverX(y))>150&&!(y>1050&&y<1750&&x<1700)&&!(y>2050&&x<680))sc.add.image(x,y,'bush').setOrigin(.5,.85).setDepth(y).setScale(.7+rnd()*.5)}
+    if(!road&&!(x>2120&&y>2060)&&Math.abs(x-riverX(y))>150&&!(y>1050&&y<1750&&x<1700)&&!(y>2050&&x<680))sc.add.image(x,y,'bush').setOrigin(.5,.85).setDepth(y).setScale(.7+rnd()*.5)}
   decorate(sc);
   const big:[string,number,number,string,string][]=[['SD SUKAMAJU',300,2770,'#f2e2bd','#c4432c'],['TERMINAL',1060,2720,'#c9d4d8','#2f6a7a']];
   big.forEach(([sign,x,y,wall,roof],i)=>{tex(sc,'b'+i,385,322,c=>{c.scale(1.17,1.17);house(c,wall,roof,sign)});put('b'+i,x,y,300,110)});
   art('bus2',200,104,c=>vehicle(c,'bus'),[[860,2850],[1240,2850]],180,30);
   for(let i=0;i<130;i++){const x=2640+rnd()*740,y=200+rnd()*600,k=i%5?'tree':i%2?'bamboo':'palm';if(y>780||Math.abs(x-3000)<60)continue;sc.add.image(x,y,k).setOrigin(.5,.94).setDepth(y);solids.push({x:x-12,y:y-16,w:24,h:16})}
-  for(let x=1850;x<3400;x+=170)for(let y=2050;y<2800;y+=210)if(Math.abs(x-riverX(y))>200)put('tree',x+rnd()*60,y+rnd()*40,28,20);
+  for(let x=1850;x<3400;x+=170)for(let y=2050;y<2800;y+=210)if(Math.abs(x-riverX(y))>200&&!(x>2040&&x<2660&&y>2050&&y<2820))put('tree',x+rnd()*60,y+rnd()*40,28,20);
   zones.forEach(([name,r],i)=>{if(name==='Jalan Utama')return;const x=Math.min(r.x+r.w-90,r.x+110),y=name==='Sekolah'?2870:r.y<900&&r.y+r.h>700?820:r.y+90;
     tex(sc,'z'+i,170,70,c=>{c.fillStyle='#5b381c';c.fillRect(20,30,8,40);c.fillRect(142,30,8,40);c.fillStyle='#a8743f';c.beginPath();c.roundRect(2,4,166,32,7);c.fill();c.fillStyle='#ffedb8';c.font='bold 14px Verdana';c.textAlign='center';c.fillText(name,85,25,156)});
     sc.add.image(x,y,'z'+i).setOrigin(.5,1).setDepth(y)});

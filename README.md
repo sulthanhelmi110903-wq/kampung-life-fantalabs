@@ -65,3 +65,17 @@ Ternak: maksimal 8; beri pakan hari ini, produk bisa diambil esok. Save lama oto
 - Side quest hanya 5 NPC, quest harian hanya setor barang.
 - Hewan bergerak sederhana (goyang di tempat), suara sintetis, tanpa penyakit/berkembang biak.
 - UI memakai gaya kayu Phase 3, belum dirombak. Posisi kandang dan tombol baru perlu dicek di layar HP.
+
+## Phase 5
+Kendaraan (Dealer di Terminal, naik/turun dengan Aksi, klakson, bensin diisi lewat Milik > Garasi saat diparkir dekat Bengkel).
+Properti, bangunan, dan warung sendiri lewat tombol Milik. Tanah ada di selatan Perkebunan, timur sungai. Save lama dilengkapi otomatis.
+
+## Belum / terbatas (jujur)
+- Belum diuji main di browser atau HP; hanya lolos tsc dan vite build. FPS belum diukur (hanya minimap diperjarang).
+- Kendaraan hanya tampak samping (tidak ada tampak depan/belakang), pemain tidak berpose duduk, kendaraan parkir tidak padat.
+- Teras, dapur, kamar, kandang, saung berupa bentuk sederhana. Teras hanya visual.
+- Kandang bangunan hanya menambah kapasitas; hewan tetap tampil di Peternakan.
+- Posisi bangunan tetap (tidak bisa diatur bebas). Pagar hanya visual.
+- Pembeli warung tidak berjalan ke warung; penjualan otomatis dengan notifikasi.
+- Membeli atau membangun memuat ulang adegan (cuaca kembali cerah).
+- Harga belum diseimbangkan lewat uji main.
