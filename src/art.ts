@@ -22,6 +22,7 @@ export function house(c:C,wall:string,roof:string,sign=''){
   const plank=!sign&&roof!=='#8d4a2e';
   brush(c,28,80,164,86,wall,['#fff3d6','#8a6238'],110);
   if(plank)for(let x=28;x<192;x+=11){c.fillStyle='#4a2c1455';c.fillRect(x,80,1.5,86);c.fillStyle='#fff3';c.fillRect(x+2,80,1,86)}
+  for(let x=28;x<190;x+=18){c.fillStyle=x%36?'#8f8878':'#aaa391';c.beginPath();c.roundRect(x,155,17,10,4);c.fill();c.fillStyle='#fff3';c.fillRect(x+3,156,10,2)}
   c.fillStyle=grad(c,88,130,'#2a160a99','#2a160a00');c.fillRect(28,88,164,42);
   c.fillStyle='#6a4526';c.fillRect(90,108,40,58);c.fillStyle='#8b5d33';c.fillRect(94,112,15,52);c.fillRect(111,112,15,52);dab(c,108,140,2,2,'#e6c26a');
   for(const x of[40,146]){c.fillStyle='#5b3b22';c.fillRect(x-3,105,40,36);c.fillStyle=grad(c,108,138,'#bfe3ee','#3f6f86');c.fillRect(x,108,34,30);
@@ -45,6 +46,7 @@ export function tree(c:C){
   poly(c,[96,242,104,200,100,140,122,140,120,200,132,242],grad(c,140,242,'#4c2f18','#7d5530'));
   c.strokeStyle='#3b2210';c.lineWidth=2;for(const x of[104,111,117]){c.beginPath();c.moveTo(x,232);c.quadraticCurveTo(x-4,190,x,150);c.stroke()}
   for(const[x,y,r]of[[62,130,45],[160,128,45],[110,140,50],[80,80,50],[145,78,48],[112,50,46]])leaves(c,x,y,r);
+  for(let i=0;i<70;i++)dab(c,45+rnd()*100,20+rnd()*80,3,2,'#e6f08a',.55);
 }
 export function bush(c:C){soft(c,40,50,32,7);leaves(c,40,36,24);for(let i=0;i<9;i++)dab(c,16+rnd()*48,18+rnd()*28,3,3,['#f26a6a','#ffd65c','#fff'][i%3])}
 /** dir: 0 bawah, 1 kiri, 2 kanan, 3 atas; f: 0 diam, 1-4 melangkah. Kanvas 96x126. */

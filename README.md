@@ -31,3 +31,8 @@ Logo kayu, masjid, balai desa, bengkel, Warung Bu Sri, lapangan, bus biru dan ke
 Tekstur lukis rumput/jalan/sawah/sungai, rumah genteng berteras, warung berawning, tenda pasar, pohon berlapis, karakter lebih besar berwajah, grading per waktu, kabut pagi, debu langkah, HUD gaya referensi, mode landscape wajib. Format save tidak berubah.
 
 Selisih: tetap vektor/prosedural, bukan lukisan ilustrator; gambar referensi tidak diterima; animasi 4 frame; hewan tanpa animasi kaki; tidak ada culling khusus; performa Android belum diukur. iOS Safari tidak mendukung kunci orientasi (hanya layar "Putar HP").
+
+## Tambahan detail
+Gapura Desa Sukamaju, alat tani, keranjang dan karung (dekor), jemuran, pot bunga, pohon pisang, tumpukan kayu dan ban, bendera, pondasi batu rumah, riak air bergerak.
+Berkas berubah dari ZIP visual sebelumnya: src/details.ts (baru), src/world.ts, src/art.ts, README.md. game.ts tidak diubah.
+Gambar referensi dan source terbaru di GitHub tidak berhasil dibuka saat pembuatan.

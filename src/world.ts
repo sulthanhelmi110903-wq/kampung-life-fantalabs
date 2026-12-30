@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import {tex,dab,brush,house,tree,rnd,bush} from './art';
 import {paintGround} from './ground';
+import {decorate} from './details';
 import {masjid,palm,bamboo,lamp,bench,fence,vehicle,tent} from './props';
 export const riverX=(y:number)=>1910+70*Math.sin(y/300);
 export const W=2600,H=2500;
@@ -42,5 +43,6 @@ export function buildWorld(sc:Phaser.Scene){
   for(let i=0;i<150;i++){const x=40+rnd()*2500,y=40+rnd()*2400;
     const road=(y>820&&y<1000)||(x>480&&x<640)||(y>1870&&y<2020)||(x>1390&&x<1550&&y<870)||(y>490&&y<610&&x<1180);
     if(!road&&Math.abs(x-riverX(y))>150&&!(y>1050&&y<1750&&x<1700)&&!(y>2050&&x<680))sc.add.image(x,y,'bush').setOrigin(.5,.85).setDepth(y).setScale(.7+rnd()*.5)}
+  decorate(sc);
   return solids;
 }
