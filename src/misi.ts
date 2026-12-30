@@ -46,7 +46,7 @@ export function turnIn(s:Save,name:string,job:string):number{
   const m=s.misi[name],q=quest(s,name,job,m.v);
   if(q.need){const[k,n]=q.need;s.inv[k]-=n;if(s.inv[k]<=0)delete s.inv[k]}
   if(name===DARTO){s.quest=2;s.padi=0}
-  m.st=2;s.money+=q.money;s.earned+=q.money;s.rel[name]=Math.min(100,(s.rel[name]??0)+3);return q.money;
+  m.st=2;s.misiSelesai++;s.money+=q.money;s.earned+=q.money;s.rel[name]=Math.min(100,(s.rel[name]??0)+3);return q.money;
 }
 /** Nama pemberi yang menunggu kiriman di NPC ini. */
 export const waiting=(s:Save,at:string,jobOf:(n:string)=>string)=>Object.keys(s.misi).filter(g=>{const m=get(s,g);return !!m&&m.st===1&&!m.sent&&quest(s,g,jobOf(g),m.v).to===at});

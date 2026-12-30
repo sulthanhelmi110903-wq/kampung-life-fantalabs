@@ -4,6 +4,7 @@ import Phaser from 'phaser';
 import {items,icon,fish} from './items';
 import {resep,bahan,bisa} from './resep';
 import {nodes} from './nodes';
+import {toko} from './gaya';
 import {close} from './ui';
 import {tex,dab} from './art';
 import {riverX} from './world';
@@ -11,19 +12,21 @@ import {Save,storeSave} from './save';
 const rp=(n:number)=>'Rp'+n.toLocaleString('id-ID');
 export const lvl=(xp:number)=>1+Math.floor(Math.sqrt(xp/50));
 const crops:Record<string,[number,string]>={padi:[600,'#e0c040'],cabai:[480,'#d2453a'],tomat:[420,'#e8693a'],jagung:[540,'#f0cc3a'],singkong:[720,'#a8805a']};
-type Cell={k?:string;label:string;off?:boolean;fn:()=>void};
+export type Cell={img?:string;k?:string;label:string;off?:boolean;fn:()=>void};
 export function sheet(title:string,sub:string,cells:Cell[],buttons:[string,()=>void][]=[]){
   close();const d=document.createElement('div');d.id='dlg';d.className='panel sheet';d.innerHTML=`<h3>${title}</h3><p>${sub}</p><div class="cells"></div>`;
   const grid=d.querySelector('.cells')!;
-  for(const c of cells){const b=document.createElement('button');b.className='cell';b.disabled=!!c.off;b.innerHTML=(c.k?icon(c.k):'')+`<span>${c.label}</span>`;b.onclick=()=>{close();c.fn()};grid.append(b)}
+  for(const c of cells){const b=document.createElement('button');b.className='cell';b.disabled=!!c.off;b.innerHTML=(c.img?`<img src="${c.img}" width="48" height="63" alt="">`:c.k?icon(c.k):'')+`<span>${c.label}</span>`;b.onclick=()=>{close();c.fn()};grid.append(b)}
   for(const[l,fn]of[...buttons,['Tutup',()=>{}] as [string,()=>void]]){const b=document.createElement('button');b.className='btn';b.textContent=l;b.onclick=()=>{close();fn()};d.append(b)}
   document.getElementById('ui')!.append(d);
 }
 export const shops:Record<string,{name:string;sell:string[];buys:string[];bonus?:number}>={
   warung:{name:'Warung Bu Sri',sell:['teh','kopi','nasi','gorengan'],buys:['ikanbakar']},
+  bumbu:{name:'Lapak Bumbu Bu Endang',sell:['cabai','tomat'],buys:['cabai','tomat']},
+  gorengan:{name:'Gorengan Mpok Lela',sell:['gorengan','teh'],buys:[]},
   pasar:{name:'Pasar Desa',sell:['cabai','tomat','singkong'],buys:['padi','cabai','tomat','jagung','singkong','telur','susu',...fish,'batu','besi','emas','pisang','mangga','nasgor','pepes','kolak','rujak']},
   tani:{name:'Toko Tani',sell:['b_padi','b_cabai','b_tomat','b_jagung','b_singkong','pupuk','pakan','cangkul','sekop','penyiram','keranjang','karung'],buys:[]},
-  bengkel:{name:'Bengkel Mas Eko',sell:['cangkul','sekop','pancing'],buys:[]},
+  bengkel:{name:'Bengkel Desa',sell:['cangkul','sekop','pancing'],buys:[]},
   ikan:{name:'Toko Ikan',sell:['pancing','cacing','pelet','udang','lumut'],buys:fish,bonus:1.15}};
 const places:[string,number,number][]=[['warung',1360,470],['pasar',1290,790],['tani',1665,470],['bengkel',1280,2265],['ikan',3060,1030]];
 export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>void){
@@ -40,7 +43,7 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
     for(const k of h.buys)if(has(k)){const price=Math.round(items[k].sell!*(h.bonus??1)*(has('karung')?1.1:1)*priceRate(k,s.day)*marketBonus(s));
       cells.push({k,label:`${items[k].n} x${has(k)}<br>Jual ${rp(price)}`,fn:()=>{add(k,-1);money(price,'Jual '+items[k].n);sold(s);s.xp+=2;save();shop(id)}})}
     sheet(h.name,`Uang ${rp(s.money)} · Modal ${rp(s.spent)} · Pendapatan ${rp(s.earned)} · Selisih ${rp(s.earned-s.spent)}`,cells,
-      id==='bengkel'?[['Perbaiki alat Rp5.000',()=>{if(s.money<5000)return say('Uang kurang.');money(-5000,'Servis alat');s.dur={cangkul:100,pancing:100};save();say('Alat seperti baru.')}]]:[]);
+      id==='pasar'?[['Toko Pakaian',()=>toko(sc,s)]]:id==='bengkel'?[['Perbaiki alat Rp5.000',()=>{if(s.money<5000)return say('Uang kurang.');money(-5000,'Servis alat');s.dur={cangkul:100,pancing:100};save();say('Alat seperti baru.')}]]:[]);
   }
   function bag(){
     const cells:Cell[]=Object.keys(s.inv).filter(k=>items[k]).map(k=>{const t=items[k];return{k,label:`${t.n} x${s.inv[k]}${s.dur[k]!==undefined?`<br>Awet ${s.dur[k]}%`:''}`,fn:()=>sheet(t.n,`Jumlah ${has(k)}`,[],[

@@ -1,3 +1,4 @@
+import {fotoMode,panelStat} from './album';
 import Phaser from 'phaser';
 import {riverX} from './world';
 import {sfx,riverLevel,cry} from './audio';
@@ -11,6 +12,8 @@ export function pauseMenu(sc:Phaser.Scene,s:Save){
   const main=(note='')=>{d.innerHTML=`<h3>Jeda</h3><p>${note}</p>`;
     const btn=(t:string,f:()=>void)=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.onclick=f;d.append(b)};
     btn('Lanjut',()=>{d.remove();if(JSON.stringify(loadSettings())!==before){storeSave(s);sc.scene.restart(s)}else sc.scene.resume()});
+    btn('Foto',()=>{d.style.display='none';fotoMode(sc,()=>{d.style.display=''})});
+    btn('Statistik',()=>panelStat(d,s,()=>main()));
     btn('Pengaturan',()=>settingsPanel(d,()=>main()));
     btn('Simpan ke slot',()=>{try{localStorage.setItem('kl.manual',JSON.stringify(s));main('Tersimpan di slot.')}catch{main('Penyimpanan diblokir.')}});
     btn('Muat slot',()=>{const t=slot();if(!t)return main('Slot masih kosong.');let ok=null;try{ok=parseSave(JSON.parse(t))}catch{/* rusak */}if(!ok)return main('Slot rusak, tidak dimuat.');d.innerHTML='<h3>Muat slot?</h3><p>Progres sekarang akan diganti.</p>';

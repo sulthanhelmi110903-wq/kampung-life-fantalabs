@@ -83,7 +83,7 @@ export function lit(c:C,strength=1){
 export const WALK=8,BLINK=9,WORK=10;
 const debugRig=globalThis.location?.search.includes('debug')??false;
 /** dir: 0 bawah, 1 kiri, 2 kanan, 3 atas. Kanvas 96x126, rig prosedural dengan IK kaki dan tangan. */
-export function hero(c:C,dir:number,f:number,shirt:string,pants:string,hat=''){
+export function hero(c:C,dir:number,f:number,shirt:string,pants:string,hat='',style=0){
   const walk=f>=1&&f<=WALK,work=f>=WORK,blink=f===BLINK,side=dir===1||dir===2,m=dir===1?-1:1,back=dir===3;
   const ph=walk?(f-1)/WALK*Math.PI*2:0,bob=walk?-Math.abs(Math.sin(ph))*2.2+.6:work&&f===WORK+1?2:0,skin='#c98a5e',skin2='#a96d46';
   const bones:V[][]=[];
@@ -146,6 +146,11 @@ export function hero(c:C,dir:number,f:number,shirt:string,pants:string,hat=''){
     if(side)limb(32+m*10.6,hy+1,32+m*12.2,hy+4.5,skin2,1.6);else limb(32,hy+3,31.4,hy+5,skin2,1.2);
     if(work){ell(32+(side?m*6.5:0),hy+8,2,1.6,'#6a2a1c')}else{c.strokeStyle='#7a3b28';c.lineWidth=1.2;c.beginPath();c.arc(32+(side?m*6.5:0),hy+6.2,2.6,.45,2.7);c.stroke()}
   }
+  if(!hat&&style){c.fillStyle=hair;
+    if(style===1){c.beginPath();c.moveTo(24,hy-10);c.quadraticCurveTo(30,hy-27,45,hy-17);c.quadraticCurveTo(37,hy-17,40,hy-10);c.closePath();c.fill()}
+    if(style===2)for(const q of side?[-m]:[-1,1]){c.beginPath();c.ellipse(32+q*(side?8:11.5),hy+7,4.5,13,0,0,7);c.fill()}
+    if(style===2&&back){c.beginPath();c.roundRect(20,hy-2,24,22,9);c.fill()}
+    if(style===3){const x=side?32-m*14:back?32:45;c.beginPath();c.ellipse(x,back?hy+9:hy+2,5,10,0,0,7);c.fill();limb(x-3,back?hy+1:hy-6,x+3,back?hy+1:hy-6,'#d9483a',2.4)}}
   if(!hat||hat==='anak')for(const d of[-6,-1,5])limb(32+d-(side?m*3:0),hy-13,32+d*1.3-(side?m*5:0),hy-7,'#5a3f2e',1.2);
   if(hat==='caping'){poly(c,[11,hy-4,32,hy-21,53,hy-4],grad(c,hy-21,hy-4,'#f0d58c','#a8823f'));for(const x of[18,25,32,39,46])limb(32,hy-19,x,hy-5,'#8a6a3077',.9);limb(12,hy-4,52,hy-4,'#8a6a30',1.8)}
   if(hat==='hijab'){c.fillStyle=pants;c.beginPath();c.arc(32,hy-1,13.6,Math.PI*.9,Math.PI*2.1);c.lineTo(45,shY+8);c.quadraticCurveTo(32,shY+1,19,shY+8);c.closePath();

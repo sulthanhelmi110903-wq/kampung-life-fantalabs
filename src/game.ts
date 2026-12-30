@@ -20,6 +20,7 @@ import {makeU3} from './u3';
 import {res} from './perf';
 import {doors,Door,doorOf} from './places';
 import * as M from './misi';
+import * as Wg from './warga';
 import {nodes} from './nodes';
 import {makeRooms,Room,Act,stand,RY,RW,RH} from './interior';
 import {ambient} from './ambient';
@@ -41,7 +42,7 @@ export class Game extends Phaser.Scene{
     this.s=data;this.dir=this.t=this.saveT=this.toastT=0;this.tired=false;this.lamps=[];this.fx=undefined;this.room=undefined;this.guests.clear();this.cfg=loadSettings();
     this.solids=[...buildWorld(this),...lotSolids(data)];
     this.rooms=makeRooms(this);
-    for(let d=0;d<4;d++)for(let f=0;f<=WORK+1;f++)tex(this,`p${d}${f}`,96,126,c=>hero(c,d,f,this.s.shirt,this.s.pants),DPR);
+    for(let d=0;d<4;d++)for(let f=0;f<=WORK+1;f++){if(this.textures.exists(`p${d}${f}`))this.textures.remove(`p${d}${f}`);tex(this,`p${d}${f}`,96,126,c=>hero(c,d,f,this.s.shirt,this.s.pants,'',this.s.hair),DPR)}
     this.statics=this.children.list.filter(o=>o instanceof Phaser.GameObjects.Image) as Phaser.GameObjects.Image[];
     // save lama: pemain atau kendaraan yang kini tertimpa bangunan baru dipindah ke titik bebas terdekat
     for(const o of[this.s,...this.s.p5.v])this.unstick(o);
@@ -239,11 +240,10 @@ export class Game extends Phaser.Scene{
     const s=this.s,name=n.name;faces[name]??=this.folk.face(n);
     if(s.talked[name]!==s.day){s.talked[name]=s.day;s.rel[name]=Math.min(100,(s.rel[name]??0)+5)}
     dialog(name,`${s.rel[name]<=5?'Halo, selamat datang di Desa Sukamaju! ':''}${s.rel[name]>=70?'Sahabatku! ':s.rel[name]>=30?'Eh, kamu lagi. ':''}${n.line}<br><small>${level(s.rel[name])} · ${s.rel[name]}/100</small>`,[
-      ['Belanja',()=>{const id=({'Bu Sri':'warung','Bu Dewi':'warung','Bu Aminah':'pasar','Bu Endang':'pasar','Mpok Lela':'pasar','Koh Ahong':'tani','Mas Eko':'bengkel','Pak Slamet':'bengkel','Pak Anwar (Nelayan)':'ikan','Bang Rudi':'ikan'} as Record<string,string>)[name];
-        if(id)this.p3.shop(id);else this.say('Saya tidak berjualan. Coba ke warung atau pasar.')}],
+      ...(Wg.penjual[name]?[['Belanja',()=>this.p3.shop(Wg.penjual[name])] as [string,()=>void]]:[]),
       ['Misi',()=>this.misi(n)],
       ...M.waiting(s,name,g=>this.job(g)).map(g=>[`Sampaikan titipan ${g}`,()=>{s.misi[g].sent=1;storeSave(s);this.say(`Sudah diterima. Kembali ke ${g}.`)}] as [string,()=>void]),
-      ['Tanya Info',()=>this.say('Sumur di permukiman, warung di timur, lapangan di selatan.')],
+      ['Tanya Info',()=>dialog(name,Wg.info(s,name,n.job,s.minutes/60,this.weather===2),[['Kembali',()=>this.talk(n)],['Tutup',()=>{}]])],
       ...this.p4.talk(n),...this.u2.talk(n),['Batal',()=>{}]]);
   }
   private job(name:string){return this.folk.list.find(n=>n.name===name)?.job??'pasar'}

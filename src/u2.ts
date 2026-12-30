@@ -1,12 +1,11 @@
+import {festival,season,rainy} from './kalender';
+export {season};
 import {repDialog} from './u4';
 import Phaser from 'phaser';
 import {dialog,isOpen} from './ui';
 import {places,Folk,Npc} from './npc';
 import {Save,storeSave} from './save';
 const single=['Mas Eko','Bang Rudi','Mpok Lela'];
-const rainy=(d:number)=>Math.floor((d-1)/10)%2===1;
-const festival=(d:number)=>({10:'Festival Panen',17:'Perayaan 17 Agustus',25:'Pasar Malam'} as Record<number,string>)[d%30]??'';
-export const season=(d:number)=>rainy(d)?'Hujan':'Kemarau';
 export const weatherFor=(d:number)=>{const r=Math.random();return rainy(d)?(r<.2?0:r<.45?1:2):(r<.8?0:r<.97?1:2)};
 // nama, biaya, omzet per karyawan, gaji per karyawan
 const branches:[string,string,number,number,number][]=[['terminal','Kios Terminal',750000,45000,20000],['pasar','Lapak Pasar',1200000,60000,25000],['ternak','Peternakan Besar',2500000,95000,35000]];
