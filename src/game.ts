@@ -19,7 +19,7 @@ export class Game extends Phaser.Scene{
   private actors:Actor[]=[];private gold:Phaser.GameObjects.Image[]=[];private rain!:Phaser.GameObjects.Particles.ParticleEmitter;private cloud!:Phaser.GameObjects.Rectangle;private weather=0;private weatherT=45;private map!:CanvasRenderingContext2D;private dot=0;
   private mist:Phaser.GameObjects.Image[]=[];private dust!:Phaser.GameObjects.Particles.ParticleEmitter;
   private folk!:Folk;private p3!:ReturnType<typeof makeP3>;private p4!:ReturnType<typeof makeP4>;private p5!:ReturnType<typeof makeP5>;private fx?:ReturnType<typeof makeFx>;private sky!:(dt:number,h:number,w:number)=>number;private statics:Phaser.GameObjects.Image[]=[];private cullT=0;
-  private dir=0;private t=0;private saveT=0;private birdT=3;private tired=false;private foot=0;private toastT=0;
+  private work=0;private dir=0;private t=0;private saveT=0;private birdT=3;private tired=false;private foot=0;private toastT=0;
   private cfg=loadSettings();private hud!:HTMLElement;private toast!:HTMLElement;
   constructor(){super('game')}
   create(data:Save){
@@ -58,6 +58,7 @@ export class Game extends Phaser.Scene{
     this.p3=makeP3(this,this.s,t=>this.say(t),()=>this.p4.board());
     this.p4=makeP4(this,this.s,this.folk,t=>this.say(t));
     this.p5=makeP5(this,this.s,this.folk,t=>this.say(t),()=>this.p3.rest());
+    if(!this.s.guide){this.s.guide=1;dialog('Cara bermain','Joystick bergerak, Lari berlari, Aksi (atau E) berinteraksi sesuai tempat.<br>Cangkul, tanam, siram, panen di sawah. Belanja di warung dan toko. Tidur di rumah atau saung.<br>Balai Desa: papan kerja. Jurnal: quest. Relasi: warga. Milik: kendaraan, properti, bangun, bisnis.<br>Menu: jeda, pengaturan, simpan.',[['Mulai',()=>{}]])}
     this.fx=makeFx(this,this.s,this.cfg,this.statics,()=>this.s.p4.main>=4);
     persist();
   }
@@ -81,6 +82,7 @@ export class Game extends Phaser.Scene{
     if(!ride&&f!==this.foot&&f%2){if(this.cfg.sound)step(s.y>980&&s.y<1860);if(this.cfg.particles)this.dust.emitParticleAt(s.x,s.y-2)}this.foot=f;
     this.p.setTexture(`p${this.dir}${f}`).setPosition(s.x,s.y).setDepth(s.y).setAngle(run?a.x*5:0)
       .setScale(1,moving?1:1+Math.sin(this.time.now/450)*.012);
+    if((this.work-=dt)>0&&s.p5.ride<0)this.p.setAngle((this.dir===1?-1:1)*(10+Math.sin(this.time.now/70)*6)).setScale(1,.88);
     this.p5.draw(dt,moving,a.x,this.p,this.dust);this.p5.tick(dt);this.fx!.update(dt);
     if(s.minutes+dt>=1440)s.day++;s.minutes=(s.minutes+dt)%1440;
     const h=s.minutes/60;
@@ -123,7 +125,7 @@ export class Game extends Phaser.Scene{
       m.fillStyle='#fff';m.beginPath();m.arc(65,65,4,0,7);m.fill()}
     if((this.saveT+=dt)>4){this.saveT=0;storeSave(s)}
   }
-  private say(t:string){this.fx?.event(t);this.toast.textContent=t;this.toastT=3}
+  private say(t:string){if(this.fx?.event(t))this.work=.7;this.toast.textContent=t;this.toastT=3}
   private spawn(){
     this.actors=[];this.gold=[];
     const add=(key:string,x:number,y:number,range:number,name?:string)=>this.actors.push({img:this.add.image(x,y,key+(name?'00':'')).setOrigin(.5,.9),key,x,y,bx:x,t:0,range,name});
@@ -140,7 +142,7 @@ export class Game extends Phaser.Scene{
       if(!stop)n.t+=dt*.5;
       const right=Math.cos(n.t)>0;n.x=n.bx+Math.sin(n.t)*n.range;n.img.setPosition(n.x,n.y).setDepth(n.y);
       if(n.name)n.img.setTexture(n.key+(stop||!n.range?'00':`${right?2:1}${1+Math.floor(n.t*12)%4}`));
-      else n.img.setTexture(n.key+(Math.floor(n.t*10)%2?'2':'')).setFlipX(!right);
+      else n.img.setTexture(n.key+(Math.floor(n.t*10)%2?'2':'')).setFlipX(!right).setAngle(Math.sin(n.t*1.7)>.6?(right?14:-14):0);
     }
     s.food=Math.max(0,s.food-dt*.12);s.water=Math.max(0,s.water-dt*.18);
     if(!s.food||!s.water)s.hp=Math.max(10,s.hp-dt);else s.hp=Math.min(100,s.hp+dt*.5);
@@ -155,7 +157,7 @@ export class Game extends Phaser.Scene{
         if(id)this.p3.shop(id);else this.say('Saya tidak berjualan. Coba ke warung atau pasar.')}],
       ['Misi',()=>{if(!name.startsWith('Pak Darto'))return this.say('Coba tanya Pak Darto di sawah.');
         if(s.quest===0){s.quest=1;this.gold.forEach(g=>g.setVisible(true));this.say('Panen 5 padi kuning di dekat sini.')}
-        else if(s.quest===1&&s.padi>=5){s.quest=2;s.padi=0;s.money+=25000;this.say('Misi selesai! +Rp25.000')}
+        else if(s.quest===1&&s.padi>=5){s.quest=2;s.padi=0;s.money+=25000;s.earned+=25000;this.say('Misi selesai! +Rp25.000')}
         else this.say(s.quest===2?'Terima kasih, panen sudah beres.':'Padinya belum lima.')}],
       ['Tanya Info',()=>this.say('Sumur di permukiman, warung di timur, lapangan di selatan.')],
       ...this.p4.talk(n),['Batal',()=>{}]]);

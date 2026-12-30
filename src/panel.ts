@@ -11,5 +11,6 @@ export function settingsPanel(d:HTMLElement,done:()=>void){
   d.querySelectorAll('input').forEach(i=>i.oninput=()=>{storeSettings({...loadSettings(),[i.dataset.k!]:+i.value});volumes()});
   const btn=(t:string,f:()=>void)=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.onclick=f;d.append(b)};
   for(const[n,v,f]of tog)btn(`${n}: ${v}`,()=>{storeSettings({...loadSettings(),...f()});volumes();settingsPanel(d,done)});
+  d.insertAdjacentHTML('beforeend','<p><small>Kampung Life 1.0.0 · dibuat oleh FANTA (FANTALABS)</small></p>');
   btn('Kembali',done);
 }

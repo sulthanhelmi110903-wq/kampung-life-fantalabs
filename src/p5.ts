@@ -67,7 +67,7 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
   const art=q.v.map(v=>{tex(sc,'v_'+v.k,200,104,c=>vehicle(c,v.k));return{img:sc.add.image(v.x,v.y,'v_'+v.k).setOrigin(.5,.94),w:V[v.k].w.map(()=>sc.add.image(0,0,'spoke').setScale(V[v.k].r/22)),flip:false,a:0}});
   const place=(i:number)=>{const v=q.v[i],o=art[i];o.img.setPosition(v.x,v.y).setDepth(v.y+1).setFlipX(o.flip);o.w.forEach((w,j)=>{const[dx,dy]=V[v.k].w[j];w.setPosition(v.x+(o.flip?-dx:dx),v.y+dy).setDepth(v.y+2).setRotation(o.a)})};
   art.forEach((_,i)=>place(i));
-  const horn=document.createElement('button');horn.className='btn round';horn.id='horn';horn.textContent='Klakson';horn.style.cssText='right:110px;bottom:110px;display:none';horn.onclick=()=>cry(420);
+  const horn=document.createElement('button');horn.className='btn round';horn.id='horn';horn.textContent='Klakson';horn.style.cssText='right:24px;bottom:196px;display:none';horn.onclick=()=>cry(420);
   const nav=document.createElement('button');nav.className='btn';nav.textContent='Milik';
   nav.onclick=()=>{if(!document.getElementById('dlg'))sheet('Milikku','Pilih panel',[],[['Garasi',garage],['Properti',property],['Bangun',build],['Bisnis',business]])};
   document.getElementById('ui')!.append(horn);document.getElementById('p4nav')!.append(nav);
@@ -108,6 +108,5 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
     m.fillStyle='#4fc3ff';for(const v of q.v)m.fillRect((v.x-ox)*k-3,(v.y-oy)*k-3,6,6);
     if(q.land){m.strokeStyle='#ff9d2e';m.lineWidth=2;m.strokeRect((LOT.x-ox)*k,(LOT.y-oy)*k,LOT.w*k,LOT.h*k);m.lineWidth=1}
   }
-  if(!q.tut){q.tut=1;sheet('Kendaraan dan properti','Beli kendaraan di Terminal, lalu tekan Aksi untuk naik atau turun. Tombol Milik: garasi, properti, bangun, bisnis. Tanah kosong ada di selatan Perkebunan.',[])}
   return{find,draw,speed,tick,mini};
 }

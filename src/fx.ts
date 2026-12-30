@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
 import {riverX} from './world';
-import {sfx,riverLevel} from './audio';
+import {sfx,riverLevel,cry} from './audio';
 import {lvl} from './p3';
-import {Save,Settings,storeSave,loadSave,loadSettings} from './save';
+import {Save,Settings,storeSave,parseSave,loadSettings} from './save';
 import {settingsPanel} from './panel';
 export function pauseMenu(sc:Phaser.Scene,s:Save){
   if(document.getElementById('dlg'))return;
@@ -13,8 +13,8 @@ export function pauseMenu(sc:Phaser.Scene,s:Save){
     btn('Lanjut',()=>{d.remove();if(JSON.stringify(loadSettings())!==before){storeSave(s);sc.scene.restart(s)}else sc.scene.resume()});
     btn('Pengaturan',()=>settingsPanel(d,()=>main()));
     btn('Simpan ke slot',()=>{try{localStorage.setItem('kl.manual',JSON.stringify(s));main('Tersimpan di slot.')}catch{main('Penyimpanan diblokir.')}});
-    btn('Muat slot',()=>{const t=slot();if(!t)return main('Slot masih kosong.');d.innerHTML='<h3>Muat slot?</h3><p>Progres sekarang akan diganti.</p>';
-      btn('Ya, muat',()=>{d.remove();localStorage.setItem('kl.save',t);sc.scene.restart(loadSave()!)});btn('Batal',()=>main())});
+    btn('Muat slot',()=>{const t=slot();if(!t)return main('Slot masih kosong.');let ok=null;try{ok=parseSave(JSON.parse(t))}catch{/* rusak */}if(!ok)return main('Slot rusak, tidak dimuat.');d.innerHTML='<h3>Muat slot?</h3><p>Progres sekarang akan diganti.</p>';
+      btn('Ya, muat',()=>{d.remove();storeSave(ok!);sc.scene.restart(ok!)});btn('Batal',()=>main())});
     btn('Menu utama',()=>{d.remove();storeSave(s);sc.scene.start('menu')});
   };main();
 }
@@ -28,7 +28,7 @@ export function makeFx(sc:Phaser.Scene,s:Save,cfg:Settings,statics:Phaser.GameOb
   flag.forEach(o=>o.setDepth(2226));
   sc.add.rectangle(330,455,150,2,0x4d3a2a).setDepth(455);
   const cloth=[0x2f6f8f,0xd9a13b,0xb8433a,0xf4f1e8].map((c,i)=>sc.add.rectangle(275+i*36,456,24,30,c).setOrigin(.5,0).setDepth(456));
-  let bunting=false,day=s.day,money=s.money,level=lvl(s.xp),frames=0,acc=0;
+  let cryT=4,boom=0,bunting=false,day=s.day,money=s.money,level=lvl(s.xp),frames=0,acc=0;
   const ui=document.getElementById('ui')!;
   const banner=(t:string,cls:string)=>{const d=document.createElement('div');d.className=cls;d.textContent=t;ui.append(d);setTimeout(()=>d.remove(),2200)};
   const meter=document.createElement('div');meter.id='fps';if(cfg.fps)ui.append(meter);
@@ -40,13 +40,15 @@ export function makeFx(sc:Phaser.Scene,s:Save,cfg:Settings,statics:Phaser.GameOb
     for(let i=0;i<8;i++){const d=sc.add.circle(x,y-20,3,col).setDepth(y+6);sc.tweens.add({targets:d,x:x+(Math.random()-.5)*60,y:y+Math.random()*10,alpha:0,duration:450,onComplete:()=>d.destroy()})}
   }
   function event(text:string){
-    const{x,y}=s;
+    const{x,y}=s;let act=true;
     if(/dicangkul|Ditanam/.test(text)){swing(x,y,0xc8ccd0);sfx.dig()}
     else if(/Disiram|penyiram|Penyiram terisi/i.test(text)&&!/Butuh|kosong/.test(text)){swing(x,y,0x5aa7d0);drops(x,y,0x8fd4f5);sfx.water()}
     else if(/^Panen/.test(text)){swing(x,y,0xe0c040);drops(x,y,0xf0d060);sfx.harvest()}
     else if(/^Dapat .*!$|^Lepas|^Terlambat/.test(text)){drops(x,y,0xbfe8ff);sfx.splash()}
-    else if(/selesai|Achievement/.test(text))sfx.quest();
+    else if(/selesai|Achievement/.test(text)){sfx.quest();act=false}
     else if(/: \d\/\d/.test(text))swing(x,y,0x9a9a9a);
+    else act=false;
+    return act;
   }
   function update(dt:number){
     const now=sc.time.now,v=sc.cameras.main.worldView;
@@ -55,7 +57,9 @@ export function makeFx(sc:Phaser.Scene,s:Save,cfg:Settings,statics:Phaser.GameOb
     flag[1].scaleX=.9+Math.sin(now/180)*.1;flag[2].scaleX=.9+Math.sin(now/180-1)*.1;
     cloth.forEach((c,i)=>c.angle=Math.sin(now/500+i)*7);
     riverLevel(Math.max(0,1-Math.abs(s.x-riverX(s.y))/450));
-    if(!bunting&&festival()){bunting=true;for(let i=0;i<14;i++)sc.add.triangle(740+i*27,2050+Math.sin(i/13*3.14)*20,0,0,20,0,10,22,[0xd23b30,0xf0b830,0x3f7a3a][i%3]).setDepth(2500)}
+    if(!bunting&&festival()){bunting=true;for(let i=0;i<14;i++)sc.add.triangle(740+i*27,2050+Math.sin(i/13*3.14)*20,0,0,20,0,10,22,[0xd23b30,0xf0b830,0x3f7a3a][i%3]).setDepth(2500);banner('Festival Desa Sukamaju','banner')}
+    if((cryT-=dt)<0){cryT=6+Math.random()*6;if(Math.hypot(s.x-1630,s.y-2250)<600)cry(140);else if(Math.hypot(s.x-330,s.y-640)<600)cry(900)}
+    if(bunting&&rich&&(boom-=dt)<0){boom=.8;const x=740+Math.random()*350,y=1960+Math.random()*80,c=[0xff6b5a,0xffd34d,0x8fd16a,0x6cc8f5][Math.floor(Math.random()*4)];for(let i=0;i<10;i++){const d=sc.add.circle(x,y,3,c).setDepth(5002);sc.tweens.add({targets:d,x:x+Math.cos(i*.628)*50,y:y+Math.sin(i*.628)*50,alpha:0,duration:700,onComplete:()=>d.destroy()})}}
     if(s.day!==day){day=s.day;banner('Hari '+day,'fade')}
     if(s.money!==money){money=s.money;sfx.coin()}
     const l=lvl(s.xp);if(l>level){level=l;banner('Naik level '+l,'banner');sfx.quest()}

@@ -24,6 +24,7 @@ export const unlock=()=>{
   }
   void ctx.resume();
 };
+document.addEventListener('visibilitychange',()=>{if(ctx)void(document.hidden?ctx.suspend():ctx.resume())});
 function tone(f:number,to:number,dur:number,vol:number,type:OscillatorType='sine',delay=0,out:Bus='s'){
   if(!ctx)return;const t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+dur);

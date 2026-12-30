@@ -102,6 +102,5 @@ export function makeP4(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void){
     if(t&&near(t,95))return{label:'Kerjakan tugas',run:work,job:true};
     if(near(pen,150))return{label:'Peternakan',run:barn};
   }
-  if(!q.tut){q.tut=1;sheet('Hal baru di desa','Balai Desa: papan kerja. Tombol Jurnal: quest dan achievement. Tombol Relasi: keakraban warga. Kandang di Peternakan: beli dan rawat hewan.',[])}
   return{board,talk,tick,find,point,info:()=>q.job?` · ${jobs[q.job.id][0]} ${Math.max(0,Math.ceil(q.job.end-now()))} mnt`:''};
 }

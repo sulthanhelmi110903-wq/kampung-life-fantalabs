@@ -100,3 +100,10 @@ Laptop: Chrome DevTools > Performance, CPU 4x slowdown.
 - Tidak ada suara ayam/sapi ambien otomatis (hanya saat di panel ternak) dan tidak ada tekstur atlas.
 - Festival hanya hiasan umbul-umbul.
 - Ekonomi belum diseimbangkan lewat uji main panjang.
+
+## Versi 1.0.0 (FANTA)
+Cara main: joystick atau WASD bergerak, Lari atau Shift berlari, Aksi atau E berinteraksi. HP wajib landscape.
+Alur: tani dan kerja di Balai Desa untuk modal, beli sepeda di Terminal, beli tanah lalu rumah dan warung lewat tombol Milik.
+Fitur: 14 area, 34 warga berjadwal, tani, pancing, toko, koperasi, pekerjaan, quest, achievement, relasi, ternak, kendaraan, properti, bangunan, warung, siang-malam, cuaca, audio prosedural, jeda dan slot simpan, PWA.
+Mode Hemat aktif otomatis pada perangkat dengan memori 3 GB ke bawah atau 4 inti ke bawah.
+Hasil uji dan batas: lihat LAPORAN-UJI.md (lebih baru daripada catatan per phase di atas).

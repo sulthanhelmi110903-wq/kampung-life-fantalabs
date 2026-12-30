@@ -105,6 +105,5 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
     if(well)return{label:'Sumur',run:fill};
     if(river||pond)return{label:'Air',run:()=>sheet('Tepi air','Mau apa?',[],[['Memancing',()=>cast(x,y,pond)],['Isi penyiram',fill]])};
   }
-  if(!s.tut){s.tut=1;sheet('Selamat bertani','Tombol Aksi mengikuti tempatmu: cangkul, tanam, siram, panen di petak tanah; belanja di warung dan toko; memancing di tepi sungai atau dermaga; tidur di rumah atau saung. Buka Tas untuk makan dan minum.',[])}
   return{shop,bag,find,tick,rest};
 }
