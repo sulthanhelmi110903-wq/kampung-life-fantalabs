@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
-import {loadSave,newSave,storeSettings,loadSettings} from './save';
+import {loadSave,newSave} from './save';
 import {unlock} from './audio';
+import {settingsPanel} from './panel';
 const landscape=()=>{if(!matchMedia('(pointer:coarse)').matches)return;void document.documentElement.requestFullscreen?.().then(()=>(screen.orientation as unknown as {lock?:(o:string)=>Promise<void>}).lock?.('landscape')).catch(()=>{})};
 export class Menu extends Phaser.Scene{
   constructor(){super('menu')}
@@ -19,11 +20,5 @@ export class Menu extends Phaser.Scene{
     q('go').onclick=()=>{unlock();landscape();const v=(id:string)=>q<HTMLInputElement>(id).value;this.scene.start('game',newSave(v('name').trim()||'Budi',v('shirt'),v('pants')))};
     q('back').onclick=()=>this.main();
   }
-  private settings(){
-    const c=loadSettings();
-    const q=this.show(`<h2>Pengaturan</h2><button class="btn" id="p">Partikel: ${c.particles?'Nyala':'Mati'}</button><button class="btn" id="a">Suara: ${c.sound?'Nyala':'Mati'}</button><button class="btn" id="z">Kamera: ${c.zoom>1?'Dekat':'Normal'}</button><button class="btn" id="back">Kembali</button>`);
-    const set=(p:Partial<typeof c>)=>{storeSettings({...c,...p});this.settings()};
-    q('p').onclick=()=>set({particles:!c.particles});q('a').onclick=()=>set({sound:!c.sound});q('z').onclick=()=>set({zoom:c.zoom>1?1:1.25});
-    q('back').onclick=()=>this.main();
-  }
+  private settings(){unlock();this.show('');settingsPanel(document.querySelector<HTMLElement>('#ui .panel')!,()=>this.main())}
 }

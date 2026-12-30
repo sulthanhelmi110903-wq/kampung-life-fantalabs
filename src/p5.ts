@@ -14,10 +14,10 @@ const V:Record<string,{n:string;price:number;speed:number;use:number;w:[number,n
  sepeda:{n:'Sepeda',price:150000,speed:210,use:0,r:18,w:[[-28,-24],[28,-24]]},
  motor:{n:'Motor bebek',price:600000,speed:300,use:3,r:14,w:[[-28,-19],[30,-19]]},
  matic:{n:'Motor matic',price:900000,speed:330,use:3.5,r:14,w:[[-28,-19],[30,-19]]},
- mobil:{n:'Mobil',price:2500000,speed:370,use:6,r:13,w:[[-40,-16],[48,-16]]}};
-const HOUSE=[['Rumah kayu',750000],['Rumah tembok',1500000],['Rumah gedong',3000000]] as const;
+ mobil:{n:'Mobil',price:4000000,speed:370,use:6,r:13,w:[[-40,-16],[48,-16]]}};
+const HOUSE=[['Rumah kayu',1200000],['Rumah tembok',2500000],['Rumah gedong',5000000]] as const;
 const UPS:Record<string,[string,number]>={teras:['Teras',200000],dapur:['Dapur',300000],kamar:['Kamar tambahan',400000]};
-const BUILD:Record<string,[string,number]>={ayam:['Kandang ayam (+4 hewan)',150000],sapi:['Kandang sapi (+4 hewan)',400000],kebun:['Petak tani (+8)',200000],pagar:['Pagar',50000],saung:['Saung',100000],sumur:['Sumur',150000],warung:['Warung sendiri',750000]};
+const BUILD:Record<string,[string,number]>={ayam:['Kandang ayam (+4 hewan)',150000],sapi:['Kandang sapi (+4 hewan)',400000],kebun:['Petak tani (+8)',200000],pagar:['Pagar',50000],saung:['Saung',100000],sumur:['Sumur',150000],warung:['Warung sendiri',1200000]};
 const ROOF=['#d0522a','#2f6a7a','#3f7a3a','#6a3f7a'],WALL=['#f2e2bd','#c99760','#c9d4d8','#e8b4a0'];
 export const lotSolids=(s:Save):Rect[]=>[...(s.p5.house?[{x:2190,y:2150,w:200,h:90}]:[]),...(s.p5.b.includes('warung')?[{x:2410,y:2590,w:170,h:70}]:[])];
 export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,rest:()=>void){
@@ -67,7 +67,7 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
   const art=q.v.map(v=>{tex(sc,'v_'+v.k,200,104,c=>vehicle(c,v.k));return{img:sc.add.image(v.x,v.y,'v_'+v.k).setOrigin(.5,.94),w:V[v.k].w.map(()=>sc.add.image(0,0,'spoke').setScale(V[v.k].r/22)),flip:false,a:0}});
   const place=(i:number)=>{const v=q.v[i],o=art[i];o.img.setPosition(v.x,v.y).setDepth(v.y+1).setFlipX(o.flip);o.w.forEach((w,j)=>{const[dx,dy]=V[v.k].w[j];w.setPosition(v.x+(o.flip?-dx:dx),v.y+dy).setDepth(v.y+2).setRotation(o.a)})};
   art.forEach((_,i)=>place(i));
-  const horn=document.createElement('button');horn.className='btn round';horn.textContent='Klakson';horn.style.cssText='right:110px;bottom:110px;display:none';horn.onclick=()=>cry(420);
+  const horn=document.createElement('button');horn.className='btn round';horn.id='horn';horn.textContent='Klakson';horn.style.cssText='right:110px;bottom:110px;display:none';horn.onclick=()=>cry(420);
   const nav=document.createElement('button');nav.className='btn';nav.textContent='Milik';
   nav.onclick=()=>{if(!document.getElementById('dlg'))sheet('Milikku','Pilih panel',[],[['Garasi',garage],['Properti',property],['Bangun',build],['Bisnis',business]])};
   document.getElementById('ui')!.append(horn);document.getElementById('p4nav')!.append(nav);

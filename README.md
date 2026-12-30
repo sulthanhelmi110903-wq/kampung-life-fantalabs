@@ -79,3 +79,24 @@ Properti, bangunan, dan warung sendiri lewat tombol Milik. Tanah ada di selatan 
 - Pembeli warung tidak berjalan ke warung; penjualan otomatis dengan notifikasi.
 - Membeli atau membangun memuat ulang adegan (cuaca kembali cerah).
 - Harga belum diseimbangkan lewat uji main.
+
+## Phase 6
+Audio prosedural (musik pelog, angin, sungai, burung, hujan, efek) dengan 4 volume dan bisu. Tombol Menu kini membuka Jeda: pengaturan, simpan/muat satu slot, menu utama.
+Animasi alat, cipratan, riak sungai, pohon bergoyang, bendera, jemuran, transisi hari, naik level, umbul-umbul setelah quest utama tamat. Mode grafis Hemat.
+Harga: rumah 1,2jt / 2,5jt / 5jt, warung 1,2jt, mobil 4jt; sepeda tetap 150rb. Stamina pulih lebih lambat.
+
+## Cara uji FPS
+1. `npm install && npm run dev`, buka alamat jaringan dari HP (satu Wi-Fi).
+2. Menu > Pengaturan > Penghitung FPS: Nyala. Angka tampil di tengah atas, dibatasi 60.
+3. Catat 30 detik di Permukiman, Sungai, Hutan, dan saat hujan. Target rata-rata 50 ke atas.
+4. Ulangi dengan Grafis: Hemat dan Partikel: Mati. Bandingkan.
+5. Lima kali Menu utama lalu Lanjutkan; FPS tidak boleh terus turun (indikasi bocor).
+Laptop: Chrome DevTools > Performance, CPU 4x slowdown.
+
+## Belum / terbatas (jujur)
+- Belum diuji main di browser atau HP; hanya lolos tsc dan vite build. FPS belum diukur.
+- Belum didengar: keseimbangan volume perlu dicek telinga.
+- Efek alat dipicu teks notifikasi; pose tubuh pemain tidak berubah. Animasi hewan makan dan naik kendaraan belum ada.
+- Tidak ada suara ayam/sapi ambien otomatis (hanya saat di panel ternak) dan tidak ada tekstur atlas.
+- Festival hanya hiasan umbul-umbul.
+- Ekonomi belum diseimbangkan lewat uji main panjang.

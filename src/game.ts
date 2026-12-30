@@ -9,6 +9,7 @@ import {buildWorld,zones,spots,glows,W,H,Rect} from './world';
 import {Save,storeSave,loadSettings} from './save';
 import {axis,input,touchControls} from './input';
 import {step,chirp} from './audio';
+import {makeFx,pauseMenu} from './fx';
 import {animal} from './props';
 import {dialog,isOpen,bar,faces} from './ui';
 interface Actor{img:Phaser.GameObjects.Image;key:string;x:number;y:number;t:number;range:number;bx:number;name?:string}
@@ -17,12 +18,12 @@ export class Game extends Phaser.Scene{
   private night!:Phaser.GameObjects.Rectangle;private lamps:Phaser.GameObjects.Image[]=[];
   private actors:Actor[]=[];private gold:Phaser.GameObjects.Image[]=[];private rain!:Phaser.GameObjects.Particles.ParticleEmitter;private cloud!:Phaser.GameObjects.Rectangle;private weather=0;private weatherT=45;private map!:CanvasRenderingContext2D;private dot=0;
   private mist:Phaser.GameObjects.Image[]=[];private dust!:Phaser.GameObjects.Particles.ParticleEmitter;
-  private folk!:Folk;private p3!:ReturnType<typeof makeP3>;private p4!:ReturnType<typeof makeP4>;private p5!:ReturnType<typeof makeP5>;private sky!:(dt:number,h:number,w:number)=>number;private statics:Phaser.GameObjects.Image[]=[];private cullT=0;
+  private folk!:Folk;private p3!:ReturnType<typeof makeP3>;private p4!:ReturnType<typeof makeP4>;private p5!:ReturnType<typeof makeP5>;private fx?:ReturnType<typeof makeFx>;private sky!:(dt:number,h:number,w:number)=>number;private statics:Phaser.GameObjects.Image[]=[];private cullT=0;
   private dir=0;private t=0;private saveT=0;private birdT=3;private tired=false;private foot=0;private toastT=0;
   private cfg=loadSettings();private hud!:HTMLElement;private toast!:HTMLElement;
   constructor(){super('game')}
   create(data:Save){
-    this.s=data;this.dir=this.t=this.saveT=this.toastT=0;this.tired=false;this.lamps=[];this.cfg=loadSettings();
+    this.s=data;this.dir=this.t=this.saveT=this.toastT=0;this.tired=false;this.lamps=[];this.fx=undefined;this.cfg=loadSettings();
     this.solids=[...buildWorld(this),...lotSolids(data)];
     for(let d=0;d<4;d++)for(let f=0;f<5;f++)tex(this,`p${d}${f}`,96,126,c=>hero(c,d,f,this.s.shirt,this.s.pants));
     this.statics=this.children.list.filter(o=>o instanceof Phaser.GameObjects.Image) as Phaser.GameObjects.Image[];
@@ -33,7 +34,7 @@ export class Game extends Phaser.Scene{
     for(const[x,y]of glows)
       this.lamps.push(this.add.image(x,y,'glow').setDepth(5001).setBlendMode(Phaser.BlendModes.ADD));
     tex(this,'leaf',8,6,c=>dab(c,4,3,4,2.5,'#c9b350'));
-    if(this.cfg.particles){
+    if(this.cfg.particles&&!this.cfg.eco){
       this.add.particles(0,0,'leaf',{x:{min:0,max:W},y:{min:0,max:H},lifespan:6000,speedX:{min:8,max:30},speedY:{min:10,max:25},rotate:{min:0,max:360},alpha:{start:1,end:0},frequency:60}).setDepth(4000);
       this.add.particles(0,0,'leaf',{x:{min:1810,max:2010},y:{min:0,max:H},lifespan:1800,speedY:25,scaleY:.3,alpha:{start:.7,end:0},frequency:90}).setDepth(-5);
     }
@@ -53,10 +54,11 @@ export class Game extends Phaser.Scene{
     const hide=()=>persist();
     addEventListener('pagehide',hide);document.addEventListener('visibilitychange',hide);
     this.events.once('shutdown',()=>{removeEventListener('pagehide',hide);document.removeEventListener('visibilitychange',hide);this.scale.off('resize',fit)});
-    ui.querySelector<HTMLElement>('#menu')!.onclick=()=>{persist();input.x=input.y=0;input.run=false;this.scene.start('menu')};
+    ui.querySelector<HTMLElement>('#menu')!.onclick=()=>{persist();input.x=input.y=0;input.run=false;pauseMenu(this,this.s)};
     this.p3=makeP3(this,this.s,t=>this.say(t),()=>this.p4.board());
     this.p4=makeP4(this,this.s,this.folk,t=>this.say(t));
     this.p5=makeP5(this,this.s,this.folk,t=>this.say(t),()=>this.p3.rest());
+    this.fx=makeFx(this,this.s,this.cfg,this.statics,()=>this.s.p4.main>=4);
     persist();
   }
   private blocked(x:number,y:number){
@@ -74,12 +76,12 @@ export class Game extends Phaser.Scene{
       this.dir=Math.abs(a.x)>Math.abs(a.y)?(a.x<0?1:2):(a.y<0?3:0);
       this.t+=dt*(run?13:8);
     }else this.t=0;
-    s.stamina=Phaser.Math.Clamp(s.stamina+(run?-14:moving?3:9)*dt,0,100);
+    s.stamina=Phaser.Math.Clamp(s.stamina+(run?-10:moving?1:3)*dt,0,100);
     const f=moving?1+Math.floor(this.t)%4:0;
-    if(!ride&&f!==this.foot&&f%2){if(this.cfg.sound)step();if(this.cfg.particles)this.dust.emitParticleAt(s.x,s.y-2)}this.foot=f;
+    if(!ride&&f!==this.foot&&f%2){if(this.cfg.sound)step(s.y>980&&s.y<1860);if(this.cfg.particles)this.dust.emitParticleAt(s.x,s.y-2)}this.foot=f;
     this.p.setTexture(`p${this.dir}${f}`).setPosition(s.x,s.y).setDepth(s.y).setAngle(run?a.x*5:0)
       .setScale(1,moving?1:1+Math.sin(this.time.now/450)*.012);
-    this.p5.draw(dt,moving,a.x,this.p,this.dust);this.p5.tick(dt);
+    this.p5.draw(dt,moving,a.x,this.p,this.dust);this.p5.tick(dt);this.fx!.update(dt);
     if(s.minutes+dt>=1440)s.day++;s.minutes=(s.minutes+dt)%1440;
     const h=s.minutes/60;
     const dark=this.sky(dt,h,this.weather);
@@ -121,7 +123,7 @@ export class Game extends Phaser.Scene{
       m.fillStyle='#fff';m.beginPath();m.arc(65,65,4,0,7);m.fill()}
     if((this.saveT+=dt)>4){this.saveT=0;storeSave(s)}
   }
-  private say(t:string){this.toast.textContent=t;this.toastT=3}
+  private say(t:string){this.fx?.event(t);this.toast.textContent=t;this.toastT=3}
   private spawn(){
     this.actors=[];this.gold=[];
     const add=(key:string,x:number,y:number,range:number,name?:string)=>this.actors.push({img:this.add.image(x,y,key+(name?'00':'')).setOrigin(.5,.9),key,x,y,bx:x,t:0,range,name});
