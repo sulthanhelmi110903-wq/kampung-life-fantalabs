@@ -79,7 +79,7 @@ export function hero(c:C,dir:number,f:number,shirt:string,pants:string,hat=''){
   if(dir!==3&&hat!=='hijab'){for(const d of[-7,-2,3,8])limb(32+d-(side?m*4:0),7+bob,32+d*1.3-(side?m*6:0),15+bob,'#4a3426',1.3)}
   if(dir!==3){c.shadowBlur=0;for(const x of side?[32+m*7]:[27,37])limb(x-2.5,17+bob,x+2.5,16.5+bob,'#2a170c',1.3);c.shadowBlur=2}
   if(hat==='caping'){poly(c,[9,17+bob,32,-1,55,17+bob],grad(c,0,17,'#f0d58c','#a8823f'));for(const x of[16,24,32,40,48])limb(32,1,x,16+bob,'#8a6a3077',1);limb(10,17+bob,54,17+bob,'#8a6a30',2)}
-  if(hat==='hijab'){c.fillStyle='#7b4f9e';c.beginPath();c.arc(32,18+bob,15,Math.PI*.85,Math.PI*2.15);c.lineTo(46,42+bob);c.quadraticCurveTo(32,34+bob,18,42+bob);c.closePath();if(dir===3)dab(c,32,27+bob,15,17,'#7b4f9e');c.fill()}
+  if(hat==='hijab'){c.fillStyle=pants;c.beginPath();c.arc(32,18+bob,15,Math.PI*.85,Math.PI*2.15);c.lineTo(46,42+bob);c.quadraticCurveTo(32,34+bob,18,42+bob);c.closePath();if(dir===3)dab(c,32,27+bob,15,17,pants);c.fill()}
   if(hat==='polisi'||hat==='anak'){dab(c,32,9+bob,14,7,hat==='anak'?'#b8332c':'#27406b');dab(c,32,13+bob,15,2.5,'#1b2030');if(hat==='polisi')dab(c,32,9+bob,2.5,2.5,'#f0c64a')}
   if(hat==='kakek'){dab(c,32,9+bob,12,7,'#e8e4da');limb(52,44+bob,54,74,'#6b4a2a',3);if(dir!==3)dab(c,32,31+bob,7,5,'#e8e4da')}
   c.restore();

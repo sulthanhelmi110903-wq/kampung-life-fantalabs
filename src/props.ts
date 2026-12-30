@@ -38,12 +38,12 @@ export function tent(c:C,col:string){
   box(c,16,84,118,32,'#8a5c32');for(let i=0;i<30;i++)dab(c,26+(i%10)*11,82-Math.floor(i/10)*7,6,5,['#e2553d','#f0b732','#6fae3e','#9c5fb5'][i%4]);
   for(let i=0;i<7;i++){const x=6+i*20,k=i%2?'#f7ecd2':col;c.fillStyle=k;c.beginPath();c.moveTo(34+i*12,8);c.lineTo(46+i*12,8);c.lineTo(x+20,48);c.lineTo(x,48);c.fill();dab(c,x+10,48,10,6,k)}
 }
-export function animal(c:C,k:string){
+export function animal(c:C,k:string,f=0){
   const big=k==='sapi',bird=k==='ayam'||k==='bebek';
   const col=({ayam:'#b8652f',bebek:'#f1ead6',sapi:'#c9b79a',kambing:'#d8d2c4',anjing:'#9a6b3f',kucing:'#e08a3c'} as Record<string,string>)[k];
   c.lineJoin='round';c.shadowColor='#2a160c';c.shadowBlur=2;const s=big?1.6:bird?.8:1.05,X=(v:number)=>48+v*s,Y=(v:number)=>70+v*s;
   dab(c,48,71,22*s,5,'#000',.25);
-  for(const x of bird?[-4,6]:[-14,-7,8,15])line(c,[X(x),Y(-10),X(x),Y(0)],bird?'#d98b23':'#5c4330',3*s);
+  for(const x of bird?[-4,6]:[-14,-7,8,15])line(c,[X(x),Y(-10),X(x+(f?(x%2?4:-4):0)),Y(0)],bird?'#d98b23':'#5c4330',3*s);
   dab(c,X(0),Y(-17),19*s,12*s,col);dab(c,X(-3),Y(-22),12*s,5*s,'#fff',.3);dab(c,X(2),Y(-11),13*s,4*s,'#000',.2);dab(c,X(18),Y(bird?-30:-25),9*s,9*s,col);dab(c,X(21),Y(bird?-32:-27),1.6,1.6,'#111');
   if(bird){dab(c,X(28),Y(-28),6*s,3*s,'#e8a317');if(k==='ayam')dab(c,X(17),Y(-40),5,4,'#c0392b')}
   else{for(const x of[13,23])line(c,[X(x),Y(-31),X(x+(x<18?-4:4)),Y(-39)],k==='sapi'||k==='kambing'?'#6b5a44':col,4);line(c,[X(-17),Y(-20),X(-26),Y(k==='kucing'?-38:-12)],col,4)}

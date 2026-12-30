@@ -36,3 +36,20 @@ Selisih: tetap vektor/prosedural, bukan lukisan ilustrator; gambar referensi tid
 Gapura Desa Sukamaju, alat tani, keranjang dan karung (dekor), jemuran, pot bunga, pohon pisang, tumpukan kayu dan ban, bendera, pondasi batu rumah, riak air bergerak.
 Berkas berubah dari ZIP visual sebelumnya: src/details.ts (baru), src/world.ts, src/art.ts, README.md. game.ts tidak diubah.
 Gambar referensi dan source terbaru di GitHub tidak berhasil dibuka saat pembuatan.
+
+## Revisi kepadatan dan kehangatan
+Jalan melengkung dan lebih lebar, rumput hangat dengan bunga/semak/batu/daun lebar, rumah dan pohon lebih besar, warung beretalase dengan awning hijau-putih, detail NPC, ikon HUD dan tombol, bingkai minimap, logo berdaun.
+Menggabungkan: salin art.ts, ground.ts, world.ts, ui.ts, style.css. Di game.ts hanya ubah angka kamera: height/440,.7,1.8 menjadi height/400,.75,1.9 (jangan timpa game.ts, ada perbaikan overlay tim).
+Selisih: tetap vektor, bukan lukisan; jalur jalan hanya bergelombang, bukan tata ulang peta; sawah/sungai tidak terlihat dari titik awal; bukit hanya di tepi utara; tabrakan bangunan tetap seukuran lama sehingga tepi rumah bisa dilewati; belum dibuild/dilihat.
+
+## Phase 2
+Dunia 3400x3300: 14 area berpapan nama, 34 NPC berjadwal dengan ucapan khas dan keakraban, grading waktu, ikon matahari/bulan, jendela/lampu malam, kabut, suara hujan, NPC berteduh, hewan lebih besar, ground per tile dan culling, spawn aman untuk save lama.
+game.ts berubah banyak; grading pindah ke src/sky.ts. Bandingkan dengan perbaikan overlay tim sebelum menimpa.
+
+## Belum / keterbatasan
+- NPC tidak bertabrakan; bisa menembus bangunan/pohon di ujung rute. Rute hanya mengikuti titik jalan.
+- NPC di rumah menghilang (belum ada interior). Saat hujan sebagian besar pulang; Bu Sri tetap.
+- Pak Darto pulang setelah 18.30.
+- Kendaraan belum didetailkan ulang dan belum bisa dinaiki; memancing belum ada.
+- Sekolah dan terminal memakai bentuk rumah besar.
+- Belum dibuild/dimainkan; FPS dan memori (kanvas sementara 3400x3300 saat memuat) belum diukur.
