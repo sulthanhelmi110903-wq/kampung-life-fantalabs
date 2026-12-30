@@ -8,6 +8,7 @@ export const items:Record<string,Item>={
  ikanbakar:it('Ikan bakar',['fish','#a8602a'],{food:60,sell:14000}),
  b_padi:it('Benih padi',['bag','#d8c25a'],{buy:3000}),b_cabai:it('Benih cabai',['bag','#d2453a'],{buy:4000}),b_tomat:it('Benih tomat',['bag','#e8693a'],{buy:3500}),b_jagung:it('Benih jagung',['bag','#e8c53a'],{buy:4000}),b_singkong:it('Stek singkong',['bag','#a8805a'],{buy:2500}),
  padi:it('Padi',['leaf','#e0c040'],{sell:4000,}),cabai:it('Cabai',['leaf','#d2453a'],{sell:5000}),tomat:it('Tomat',['leaf','#e8693a'],{sell:4500}),jagung:it('Jagung',['leaf','#f0cc3a'],{sell:5500}),singkong:it('Singkong',['leaf','#a8805a'],{sell:4000,food:10}),
+ telur:it('Telur',['bowl','#f1ddb0'],{sell:3000,food:12}),susu:it('Susu segar',['cup','#f7f5ee'],{sell:15000,water:25,food:10}),
  pupuk:it('Pupuk',['bag','#6f9a4a'],{buy:5000}),pakan:it('Pakan ternak',['bag','#b08a5a'],{buy:6000}),
  cacing:it('Umpan cacing',['worm','#c96a5a'],{buy:1000}),pelet:it('Umpan pelet',['worm','#b08a4a'],{buy:2000}),udang:it('Umpan udang',['worm','#f08a70'],{buy:4000}),
  lele:it('Lele',['fish','#55606a'],{sell:7000}),nila:it('Nila',['fish','#8aa0a8'],{sell:8000}),mujair:it('Mujair',['fish','#7a8a5a'],{sell:6000}),gabus:it('Gabus',['fish','#6a5a3a'],{sell:12000}),sidat:it('Sidat langka',['fish','#3a6a8a'],{sell:40000}),gurame:it('Gurame emas',['fish','#f0b830'],{sell:45000}),

@@ -16,3 +16,4 @@ export function rain(on:boolean){
   const f=ctx.createBiquadFilter(),g=ctx.createGain();f.type='lowpass';f.frequency.value=2200;g.gain.value=.07;
   wet=ctx.createBufferSource();wet.buffer=b;wet.loop=true;wet.connect(f).connect(g).connect(ctx.destination);wet.start();
 }
+export const cry=(f:number)=>{tone(f,f*.7,.18,.08,'sawtooth');tone(f*1.1,f*.6,.22,.06,'square',.2)};

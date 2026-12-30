@@ -47,10 +47,10 @@ Agus|lapangan||#d23b30|#f4f1e8|Tim kita kekurangan kiper.
 Fajar|lapangan|anak|#2f6f8f|#2b2b2b|Lihat tendanganku!
 Bayu|lapangan||#4f7d46|#f4f1e8|Lapangan becek kalau habis hujan.
 Bu Dewi|warung|hijab|#e0a0b0|#b56f82|Saya bantu Bu Sri kalau ramai.`.split('\n').map(l=>l.split('|'));
-export interface Npc{name:string;line:string;x:number;y:number;img?:Phaser.GameObjects.Image;i:number;work:P;home:P;goal:string;path:P[];wait:number;look:string[]}
+export interface Npc{name:string;line:string;x:number;y:number;img?:Phaser.GameObjects.Image;i:number;work:P;home:P;goal:string;path:P[];wait:number;look:string[];job:string}
 export class Folk{
   list:Npc[]=data.map(([name,w,hat,shirt,pants,line],i)=>{const work:P=[places[w][0]+(i%5-2)*34,places[w][1]+(i%3)*22],home:P=[homes[i%10][0]+(i%4)*24-36,homes[i%10][1]+(i%2)*18];
-    return{name,line,i,work,home,x:work[0],y:work[1],goal:'',path:[],wait:0,look:[shirt,pants,hat]}});
+    return{job:w,name,line,i,work,home,x:work[0],y:work[1],goal:'',path:[],wait:0,look:[shirt,pants,hat]}});
   constructor(private sc:Phaser.Scene){}
   face(n:Npc){const c=document.createElement('canvas');c.width=c.height=72;const full=document.createElement('canvas');full.width=96;full.height=126;hero(full.getContext('2d')!,0,0,n.look[0],n.look[1],n.look[2]);c.getContext('2d')!.drawImage(full,12,0,72,72,0,0,72,72);return c.toDataURL()}
   private plan(n:Npc,h:number,rain:boolean):[string,P]{

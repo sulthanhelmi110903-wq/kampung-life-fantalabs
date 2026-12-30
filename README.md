@@ -53,3 +53,15 @@ game.ts berubah banyak; grading pindah ke src/sky.ts. Bandingkan dengan perbaika
 - Kendaraan belum didetailkan ulang dan belum bisa dinaiki; memancing belum ada.
 - Sekolah dan terminal memakai bentuk rumah besar.
 - Belum dibuild/dimainkan; FPS dan memori (kanvas sementara 3400x3300 saat memuat) belum diukur.
+
+## Phase 4
+Papan kerja (Balai Desa, 7 pekerjaan, sekali per hari), tanda tujuan merah di minimap, batas waktu jam game.
+Jurnal: 4 quest utama, 5 side quest, quest harian, 4 achievement. Relasi: Kenal, Akrab (30), Sahabat (70).
+Ternak: maksimal 8; beri pakan hari ini, produk bisa diambil esok. Save lama otomatis dilengkapi.
+
+## Belum / terbatas (jujur)
+- Belum diuji main di browser atau HP; hanya lolos tsc dan vite build. FPS belum diukur, tanpa optimasi baru.
+- Pekerjaan berupa datangi titik dan tekan Aksi, belum ada minigame atau animasi kerja.
+- Side quest hanya 5 NPC, quest harian hanya setor barang.
+- Hewan bergerak sederhana (goyang di tempat), suara sintetis, tanpa penyakit/berkembang biak.
+- UI memakai gaya kayu Phase 3, belum dirombak. Posisi kandang dan tombol baru perlu dicek di layar HP.

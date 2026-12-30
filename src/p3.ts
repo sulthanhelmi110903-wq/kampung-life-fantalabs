@@ -17,12 +17,12 @@ export function sheet(title:string,sub:string,cells:Cell[],buttons:[string,()=>v
 }
 export const shops:Record<string,{name:string;sell:string[];buys:string[];bonus?:number}>={
   warung:{name:'Warung Bu Sri',sell:['teh','kopi','nasi','gorengan'],buys:['ikanbakar']},
-  pasar:{name:'Pasar Desa',sell:['cabai','tomat','singkong'],buys:['padi','cabai','tomat','jagung','singkong',...fish]},
+  pasar:{name:'Pasar Desa',sell:['cabai','tomat','singkong'],buys:['padi','cabai','tomat','jagung','singkong','telur','susu',...fish]},
   tani:{name:'Toko Tani',sell:['b_padi','b_cabai','b_tomat','b_jagung','b_singkong','pupuk','pakan','cangkul','sekop','penyiram','keranjang','karung'],buys:[]},
   bengkel:{name:'Bengkel Mas Eko',sell:['cangkul','sekop','pancing'],buys:[]},
   ikan:{name:'Toko Ikan',sell:['pancing','cacing','pelet','udang'],buys:fish,bonus:1.15}};
 const places:[string,number,number][]=[['warung',1360,470],['pasar',1290,790],['tani',1665,470],['bengkel',1280,2265],['ikan',3060,1030]];
-export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
+export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>void){
   const has=(k:string)=>s.inv[k]??0;
   const add=(k:string,n=1)=>{s.inv[k]=has(k)+n;if(s.inv[k]<=0)delete s.inv[k]};
   const money=(n:number,why:string)=>{s.money+=n;if(n<0)s.spent-=n;else s.earned+=n;s.log=[`H${s.day} ${why} ${n<0?'-':'+'}${rp(Math.abs(n))}`,...s.log].slice(0,12)};
@@ -61,7 +61,7 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     if(!p.t){if(!has('cangkul')||!(s.dur.cangkul>0))return say('Butuh cangkul yang layak (bengkel).');if(!work(6))return;p.t=1;s.dur.cangkul-=2;say('Tanah dicangkul.')}
     else if(!p.c){const seeds=Object.keys(crops).filter(c=>has('b_'+c));if(!seeds.length)return say('Beli benih di Toko Tani.');
       return sheet('Tanam','Pilih benih',seeds.map(c=>({k:'b_'+c,label:`${items['b_'+c].n} x${has('b_'+c)}`,fn:()=>{if(!work(3))return;add('b_'+c,-1);p.c=c;p.g=0;p.p=0;draw();save();say('Ditanam. Siram agar tumbuh.')}})))}
-    else if(stage(i)===3){if(!work(5))return;const n=2+(has('keranjang')?1:0)+(Math.random()<lvl(s.farmXp)*.08?1:0);add(p.c,n);say(`Panen ${items[p.c].n} x${n}.`);p.c='';p.t=0;p.w=0;s.xp+=10;s.farmXp+=12}
+    else if(stage(i)===3){if(!work(5))return;const n=2+(has('keranjang')?1:0)+(Math.random()<lvl(s.farmXp)*.08?1:0);add(p.c,n);say(`Panen ${items[p.c].n} x${n}.`);p.c='';p.t=0;p.w=0;s.xp+=10;s.farmXp+=12;s.p4.harvest++}
     else if(p.w<=0){if(!has('penyiram'))return say('Butuh penyiram.');if(!s.can)return say('Penyiram kosong. Isi di sumur atau sungai.');if(!work(2))return;s.can--;p.w=360;s.farmXp+=2;say('Disiram.')}
     else if(!p.p&&has('pupuk')){add('pupuk',-1);p.p=1;say('Dipupuk. Tumbuh lebih cepat.')}
     else return sheet(items[p.c].n,`Tumbuh ${Math.min(99,Math.floor(p.g/crops[p.c][0]*100))}% · tanah basah`,[],has('sekop')?[['Cabut dengan sekop',()=>{p.c='';draw();save()}]]:[]);
@@ -87,7 +87,7 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
         sheet('Ikan menggigit!',`<div class="reel"><i style="left:${at}%;width:${zone}%"></i><b></b></div>Tarik saat penanda di zona hijau.`,[],[['Tarik',()=>{
           if(x<at||x>at+zone){end();return say('Lepas. Ikan kabur.')}
           const r=Math.random(),rare=b==='udang'?.14:.05,got=r<rare?(dock?'gurame':'sidat'):dock?(b==='pelet'&&r<.6?'nila':r<.65?'lele':'mujair'):(r<.25?'gabus':b==='pelet'||r<.6?'nila':'mujair');
-          add(got);s.fishXp+=15;s.xp+=8;end();say(`Dapat ${items[got].n}!`)}]]);
+          add(got);if(r<rare)s.p4.rare++;s.fishXp+=15;s.xp+=8;end();say(`Dapat ${items[got].n}!`)}]]);
         const d=document.getElementById('dlg')!,mark=d.querySelector('b')!;
         const move=()=>{if(!d.isConnected)return;const q=((performance.now()-t0)/1300)%2;x=(q>1?2-q:q)*100;mark.style.left=x+'%';requestAnimationFrame(move)};move();
         sc.time.delayedCall(6000,()=>{const open=d.isConnected;d.remove();end();if(open)say('Terlambat ditarik.')})});
@@ -98,7 +98,7 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     const i=pos.findIndex(([a,b])=>near(a,b,44));
     if(i>=0){const p=s.plots[i];return{label:!p.t?'Cangkul':!p.c?'Tanam':stage(i)===3?'Panen':p.w<=0?'Siram':'Rawat tanaman',run:()=>farm(i)}}
     const sh=places.find(([,a,b])=>near(a,b));if(sh)return{label:shops[sh[0]].name,run:()=>shop(sh[0])};
-    if(near(900,2265))return{label:'Koperasi Desa',run:bank};
+    if(near(900,2265))return{label:'Balai Desa',run:()=>sheet('Balai Desa','Mau apa?',[],[['Papan Kerja',board],['Koperasi',bank]])};
     if(near(240,430)||near(420,1380,90))return{label:'Istirahat',run:rest};
     const well=near(620,560,90),river=Math.abs(x-riverX(y))<135&&!(y>830&&y<970)&&!(y>2870&&y<3030),pond=x>2880&&x<3120&&y>1150&&y<1445;
     const fill=()=>{s.can=10;s.water=Math.min(100,s.water+(well?40:0));save();say(well?'Minum dan isi penyiram.':'Penyiram terisi.')};
