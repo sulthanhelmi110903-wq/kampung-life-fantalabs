@@ -18,9 +18,9 @@ export function buildWorld(sc:Phaser.Scene){
   sc.add.image(0,0,'ground').setOrigin(0).setDepth(-10);
   const put=(key:string,x:number,y:number,sw:number,sh:number)=>{
     sc.add.image(x,y,key).setOrigin(.5,.94).setDepth(y);solids.push({x:x-sw/2,y:y-sh,w:sw,h:sh})};
-  const homes:[number,number,string,string,string?][]=[[240,340,'#d9c49a','#a4472f'],[820,340,'#a9c2b4','#7d3b2c'],[280,720,'#e3d6bb','#8b5a32'],[970,720,'#c9a178','#9c3f35'],[1300,380,'#e8cf93','#b4452f','WARUNG BU SRI'],[900,2180,'#e9e1c8','#a4472f','BALAI DESA'],[1280,2180,'#b9b2a4','#7d5030','BENGKEL'],[1620,380,'#cdb89a','#8d4a2e','TOKO']];
-  homes.forEach(([x,y,wall,roof,sign],i)=>{tex(sc,'h'+i,286,240,c=>house(c,wall,roof,sign));put('h'+i,x,y,210,92)});
-  tex(sc,'tree',220,256,tree);
+  const homes:[number,number,string,string,string?][]=[[240,340,'#c99760','#d0522a'],[820,340,'#f0ddb0','#b83a24'],[280,720,'#f2e2bd','#d86a2c'],[970,720,'#b98250','#c4432c'],[1300,380,'#e8cf93','#b4452f','WARUNG BU SRI'],[900,2180,'#e9e1c8','#a4472f','BALAI DESA'],[1280,2180,'#b9b2a4','#7d5030','BENGKEL'],[1665,380,'#e8cf9c','#c85a2a','TOKO']];
+  homes.forEach(([x,y,wall,roof,sign],i)=>{tex(sc,'h'+i,sign?.startsWith('WARUNG')?385:330,sign?.startsWith('WARUNG')?322:276,c=>house(c,wall,roof,sign));put('h'+i,x,y,210,92)});
+  tex(sc,'tree',286,333,tree);
   const trees:[number,number][]=[[80,160],[500,150],[1080,240],[1090,700],[80,560],[1740,200],[1720,1030],[80,1040],[760,1010],[1220,1020]];
   for(let x=2100;x<2580;x+=150)for(let y=180;y<1760;y+=190)if(y<780||y>1080)trees.push([x+rnd()*40,y]);
   trees.forEach(([x,y])=>put('tree',x,y,28,20));
@@ -44,5 +44,8 @@ export function buildWorld(sc:Phaser.Scene){
     const road=(y>820&&y<1000)||(x>480&&x<640)||(y>1870&&y<2020)||(x>1390&&x<1550&&y<870)||(y>490&&y<610&&x<1180);
     if(!road&&Math.abs(x-riverX(y))>150&&!(y>1050&&y<1750&&x<1700)&&!(y>2050&&x<680))sc.add.image(x,y,'bush').setOrigin(.5,.85).setDepth(y).setScale(.7+rnd()*.5)}
   decorate(sc);
+  const edge:[string,number,number][]=[['bamboo',40,210],['bamboo',980,130],['bamboo',1560,140],['palm',700,190],['palm',1850,330],['palm',40,900]];
+  for(let x=60;x<2600;x+=190)if(Math.abs(x-riverX(130))>190)edge.push(['tree',x,120+rnd()*40]);
+  for(const[k,x,y]of edge)sc.add.image(x,y,k).setOrigin(.5,.94).setDepth(y);
   return solids;
 }

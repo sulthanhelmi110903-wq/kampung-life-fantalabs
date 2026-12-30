@@ -38,7 +38,7 @@ export class Game extends Phaser.Scene{
     this.rain=this.add.particles(0,0,'drop',{x:{min:-100,max:2600},y:{min:-60,max:1400},lifespan:500,speedY:600,speedX:-80,alpha:.6,quantity:6,emitting:false}).setDepth(4995);
     this.weather=0;this.weatherT=45;
     const cam=this.cameras.main;cam.setBounds(0,0,W,H).startFollow(this.p,false,.12,.12);
-    const fit=()=>cam.setZoom(Phaser.Math.Clamp(this.scale.height/440,.7,1.8)*this.cfg.zoom);
+    const fit=()=>cam.setZoom(Phaser.Math.Clamp(this.scale.height/400,.75,1.9)*this.cfg.zoom);
     fit();this.scale.on('resize',fit);
     const ui=document.getElementById('ui')!;
     ui.innerHTML='<canvas class="face" width="60" height="60"></canvas><div class="hud"></div><div class="top"></div><div class="toast"></div><canvas class="mini" width="130" height="130"></canvas><button class="btn round" id="bag">Tas</button><button class="btn" id="menu">Menu</button>';

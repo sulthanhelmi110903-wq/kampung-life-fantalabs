@@ -7,4 +7,9 @@ export function dialog(who:string,text:string,choices:[string,()=>void][]){
 }
 export const close=()=>document.getElementById('dlg')?.remove();
 export const isOpen=()=>!!document.getElementById('dlg');
-export const bar=(n:string,v:number,col:string)=>`<div class="row"><span>${n}</span><div class="bar"><i style="width:${Math.round(v)}%;background:${col}"></i></div></div>`;
+const icons:Record<string,[string,string]>={
+  HP:['#ff5a4d','M8 14 2 8C-1 4 4 0 8 4c4-4 9 0 6 4z'],
+  Stamina:['#ffd23f','M9 0 2 9h4l-1 7 8-10H9z'],
+  Lapar:['#f0b45a','M2 7c-2-8 14-8 12 0l-1 1v7H3V8z'],
+  Haus:['#6cc8f5','M6 0h4v3l2 3v10H4V6l2-3z']};
+export const bar=(n:string,v:number,col:string)=>`<div class="row" title="${n}"><svg viewBox="0 0 16 16" width="15" height="15" aria-label="${n}"><path d="${icons[n][1]}" fill="${icons[n][0]}" stroke="#2a190b"/></svg><div class="bar"><i style="width:${Math.round(v)}%;background:${col}"></i></div></div>`;
