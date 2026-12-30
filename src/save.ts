@@ -1,0 +1,9 @@
+export interface Save { name:string; shirt:string; pants:string; x:number; y:number; money:number; stamina:number; minutes:number; hp:number; food:number; water:number; padi:number; quest:number; teh:number; nasi:number }
+export interface Settings { particles:boolean; sound:boolean; zoom:number }
+const read=<T>(k:string):T|null=>{try{return JSON.parse(localStorage.getItem(k)??'null')}catch{return null}};
+const write=(k:string,v:unknown)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{/* penyimpanan diblokir */}};
+export const loadSave=()=>{const s=read<Save>('kl.save');return s&&{...newSave(s.name,s.shirt,s.pants),...s}};
+export const storeSave=(s:Save)=>write('kl.save',s);
+export const loadSettings=():Settings=>({particles:true,sound:true,zoom:1,...read<Settings>('kl.set')});
+export const storeSettings=(s:Settings)=>write('kl.set',s);
+export const newSave=(name:string,shirt:string,pants:string):Save=>({name,shirt,pants,x:520,y:760,money:50000,stamina:100,minutes:6*60,hp:100,food:80,water:80,padi:0,quest:0,teh:0,nasi:0});
