@@ -18,7 +18,9 @@ import {DPR} from './hd';
 import {makeU4,repName} from './u4';
 import {makeU3} from './u3';
 import {res} from './perf';
-import {doors,Door} from './places';
+import {doors,Door,doorOf} from './places';
+import * as M from './misi';
+import {nodes} from './nodes';
 import {makeRooms,Room,Act,stand,RY,RW,RH} from './interior';
 import {ambient} from './ambient';
 import {makeHorizon,SKY} from './horizon';
@@ -74,7 +76,7 @@ export class Game extends Phaser.Scene{
     ui.querySelector<HTMLElement>('#menu')!.onclick=()=>{persist();input.x=input.y=0;input.run=false;pauseMenu(this,this.s)};
     this.p3=makeP3(this,this.s,t=>this.say(t),()=>this.p4.board());
     this.p4=makeP4(this,this.s,this.folk,t=>this.say(t));
-    this.p5=makeP5(this,this.s,this.folk,t=>this.say(t),()=>this.p3.rest());
+    this.p5=makeP5(this,this.s,this.folk,t=>this.say(t),()=>this.p3.rest(),()=>this.p3.recipes());
     this.u2=makeU2(this,this.s,this.folk,t=>this.say(t));
     makeU3(this,this.s,t=>this.say(t));
     makeU4(this,this.s,t=>this.say(t));
@@ -143,7 +145,7 @@ export class Game extends Phaser.Scene{
     this.cameras.main.setFollowOffset(0,this.room?0:Math.max(0,360-s.y)*.75);
     const dark=this.sky(dt,h,this.room?0:this.weather);
     this.amb?.(dt,h,dark,this.weather===2,!!this.room);this.horizon(dt,h,this.weather);this.debug?.();
-    this.fx!.update(dt);this.p5.tick(dt);this.p4.tick(dt);this.p3.tick(dt,this.weather===2);this.u2.tick();
+    this.fx!.update(dt);this.p5.tick(dt);this.p4.tick(dt);this.p3.tick(dt,this.weather===2);this.u2.tick();this.mark();
     if(this.cfg.sound&&(this.birdT-=dt)<0){if(dark<.5&&!this.room)chirp();this.birdT=4+Math.random()*6}
     this.life(dt);
     if(this.room)this.indoor(dt,a);else this.outdoor(dt,a,dark);
@@ -159,7 +161,7 @@ export class Game extends Phaser.Scene{
       this.dir=Math.abs(a.x)>Math.abs(a.y)?(a.x<0?1:2):(a.y<0?3:0);
       this.t+=dt*(run?18:11);
     }else this.t=0;
-    s.stamina=Phaser.Math.Clamp(s.stamina+(run?-10:moving?1:3)*dt,0,100);
+    s.stamina=Phaser.Math.Clamp(s.stamina+(run?(s.buff.k==='kuat'&&s.day*1440+s.minutes<s.buff.end?-5:-10):moving?1:3)*dt,0,100);
     const f=moving?1+Math.floor(this.t)%WALK:idleFrame(this.time.now,0);
     if(!ride&&moving&&f!==this.foot&&(f===3||f===7)){if(this.cfg.sound)step(s.y>980&&s.y<1860);if(this.cfg.particles)this.dust.emitParticleAt(s.x,s.y-2)}this.foot=f;
     this.p.setTexture(`p${this.dir}${f}`).setPosition(s.x,s.y).setDepth(s.y).setAngle(run?a.x*5:0)
@@ -213,6 +215,10 @@ export class Game extends Phaser.Scene{
     const beasts:[string,number,number][]=[['ayam',330,640],['ayam',700,470],['bebek',1760,1120],['bebek',1730,1160],['sapi',1520,2180],['sapi',1660,2270],['kambing',1700,2180],['anjing',1000,620],['kucing',1240,480]];
     for(const[k,x,y]of beasts){for(let i=0;i<5;i++){const key=i?k+i:k;if(!this.textures.exists(key))tex(this,key,96,80,c=>animal(c,k,i),DPR)}add(k,x,y,40);this.actors[this.actors.length-1].img.setScale(1.35/DPR)}
     tex(this,'gold',60,44,c=>{for(let i=0;i<40;i++)dab(c,6+(i*13)%50,10+(i*7)%28,2,7,i%3?'#e8c33c':'#f7df7a')});
+    this.marks=[];M.get(this.s,M.DARTO);
+    for(const nd of nodes){const g=this.add.graphics().setDepth(nd.y);
+      if(nd.mine){g.fillStyle(0x6f6a66).fillEllipse(nd.x,nd.y-12,58,38);g.fillStyle(nd.color).fillCircle(nd.x-10,nd.y-18,6).fillCircle(nd.x+12,nd.y-10,5)}
+      else{g.fillStyle(0x6b4a2a).fillRect(nd.x-5,nd.y-30,10,30);g.fillStyle(0x3f7a3a).fillCircle(nd.x,nd.y-48,28);g.fillStyle(nd.color).fillCircle(nd.x-12,nd.y-46,6).fillCircle(nd.x+10,nd.y-54,6).fillCircle(nd.x+6,nd.y-36,6)}}
     for(let i=0;i<5;i++)this.gold.push(this.add.image(640+i*60,1130,'gold').setDepth(1100).setVisible(this.s.quest===1&&i>=this.s.padi));
   }
   private life(dt:number){
@@ -235,12 +241,32 @@ export class Game extends Phaser.Scene{
     dialog(name,`${s.rel[name]<=5?'Halo, selamat datang di Desa Sukamaju! ':''}${s.rel[name]>=70?'Sahabatku! ':s.rel[name]>=30?'Eh, kamu lagi. ':''}${n.line}<br><small>${level(s.rel[name])} · ${s.rel[name]}/100</small>`,[
       ['Belanja',()=>{const id=({'Bu Sri':'warung','Bu Dewi':'warung','Bu Aminah':'pasar','Bu Endang':'pasar','Mpok Lela':'pasar','Koh Ahong':'tani','Mas Eko':'bengkel','Pak Slamet':'bengkel','Pak Anwar (Nelayan)':'ikan','Bang Rudi':'ikan'} as Record<string,string>)[name];
         if(id)this.p3.shop(id);else this.say('Saya tidak berjualan. Coba ke warung atau pasar.')}],
-      ['Misi',()=>{if(!name.startsWith('Pak Darto'))return this.say('Coba tanya Pak Darto di sawah.');
-        if(s.quest===0){s.quest=1;this.gold.forEach(g=>g.setVisible(true));this.say('Panen 5 padi kuning di dekat sini.')}
-        else if(s.quest===1&&s.padi>=5){s.quest=2;s.padi=0;s.money+=25000;s.earned+=25000;this.say('Misi selesai! +Rp25.000')}
-        else this.say(s.quest===2?'Terima kasih, panen sudah beres.':'Padinya belum lima.')}],
+      ['Misi',()=>this.misi(n)],
+      ...M.waiting(s,name,g=>this.job(g)).map(g=>[`Sampaikan titipan ${g}`,()=>{s.misi[g].sent=1;storeSave(s);this.say(`Sudah diterima. Kembali ke ${g}.`)}] as [string,()=>void]),
       ['Tanya Info',()=>this.say('Sumur di permukiman, warung di timur, lapangan di selatan.')],
       ...this.p4.talk(n),...this.u2.talk(n),['Batal',()=>{}]]);
+  }
+  private job(name:string){return this.folk.list.find(n=>n.name===name)?.job??'pasar'}
+  private misi(n:Npc){
+    const s=this.s,name=n.name,m=M.get(s,name),q=M.quest(s,name,n.job,m?m.v:M.variant(s,n.i));
+    const done=()=>{storeSave(s);this.gold.forEach((g,i)=>g.setVisible(s.quest===1&&i>=s.padi))};
+    if(!m)return dialog(name,`${q.text}<br><small>Hadiah Rp${q.money.toLocaleString('id-ID')}, berlaku hari ini</small>`,[['Terima',()=>{M.accept(s,name,n.i);done()}],['Nanti',()=>{}]]);
+    if(m.st===2)return this.say('Misi hari ini sudah beres. Datang lagi besok.');
+    const pay=M.turnIn(s,name,n.job);done();
+    this.say(pay?`Misi selesai! +Rp${pay.toLocaleString('id-ID')}`:`Belum selesai. ${q.text}`);
+  }
+  private marks:Phaser.GameObjects.Text[]=[];
+  private mark(){
+    const s=this.s,at=new Map<string,[number,number,number,string,string]>();
+    const to=new Set(Object.keys(s.misi).map(g=>{const m=M.get(s,g);return m&&m.st===1&&!m.sent?M.quest(s,g,this.job(g),m.v).to:undefined}));
+    for(const n of this.folk.list){
+      const m=M.get(s,n.name),[rank,ch,col]=to.has(n.name)?[4,'>','#6cc8f5']:m?.st===2?[0,'','']:!m?[1,'!','#ffd23f']:M.ready(s,n.name,n.job)?[3,'?','#8fd16a']:[2,'...','#ffffff'];
+      if(!rank)continue;
+      const d=n.room?doorOf(n.room):undefined;if(!d&&!this.folk.visible(n))continue;
+      const k=n.room??n.name;if(rank>(at.get(k)?.[0]??0))at.set(k,[rank,d?d.x:n.x,d?d.y-70:n.y-78,ch,col]);
+    }
+    let i=0;for(const[,x,y,ch,col]of at.values())(this.marks[i]??=this.add.text(0,0,'',{fontFamily:'sans-serif',fontSize:'26px',fontStyle:'bold',stroke:'#2a190b',strokeThickness:5}).setOrigin(.5,1).setDepth(5100)).setPosition(x,y).setText(ch).setColor(col).setVisible(true),i++;
+    for(;i<this.marks.length;i++)this.marks[i].setVisible(false);
   }
   private bag(){if(!isOpen())this.p3.bag()}
 }

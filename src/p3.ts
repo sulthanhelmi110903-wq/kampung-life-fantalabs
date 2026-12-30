@@ -2,6 +2,8 @@ import {sold,marketBonus} from './u4';
 import {priceRate} from './u3';
 import Phaser from 'phaser';
 import {items,icon,fish} from './items';
+import {resep,bahan,bisa} from './resep';
+import {nodes} from './nodes';
 import {close} from './ui';
 import {tex,dab} from './art';
 import {riverX} from './world';
@@ -19,10 +21,10 @@ export function sheet(title:string,sub:string,cells:Cell[],buttons:[string,()=>v
 }
 export const shops:Record<string,{name:string;sell:string[];buys:string[];bonus?:number}>={
   warung:{name:'Warung Bu Sri',sell:['teh','kopi','nasi','gorengan'],buys:['ikanbakar']},
-  pasar:{name:'Pasar Desa',sell:['cabai','tomat','singkong'],buys:['padi','cabai','tomat','jagung','singkong','telur','susu',...fish]},
+  pasar:{name:'Pasar Desa',sell:['cabai','tomat','singkong'],buys:['padi','cabai','tomat','jagung','singkong','telur','susu',...fish,'batu','besi','emas','pisang','mangga','nasgor','pepes','kolak','rujak']},
   tani:{name:'Toko Tani',sell:['b_padi','b_cabai','b_tomat','b_jagung','b_singkong','pupuk','pakan','cangkul','sekop','penyiram','keranjang','karung'],buys:[]},
   bengkel:{name:'Bengkel Mas Eko',sell:['cangkul','sekop','pancing'],buys:[]},
-  ikan:{name:'Toko Ikan',sell:['pancing','cacing','pelet','udang'],buys:fish,bonus:1.15}};
+  ikan:{name:'Toko Ikan',sell:['pancing','cacing','pelet','udang','lumut'],buys:fish,bonus:1.15}};
 const places:[string,number,number][]=[['warung',1360,470],['pasar',1290,790],['tani',1665,470],['bengkel',1280,2265],['ikan',3060,1030]];
 export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>void){
   const has=(k:string)=>s.inv[k]??0;
@@ -42,9 +44,9 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
   }
   function bag(){
     const cells:Cell[]=Object.keys(s.inv).filter(k=>items[k]).map(k=>{const t=items[k];return{k,label:`${t.n} x${s.inv[k]}${s.dur[k]!==undefined?`<br>Awet ${s.dur[k]}%`:''}`,fn:()=>sheet(t.n,`Jumlah ${has(k)}`,[],[
-      ...(t.food||t.water?[[t.water?'Minum':'Makan',()=>{add(k,-1);s.food=Math.min(100,s.food+(t.food??0));s.water=Math.min(100,s.water+(t.water??0));save();say(t.n+' memulihkan tenaga.')}] as [string,()=>void]]:[]),
+      ...(t.food||t.water?[[t.water?'Minum':'Makan',()=>{add(k,-1);s.food=Math.min(100,s.food+(t.food??0));s.water=Math.min(100,s.water+(t.water??0));if(t.buff)s.buff={k:t.buff,end:s.day*1440+s.minutes+240};save();say(t.n+(t.buff==='kuat'?': stamina awet 4 jam.':t.buff==='hoki'?': hoki mancing 4 jam.':' memulihkan tenaga.'))}] as [string,()=>void]]:[]),
       ['Buang 1',()=>{add(k,-1);save();bag()}],['Kembali',bag]])}});
-    sheet('Tas',`${rp(s.money)} · Tabungan ${rp(s.bank)}<br>Level ${lvl(s.xp)} · Tani ${lvl(s.farmXp)} · Pancing ${lvl(s.fishXp)} · Air siram ${s.can}/10<br>Misi Panen Padi: ${['belum','berjalan','selesai'][s.quest]}`,cells,[['Riwayat uang',()=>sheet('Riwayat',s.log.join('<br>')||'Belum ada transaksi.',[],[['Kembali',bag]])]]);
+    sheet('Tas',`${rp(s.money)} · Tabungan ${rp(s.bank)}<br>Level ${lvl(s.xp)} · Tani ${lvl(s.farmXp)} · Pancing ${lvl(s.fishXp)} · Air siram ${s.can}/10<br>Misi Panen Padi: ${['belum','berjalan','selesai'][s.quest]}`,cells,[['Koleksi ikan',()=>sheet('Koleksi ikan',fish.map(k=>`${items[k].n}: ${s.koleksi[k]?s.koleksi[k]+' ekor':'belum'}`).join('<br>'),[],[['Kembali',bag]])],['Riwayat uang',()=>sheet('Riwayat',s.log.join('<br>')||'Belum ada transaksi.',[],[['Kembali',bag]])]]);
   }
   const bank=()=>sheet('Koperasi Desa',`Uang ${rp(s.money)} · Tabungan ${rp(s.bank)}`,[],[['Tabung Rp10.000',()=>{if(s.money>=10000){s.money-=10000;s.bank+=10000;s.log=[`H${s.day} Menabung Rp10.000`,...s.log].slice(0,12);save()}bank()}],['Tarik Rp10.000',()=>{if(s.bank>=10000){s.bank-=10000;s.money+=10000;save()}bank()}]]);
   // lahan
@@ -83,11 +85,14 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
   }
   const rest=()=>sheet('Istirahat','Tidur sampai pukul 06.00?',fish.filter(has).map(k=>({k,label:`Bakar ${items[k].n}`,fn:()=>{add(k,-1);add('ikanbakar');save();rest()}})),[['Tidur',sleep]]);
   function cook(){
-    sheet('Dapur',fish.some(has)?'Bakar ikan hasil tangkapan':'Belum ada ikan mentah. Pancing dulu atau beli makanan di warung.',fish.filter(has).map(k=>({k,label:`Bakar ${items[k].n} x${has(k)}`,fn:()=>{add(k,-1);add('ikanbakar');save();cook()}})));
+    sheet('Dapur',fish.some(has)?'Bakar ikan hasil tangkapan':'Belum ada ikan mentah. Pancing dulu atau beli makanan di warung.',fish.filter(has).map(k=>({k,label:`Bakar ${items[k].n} x${has(k)}`,fn:()=>{add(k,-1);add('ikanbakar');save();cook()}})),[['Resep',recipes]]);
+  }
+  function recipes(){
+    sheet('Resep dapur','Makan hasilnya dari Tas. Efek berlaku 4 jam.',Object.keys(resep).map(r=>({k:r,label:`${items[r].n}<br>${bahan(r)}`,off:!bisa(s.inv,r),fn:()=>{if(!bisa(s.inv,r))return;for(const[k,n]of resep[r])add(k,-n);add(r);save();say(items[r].n+' matang.');recipes()}})),[['Kembali',cook]]);
   }
   function cast(px:number,py:number,dock:boolean){
     if(!has('pancing')||!(s.dur.pancing>0))return say('Butuh pancing yang layak (toko ikan atau bengkel).');
-    const baits=['cacing','pelet','udang'].filter(has);if(!baits.length)return say('Beli umpan di Toko Ikan.');
+    const baits=['cacing','pelet','udang','lumut'].filter(has);if(!baits.length)return say('Beli umpan di Toko Ikan.');
     sheet('Memancing',dock?'Kolam dermaga':'Sungai desa',baits.map(b=>({k:b,label:`${items[b].n} x${has(b)}`,fn:()=>{
       if(!work(4))return;add(b,-1);s.dur.pancing-=2;
       const bx=dock?px+110:riverX(py),by=py-(dock?10:0),line=sc.add.graphics().setDepth(4000),bob=sc.add.circle(px,py-60,6,0xd2453a).setStrokeStyle(2,0xffffff).setDepth(4001);
@@ -99,14 +104,19 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
         const zone=Math.min(42,18+lvl(s.fishXp)*4),at=Math.random()*(100-zone);let x=0;const t0=performance.now();
         sheet('Ikan menggigit!',`<div class="reel"><i style="left:${at}%;width:${zone}%"></i><b></b></div>Tarik saat penanda di zona hijau.`,[],[['Tarik',()=>{
           if(x<at||x>at+zone){end();return say('Lepas. Ikan kabur.')}
-          const r=Math.random(),rare=b==='udang'?.14:.05,got=r<rare?(dock?'gurame':'sidat'):dock?(b==='pelet'&&r<.6?'nila':r<.65?'lele':'mujair'):(r<.25?'gabus':b==='pelet'||r<.6?'nila':'mujair');
-          add(got);if(r<rare)s.p4.rare++;s.fishXp+=15;s.xp+=8;end();say(`Dapat ${items[got].n}!`)}]]);
+          const r=Math.random(),rare=(b==='lumut'?.22:b==='udang'?.14:.05)*(buffOn('hoki')?1.5:1),got=r<rare*.2?'arwana':r<rare?(dock?'gurame':'sidat'):dock?(b==='pelet'&&r<.6?'nila':r<.65?'lele':'mujair'):(r<.25?'gabus':b==='pelet'||r<.6?'nila':'mujair');
+          add(got);s.koleksi[got]=(s.koleksi[got]??0)+1;if(r<rare)s.p4.rare++;s.fishXp+=15;s.xp+=8;end();say(`Dapat ${items[got].n}!`)}]]);
         const d=document.getElementById('dlg')!,mark=d.querySelector('b')!;
         const move=()=>{if(!d.isConnected)return;const q=((performance.now()-t0)/1300)%2;x=(q>1?2-q:q)*100;mark.style.left=x+'%';requestAnimationFrame(move)};move();
         sc.time.delayedCall(6000,()=>{const open=d.isConnected;d.remove();end();if(open)say('Terlambat ditarik.')})});
     }})));
   }
+  const buffOn=(k:string)=>s.buff.k===k&&s.day*1440+s.minutes<s.buff.end;
   function find(x:number,y:number):{label:string;run:()=>void}|undefined{
+    for(const [i,nd] of nodes.entries())if(Math.hypot(x-nd.x,y-nd.y)<55){
+      const now=s.day*1440+s.minutes,left=(s.node[i]??0)-now;
+      return{label:nd.label,run:()=>{if(left>0)return say(`Belum siap, ${Math.ceil(left/60)} jam lagi.`);if(!work(nd.mine?8:3))return;s.node[i]=now+nd.wait;
+        add(nd.item,nd.mine?1:3);s.xp+=4;save();say(`Dapat ${items[nd.item].n}${nd.mine?'':' x3'}.`)}}}
     const near=(a:number,b:number,r=80)=>Math.hypot(x-a,y-b)<r;
     const i=pos.findIndex(([a,b])=>near(a,b,44));
     if(i>=0){const p=s.plots[i];return{label:!p.t?'Cangkul':!p.c?'Tanam':stage(i)===3?'Panen':p.w<=0?'Siram':'Rawat tanaman',run:()=>farm(i)}}
@@ -118,5 +128,5 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
     if(well)return{label:'Sumur',run:fill};
     if(river||pond)return{label:'Air',run:()=>sheet('Tepi air','Mau apa?',[],[['Memancing',()=>cast(x,y,pond)],['Isi penyiram',fill]])};
   }
-  return{shop,bag,find,tick,rest,cook,bank};
+  return{shop,bag,find,tick,rest,cook,bank,recipes};
 }
