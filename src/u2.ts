@@ -1,3 +1,4 @@
+import {repDialog} from './u4';
 import Phaser from 'phaser';
 import {dialog,isOpen} from './ui';
 import {places,Folk,Npc} from './npc';
@@ -57,7 +58,7 @@ export function makeU2(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void){
   const journal=()=>{const c=story[u.story],ok=!!c&&c[1](s);
     dialog('Jurnal Cerita',story.map(([t],i)=>i<u.story?`Bab ${i+1} selesai`:i===u.story?`<b>Bab ${i+1}: ${t}</b>`:'').filter(Boolean).join('<br>')||'',[
       ...(ok?[['Klaim hadiah bab',()=>{pay(20000*(u.story+1));u.story++;save();journal()}] as [string,()=>void]]:[]),['Tutup',()=>{}]])};
-  const open=()=>{if(!isOpen())dialog('Desa',`Musim ${season(s.day)}, hari ${s.day}. Festival tiap siklus 30 hari: ke-10, ke-17, ke-25, pukul 16.00-22.00.`,[['Jurnal Cerita',journal],['Kerja Sentuh',games],['Cabang Usaha',business],['Tutup',()=>{}]])};
+  const open=()=>{if(!isOpen())dialog('Desa',`Musim ${season(s.day)}, hari ${s.day}. Festival tiap siklus 30 hari: ke-10, ke-17, ke-25, pukul 16.00-22.00.`,[['Reputasi',()=>repDialog(s)],['Jurnal Cerita',journal],['Kerja Sentuh',games],['Cabang Usaha',business],['Tutup',()=>{}]])};
   const b=document.createElement('button');b.className='btn';b.id='desa';b.textContent='Desa';b.onclick=open;document.getElementById('ui')!.append(b);
   function newDay(){
     if(u.day&&s.day>u.day){
