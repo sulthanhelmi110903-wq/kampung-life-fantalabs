@@ -3,7 +3,7 @@ import {tex,hero,WALK,BLINK} from './art';
 import {Nav,P} from './nav';
 import {DPR} from './hd';
 import {RoomId,doorOf} from './places';
-const places:Record<string,P>={warung:[1360,470],pasar:[1290,790],toko:[1665,460],sawah:[700,1060],sawah2:[1250,1280],kebun:[2300,780],sekolah:[330,2860],balai:[900,2260],bengkel:[1280,2260],ternak:[1620,2300],lapangan:[380,2240],terminal:[1050,2830],kolam:[3000,1390],hutan:[2900,840],pos:[900,900],masjid:[690,810],sumur:[620,590]};
+export const places:Record<string,P>={warung:[1360,470],pasar:[1290,790],toko:[1665,460],sawah:[700,1060],sawah2:[1250,1280],kebun:[2300,780],sekolah:[330,2860],balai:[900,2260],bengkel:[1280,2260],ternak:[1620,2300],lapangan:[380,2240],terminal:[1050,2830],kolam:[3000,1390],hutan:[2900,840],pos:[900,900],masjid:[690,810],sumur:[620,590]};
 /** nama|tempat kerja|topi|baju|celana/kerudung|ucapan khas */
 const data=`Bu Sri|warung||#c4674a|#5a3b55|Es teh paling segar ada di sini, Nak.
 Pak Darto (Petani)|sawah|caping|#5d7a3f|#3b3428|Padi sudah menguning, butuh tangan tambahan.
@@ -47,6 +47,7 @@ const queues:Record<string,[number,number]>={qw:[1345,465],qp:[1270,805]};
 /** Kedip sebentar tiap beberapa detik; tiap warga beda waktu. */
 export const idleFrame=(now:number,i:number)=>(now+i*730)%3800<150?BLINK:0;
 export class Folk{
+  fest=false;
   list:Npc[]=data.map(([name,w,hat,shirt,pants,line],i)=>{const work:P=[places[w][0]+(i%5-2)*34,places[w][1]+(i%3)*22];
     return{job:w,name,line,i,work,home:`warga${i%8}` as RoomId,x:work[0],y:work[1],goal:'',path:[],wait:0,look:[shirt,pants,hat]}});
   constructor(private sc:Phaser.Scene,private nav:Nav){}
@@ -66,6 +67,7 @@ export class Folk{
     const go=(goal:string,room:RoomId):[string,P,RoomId]=>{const d=doorOf(room);return[goal,[d.x,d.y],room]};
     if(n.name==='Bu Sri')return go('w','warung');
     if(n.name==='Pak Polisi')return rain?go('h',n.home):Math.floor(h/2)%2?['p1',[1400,900]]:['p2',[300,900]];
+    if(this.fest&&!rain)return['f',[places.lapangan[0]+(n.i%8)*40,places.lapangan[1]+(n.i%4)*35]];
     if(h<6||h>=18.5||rain)return go('h',n.home);
     if(line){const[x,y]=queues[line[0]];return[line[0]+line[1],[x+line[1]*38,y]]}
     if(h>=16.5)return['n',[places.lapangan[0]+(n.i%8)*40,places.lapangan[1]+(n.i%4)*35]];

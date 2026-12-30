@@ -3,6 +3,7 @@ import {tex,hero,dab,WALK,BLINK,WORK} from './art';
 import {makeP3} from './p3';
 import {makeP4,level} from './p4';
 import {makeP5,lotSolids} from './p5';
+import {makeU2,weatherFor} from './u2';
 import {Folk,Npc,idleFrame} from './npc';
 import {makeSky} from './sky';
 import {buildWorld,zones,spots,glows,W,H,Rect} from './world';
@@ -26,7 +27,7 @@ export class Game extends Phaser.Scene{
   private night!:Phaser.GameObjects.Rectangle;private lamps:Phaser.GameObjects.Image[]=[];
   private actors:Actor[]=[];private gold:Phaser.GameObjects.Image[]=[];private rain!:Phaser.GameObjects.Particles.ParticleEmitter;private cloud!:Phaser.GameObjects.Rectangle;private weather=0;private weatherT=45;private map!:CanvasRenderingContext2D;private dot=0;
   private mist:Phaser.GameObjects.Image[]=[];private dust!:Phaser.GameObjects.Particles.ParticleEmitter;
-  private folk!:Folk;private p3!:ReturnType<typeof makeP3>;private p4!:ReturnType<typeof makeP4>;private p5!:ReturnType<typeof makeP5>;private fx?:ReturnType<typeof makeFx>;private sky!:(dt:number,h:number,w:number)=>number;private statics:Phaser.GameObjects.Image[]=[];private cullT=0;
+  private folk!:Folk;private u2!:ReturnType<typeof makeU2>;private p3!:ReturnType<typeof makeP3>;private p4!:ReturnType<typeof makeP4>;private p5!:ReturnType<typeof makeP5>;private fx?:ReturnType<typeof makeFx>;private sky!:(dt:number,h:number,w:number)=>number;private statics:Phaser.GameObjects.Image[]=[];private cullT=0;
   private rooms!:ReturnType<typeof makeRooms>;private room?:Room;private rp={x:0,y:0};private fit=()=>{};private guests=new Map<Npc,Phaser.GameObjects.Image>();private amb?:ReturnType<typeof ambient>;private horizon!:ReturnType<typeof makeHorizon>;private water?:ReturnType<typeof makeWater>;private debug?:()=>void;
   private work=0;private dir=0;private t=0;private saveT=0;private birdT=3;private tired=false;private foot=0;private toastT=0;
   private cfg=loadSettings();private hud!:HTMLElement;private toast!:HTMLElement;
@@ -71,6 +72,7 @@ export class Game extends Phaser.Scene{
     this.p3=makeP3(this,this.s,t=>this.say(t),()=>this.p4.board());
     this.p4=makeP4(this,this.s,this.folk,t=>this.say(t));
     this.p5=makeP5(this,this.s,this.folk,t=>this.say(t),()=>this.p3.rest());
+    this.u2=makeU2(this,this.s,this.folk,t=>this.say(t));
     if(!this.s.guide){this.s.guide=1;dialog('Cara bermain','Joystick bergerak, Lari berlari, Aksi (atau E) berinteraksi sesuai tempat.<br>Cangkul, tanam, siram, panen di sawah. Belanja di warung dan toko. Tidur di rumah atau saung.<br>Balai Desa: papan kerja. Jurnal: quest. Relasi: warga. Milik: kendaraan, properti, bangun, bisnis.<br>Menu: jeda, pengaturan, simpan.',[['Mulai',()=>{}]])}
     this.fx=makeFx(this,this.s,this.cfg,this.statics,()=>this.s.p4.main>=4);
     const rich=!this.cfg.eco;
@@ -136,7 +138,7 @@ export class Game extends Phaser.Scene{
     this.cameras.main.setFollowOffset(0,this.room?0:Math.max(0,360-s.y)*.75);
     const dark=this.sky(dt,h,this.room?0:this.weather);
     this.amb?.(dt,h,dark,this.weather===2,!!this.room);this.horizon(dt,h,this.weather);this.debug?.();
-    this.fx!.update(dt);this.p5.tick(dt);this.p4.tick(dt);this.p3.tick(dt,this.weather===2);
+    this.fx!.update(dt);this.p5.tick(dt);this.p4.tick(dt);this.p3.tick(dt,this.weather===2);this.u2.tick();
     if(this.cfg.sound&&(this.birdT-=dt)<0){if(dark<.5&&!this.room)chirp();this.birdT=4+Math.random()*6}
     this.life(dt);
     if(this.room)this.indoor(dt,a);else this.outdoor(dt,a,dark);
@@ -187,7 +189,7 @@ export class Game extends Phaser.Scene{
     const html=`<b>${esc}</b>`+bar('HP',s.hp,'#d9534f')+bar('Stamina',s.stamina,'#8fd16a')+bar('Lapar',s.food,'#e0a13c')+bar('Haus',s.water,'#4fa8d8');
     if(this.hud.innerHTML!==html)this.hud.innerHTML=html;
     const icon=`<svg viewBox="0 0 16 16" width="14" height="14"><path fill="${dark<.5?'#ffd23f':'#cfe0ff'}" d="${dark<.5?'M8 4a4 4 0 1 0 .1 0M7 0h2v3H7zM7 13h2v3H7zM0 7h3v2H0zM13 7h3v2h-3z':'M10 1A7 7 0 1 0 15 11 6 6 0 0 1 10 1z'}"/></svg>`;
-    const top=`${icon} <b>Rp${s.money.toLocaleString('id-ID')}</b> · ${String(Math.floor(h)).padStart(2,'0')}.${String(Math.floor(s.minutes%60)).padStart(2,'0')} ${phase}, ${['Cerah','Mendung','Hujan'][this.weather]}<br><small>${zone}${this.p4.info()}${s.quest===1?` · Panen Padi ${s.padi}/5`:''}</small>`;
+    const top=`${icon} <b>Rp${s.money.toLocaleString('id-ID')}</b> · ${String(Math.floor(h)).padStart(2,'0')}.${String(Math.floor(s.minutes%60)).padStart(2,'0')} ${phase}, ${['Cerah','Mendung','Hujan'][this.weather]}<br><small>${zone}${this.p4.info()}${this.u2.info()}${s.quest===1?` · Panen Padi ${s.padi}/5`:''}</small>`;
     const bar2=document.querySelector('.top');if(bar2&&bar2.innerHTML!==top)bar2.innerHTML=top;
     if(!this.room&&(this.dot-=dt)<0){this.dot=.25;const m=this.map,k=130/700,ox=s.x-350,oy=s.y-350;m.fillStyle='#4f7c30';m.fillRect(0,0,130,130);
       m.drawImage(this.textures.get('ground').getSourceImage() as HTMLCanvasElement,-ox*k,-oy*k,W*k,H*k);
@@ -219,7 +221,7 @@ export class Game extends Phaser.Scene{
     }
     s.food=Math.max(0,s.food-dt*.12);s.water=Math.max(0,s.water-dt*.18);
     if(!s.food||!s.water)s.hp=Math.max(10,s.hp-dt);else s.hp=Math.min(100,s.hp+dt*.5);
-    if((this.weatherT-=dt)<0){this.weatherT=60+Math.random()*60;this.weather=Math.floor(Math.random()*3)}
+    if((this.weatherT-=dt)<0){this.weatherT=60+Math.random()*60;this.weather=weatherFor(s.day)}
     this.folk.update(dt,s.minutes/60,this.weather===2,this.room?-9999:s.x,this.room?-9999:s.y,this.cameras.main.worldView);
   }
   private talk(n:Npc){
@@ -233,7 +235,7 @@ export class Game extends Phaser.Scene{
         else if(s.quest===1&&s.padi>=5){s.quest=2;s.padi=0;s.money+=25000;s.earned+=25000;this.say('Misi selesai! +Rp25.000')}
         else this.say(s.quest===2?'Terima kasih, panen sudah beres.':'Padinya belum lima.')}],
       ['Tanya Info',()=>this.say('Sumur di permukiman, warung di timur, lapangan di selatan.')],
-      ...this.p4.talk(n),['Batal',()=>{}]]);
+      ...this.p4.talk(n),...this.u2.talk(n),['Batal',()=>{}]]);
   }
   private bag(){if(!isOpen())this.p3.bag()}
 }

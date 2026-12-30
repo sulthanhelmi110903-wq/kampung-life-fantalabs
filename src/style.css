@@ -71,3 +71,7 @@ body{font-family:ui-rounded,'Trebuchet MS',Verdana,sans-serif;font-weight:700}
 #grade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0000 56%,#3a1c0447),linear-gradient(#ffc46014,#0000 45%,#ff8a3010)}
 #update{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);width:auto;z-index:11;pointer-events:auto}
 #game canvas{display:block}
+
+.zone{position:absolute;left:0;top:0;width:50%;height:100%;pointer-events:auto;touch-action:none;user-select:none}
+#ui .stick{pointer-events:none;opacity:.35;transform-origin:center}
+#ui .stick.on{opacity:1}

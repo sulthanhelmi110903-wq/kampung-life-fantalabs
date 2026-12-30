@@ -9,7 +9,7 @@ export class Menu extends Phaser.Scene{
   private show(html:string){const ui=document.getElementById('ui')!;ui.innerHTML=`<div class="panel">${html}</div>`;return <T extends HTMLElement>(id:string)=>ui.querySelector<T>('#'+id)!}
   private main(){
     const saved=loadSave();
-    const q=this.show(`<div class="logo"><h1>KAMPUNG LIFE</h1><small>Simulasi Kehidupan Desa Indonesia</small></div><p>Desa Sukamaju · FANTA · versi 1.1.0</p><button class="btn" id="n">Permainan Baru</button><button class="btn" id="c" ${saved?'':'disabled'}>Lanjutkan</button><button class="btn" id="s">Pengaturan</button>`);
+    const q=this.show(`<div class="logo"><h1>KAMPUNG LIFE</h1><small>Simulasi Kehidupan Desa Indonesia</small></div><p>Desa Sukamaju · FANTA · versi 1.2.1</p><button class="btn" id="n">Permainan Baru</button><button class="btn" id="c" ${saved?'':'disabled'}>Lanjutkan</button><button class="btn" id="s">Pengaturan</button>`);
     q('n').onclick=()=>this.creator(!!saved);
     q('c').onclick=()=>{unlock();landscape();this.scene.start('game',loadSave()!)};
     q('s').onclick=()=>this.settings();

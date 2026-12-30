@@ -1,4 +1,4 @@
-# Kampung Life 1.1.0 (FANTA): Upgrade 1
+# Kampung Life 1.2.1 (FANTA): Upgrade 1
 
 Simulasi kehidupan Desa Sukamaju. Phaser 3 + TypeScript + Vite, landscape.
 
@@ -32,3 +32,7 @@ Tanpa resolusi tinggi, pantulan, riak lapisan, partikel hidup, berkas cahaya, da
 Tambahkan `?debug=1` pada alamat: kotak tabrakan, jalur NPC, dan tulang rig. Tidak aktif tanpa parameter itu.
 
 Dokumen: `docs/AUDIT-FANTAGAME.md`, `LAPORAN-UJI.md`, `docs/CATATAN-PHASE-LAMA.md`.
+
+## Upgrade 2
+Tombol "Desa": Jurnal Cerita (10 bab), Kerja Sentuh, Cabang Usaha. Musim 10 hari; festival hari ke-10/17/25 tiap 30 hari. Lihat docs/UPGRADE2.md.
+Jalankan: npm ci && npm run build. Jangan hapus data situs agar save tetap ada.
