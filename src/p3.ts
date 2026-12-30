@@ -72,6 +72,9 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
     s.hp=s.stamina=100;s.food=Math.max(10,s.food-15);s.water=Math.max(10,s.water-20);save();say('Bangun pagi. Badan segar.');
   }
   const rest=()=>sheet('Istirahat','Tidur sampai pukul 06.00?',fish.filter(has).map(k=>({k,label:`Bakar ${items[k].n}`,fn:()=>{add(k,-1);add('ikanbakar');save();rest()}})),[['Tidur',sleep]]);
+  function cook(){
+    sheet('Dapur',fish.some(has)?'Bakar ikan hasil tangkapan':'Belum ada ikan mentah. Pancing dulu atau beli makanan di warung.',fish.filter(has).map(k=>({k,label:`Bakar ${items[k].n} x${has(k)}`,fn:()=>{add(k,-1);add('ikanbakar');save();cook()}})));
+  }
   function cast(px:number,py:number,dock:boolean){
     if(!has('pancing')||!(s.dur.pancing>0))return say('Butuh pancing yang layak (toko ikan atau bengkel).');
     const baits=['cacing','pelet','udang'].filter(has);if(!baits.length)return say('Beli umpan di Toko Ikan.');
@@ -105,5 +108,5 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
     if(well)return{label:'Sumur',run:fill};
     if(river||pond)return{label:'Air',run:()=>sheet('Tepi air','Mau apa?',[],[['Memancing',()=>cast(x,y,pond)],['Isi penyiram',fill]])};
   }
-  return{shop,bag,find,tick,rest};
+  return{shop,bag,find,tick,rest,cook,bank};
 }

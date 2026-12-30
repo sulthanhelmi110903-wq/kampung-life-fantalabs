@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import {tex,dab,poly,grad,soft,rnd} from './art';
+import {tex,dab,poly,grad,soft,rnd,lit} from './art';
+import {DPR} from './hd';
 type C=CanvasRenderingContext2D;
 const rect=(c:C,x:number,y:number,w:number,h:number,col:string,r=3)=>{c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()};
 const line=(c:C,a:number,b:number,x:number,y:number,col:string,w:number)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke()};
@@ -19,9 +20,9 @@ const art:Record<string,[number,number,(c:C)=>void]>={
 };
 export function decorate(sc:Phaser.Scene){
   const put:[string,number,number][]=[['gapura',150,850],['alat',760,1050],['panen',850,1060],['panen',1500,740],['bendera',790,2185],['ban',1400,2190],['ban',1160,2180],['kayu',390,340],['kayu',1100,720],['jemuran',420,300],['jemuran',130,730],['alat',440,1370],
-    ['pot',190,362],['pot',300,362],['pot',770,362],['pot',870,362],['pot',230,742],['pot',330,742],['pot',920,742],['pot',1020,742],['pot',1230,402],['pot',1380,402],['pisang',90,420],['pisang',1050,420],['pisang',2090,500],['pisang',2080,1500],['pisang',150,1020]];
-  for(const[k,[w,h,paint]]of Object.entries(art))tex(sc,k,w,h,paint);
-  for(const[k,x,y]of put)sc.add.image(x,y,k).setOrigin(.5,.94).setDepth(y);
+    ['pot',190,362],['pot',300,362],['pot',770,362],['pot',870,362],['pot',230,742],['pot',330,742],['pot',920,742],['pot',1020,742],['pot',1230,402],['pot',1380,402],['panen',1230,780],['panen',1560,760],['kayu',1185,3170],['pot',120,3215],['pot',220,3215],['pot',400,3215],['pot',500,3215],['pot',1030,3215],['pot',1410,3215],['pot',2270,3215],['pot',2370,3215],['jemuran',720,3190],['pisang',620,3200],['pisang',90,420],['pisang',1050,420],['pisang',2090,500],['pisang',2080,1500],['pisang',150,1020]];
+  for(const[k,[w,h,paint]]of Object.entries(art))tex(sc,k,w,h,c=>{paint(c);lit(c,.7)},DPR);
+  for(const[k,x,y]of put)sc.add.image(x,y,k).setOrigin(.5,.94).setDepth(y).setScale(1/DPR);
   tex(sc,'riak',40,16,c=>{c.strokeStyle='#d8fbf6';c.lineWidth=2;c.beginPath();c.ellipse(20,8,17,6,0,0,7);c.stroke()});
   for(let y=60;y<2450;y+=150){const x=1910+70*Math.sin(y/300)+(rnd()-.5)*110;
     sc.tweens.add({targets:sc.add.image(x,y,'riak').setDepth(-5).setScale(.3),scale:1.2,alpha:0,duration:2200,delay:rnd()*2000,repeat:-1})}

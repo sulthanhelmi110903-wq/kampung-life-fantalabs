@@ -3,6 +3,9 @@ import {tex,dab,brush,house,tree,rnd,bush} from './art';
 import {paintGround} from './ground';
 import {paintAreas,keep} from './areas';
 import {decorate} from './details';
+import {enrich} from './enrich';
+import {npcHouses} from './places';
+import {DPR} from './hd';
 import {masjid,palm,bamboo,lamp,bench,fence,vehicle,tent} from './props';
 export const riverX=(y:number)=>1910+70*Math.sin(y/300);
 export const W=3400,H=3300;
@@ -13,30 +16,43 @@ export const glows:[number,number][]=[[240,300],[820,300],[280,680],[970,680],[1
 export const spots:Spot[]=[
   {x:620,y:560,label:'Sumur',text:'Air sumur segar. Haus dan stamina pulih.',rest:true},
   {x:420,y:1380,label:'Saung',text:'Istirahat di saung. Stamina pulih.',rest:true},
-  {x:3000,y:1400,label:'Dermaga',text:'Ikan berkecipak di bawah dermaga. (memancing: Phase 3)'}];
+  {x:3000,y:1400,label:'Dermaga',text:'Ikan berkecipak di bawah dermaga. Bawa pancing dan umpan.'}];
+/** Bayangan dan AO dipanggang ke tanah: cahaya dari kiri atas, tepi lembut berlapis (tiruan PCF). */
+function cast(c:CanvasRenderingContext2D,x:number,y:number,w:number,h:number){
+  const len=Math.min(90,h*.55+18);
+  for(let i=0;i<5;i++){const g=i*4;c.fillStyle='rgba(20,26,40,.06)';c.beginPath();c.moveTo(x-w/2-g,y+g*.4);c.lineTo(x+w/2+g,y+g*.4);c.lineTo(x+w/2+len+g,y-len*.45);c.lineTo(x+w/2+len*.5,y-h*.8-g);c.lineTo(x-w/2+len*.3,y-h*.6-g);c.closePath();c.fill()}
+  for(const k of[1.25,1,.75,.5])dab(c,x+w*.04,y-4,w*.55*k,(10+h*.06)*k,'#140c06',.13);
+}
+/** Tepi utara kolam diberi rumpun buluh, pantulannya dipanggang ke air. */
+function bakePond(g:CanvasRenderingContext2D,sc:Phaser.Scene){
+  const src=sc.textures.get('bamboo').getSourceImage() as HTMLCanvasElement;
+  for(const x of[2745,2820,2890,3130,3205,3265]){
+    cast(g,x,1110,30,14);sc.add.image(x,1108,'bamboo').setOrigin(.5,.94).setDepth(1108).setScale(.8/DPR);
+    g.save();g.beginPath();g.roundRect(2680,1110,640,620,140);g.clip();g.translate(x,1104);g.scale(1,-.8);g.globalAlpha=.36;g.drawImage(src,-40,-150,80,160);g.restore();
+  }
+}
 export function buildWorld(sc:Phaser.Scene){
   const solids:Rect[]=[];
   for(let y=0;y<H;y+=40)if((y+40<=840||y>=960)&&(y+40<=2890||y>=3010))solids.push({x:riverX(y+20)-100,y,w:200,h:40});
   const full=document.createElement('canvas');full.width=W;full.height=H;const g=full.getContext('2d')!;
-  paintGround(g,W,H,riverX,keep);paintAreas(g,riverX);
-  tex(sc,'ground',W/4,H/4,c=>c.drawImage(full,0,0,W/4,H/4));
-  for(let y=0;y<H;y+=512)for(let x=0;x<W;x+=512){tex(sc,`g${x}_${y}`,Math.min(512,W-x),Math.min(512,H-y),c=>c.drawImage(full,-x,-y));sc.add.image(x,y,`g${x}_${y}`).setOrigin(0).setDepth(-10)}
-  full.width=0;
+  paintGround(g,W,H,riverX,keep);enrich(g,W,H,riverX);paintAreas(g,riverX);
   solids.push({x:2680,y:1110,w:270,h:620},{x:3050,y:1110,w:270,h:620},{x:2950,y:1440,w:100,h:290});
   const put=(key:string,x:number,y:number,sw:number,sh:number)=>{
-    sc.add.image(x,y,key).setOrigin(.5,.94).setDepth(y);solids.push({x:x-sw/2,y:y-sh,w:sw,h:sh})};
-  const homes:[number,number,string,string,string?][]=[[240,340,'#c99760','#d0522a'],[820,340,'#f0ddb0','#b83a24'],[280,720,'#f2e2bd','#d86a2c'],[970,720,'#b98250','#c4432c'],[1300,380,'#e8cf93','#b4452f','WARUNG BU SRI'],[900,2180,'#e9e1c8','#a4472f','BALAI DESA'],[1280,2180,'#b9b2a4','#7d5030','BENGKEL'],[1665,380,'#e8cf9c','#c85a2a','TOKO']];
-  homes.forEach(([x,y,wall,roof,sign],i)=>{tex(sc,'h'+i,sign?.startsWith('WARUNG')?385:330,sign?.startsWith('WARUNG')?322:276,c=>house(c,wall,roof,sign));put('h'+i,x,y,sign?.startsWith('WARUNG')?290:250,108)});
-  tex(sc,'tree',286,333,tree);
+    cast(g,x,y,sw,sh);
+    sc.add.image(x,y,key).setOrigin(.5,.94).setDepth(y).setScale(1/DPR);solids.push({x:x-sw/2,y:y-sh,w:sw,h:sh})};
+  const homes:[number,number,string,string,string?][]=[[240,340,'#c99760','#d0522a'],[1300,380,'#e8cf93','#b4452f','WARUNG BU SRI'],[900,2180,'#e9e1c8','#a4472f','BALAI DESA'],[1280,2180,'#b9b2a4','#7d5030','BENGKEL'],[1665,380,'#e8cf9c','#c85a2a','TOKO']];
+  homes.forEach(([x,y,wall,roof,sign],i)=>{tex(sc,'h'+i,sign?.startsWith('WARUNG')?385:330,sign?.startsWith('WARUNG')?322:276,c=>house(c,wall,roof,sign),DPR);put('h'+i,x,y,sign?.startsWith('WARUNG')?290:250,108)});
+  npcHouses.forEach(([x,y,wall,roof],i)=>{const k=y>3000?.8:1;tex(sc,'w'+i,330*k,276*k,c=>{c.scale(k,k);house(c,wall,roof)},DPR);put('w'+i,x,y,250*k,108*k)});
+  tex(sc,'tree',286,333,tree,DPR);
   const trees:[number,number][]=[[80,160],[500,150],[1080,240],[1090,700],[80,560],[1740,200],[1720,1030],[80,1040],[760,1010],[1220,1020]];
   for(let x=2100;x<2580;x+=150)for(let y=180;y<1760;y+=190)if(y<780||y>1450)trees.push([x+rnd()*40,y]);
   trees.forEach(([x,y])=>put('tree',x,y,28,20));
   tex(sc,'well',80,80,c=>{dab(c,40,64,34,10,'#000',.25);dab(c,40,52,30,18,'#8d8779');dab(c,40,46,22,11,'#264a52');c.fillStyle='#6a4526';c.fillRect(12,8,6,44);c.fillRect(62,8,6,44);c.fillRect(8,6,64,10)});
   put('well',620,530,56,28);
   tex(sc,'saung',130,120,c=>{dab(c,65,104,55,11,'#000',.25);c.fillStyle='#76502c';for(const x of[20,104])c.fillRect(x,40,7,66);c.fillRect(16,82,100,12);c.beginPath();c.moveTo(0,50);c.lineTo(65,4);c.lineTo(130,50);c.fillStyle='#a58a4c';c.fill()});
-  sc.add.image(420,1350,'saung').setDepth(1360);
+  cast(g,420,1360,110,40);sc.add.image(420,1350,'saung').setDepth(1360);
   const art=(k:string,w:number,h:number,p:(c:CanvasRenderingContext2D)=>void,pos:[number,number][],sw=0,sh=0)=>{
-    tex(sc,k,w,h,p);for(const[x,y]of pos){if(sw)put(k,x,y,sw,sh);else sc.add.image(x,y,k).setOrigin(.5,.94).setDepth(y)}};
+    tex(sc,k,w,h,p,DPR);for(const[x,y]of pos){if(sw)put(k,x,y,sw,sh);else sc.add.image(x,y,k).setOrigin(.5,.94).setDepth(y).setScale(1/DPR)}};
   art('masjid',220,210,masjid,[[690,760]],160,80);
   art('palm',140,200,palm,[[160,500],[1100,500],[1740,600],[2140,900],[740,2080],[60,2040]],18,16);
   art('bamboo',100,160,bamboo,[[1730,120],[2140,120],[2450,1060],[80,760],[1750,1780]],60,20);
@@ -46,21 +62,25 @@ export function buildWorld(sc:Phaser.Scene){
   const v:[string,number,number][]=[['bus',1150,1000],['sepeda',330,760],['motor',1380,480],['matic',1450,480],['pickup',1430,2200],['mobil',1060,2200]];
   for(const[k,x,y]of v)art(k,200,104,c=>vehicle(c,k),[[x,y]],k==='bus'?180:k==='pickup'||k==='mobil'?130:60,24);
   art('tent0',150,130,c=>tent(c,'#c6402f'),[[1210,720]],120,30);art('tent1',150,130,c=>tent(c,'#2f7a9a'),[[1350,740]],120,30);art('tent2',150,130,c=>tent(c,'#d99a2b'),[[1650,720]],120,30);
-  tex(sc,'bush',80,60,bush);
+  tex(sc,'bush',80,60,bush,DPR);
   for(let i=0;i<150;i++){const x=40+rnd()*2500,y=40+rnd()*2400;
     const road=(y>820&&y<1000)||(x>480&&x<640)||(y>1870&&y<2020)||(x>1390&&x<1550&&y<870)||(y>490&&y<610&&x<1180);
-    if(!road&&!(x>2120&&y>2060)&&Math.abs(x-riverX(y))>150&&!(y>1050&&y<1750&&x<1700)&&!(y>2050&&x<680))sc.add.image(x,y,'bush').setOrigin(.5,.85).setDepth(y).setScale(.7+rnd()*.5)}
+    if(!road&&!(x>2120&&y>2060)&&Math.abs(x-riverX(y))>150&&!(y>1050&&y<1750&&x<1700)&&!(y>2050&&x<680))sc.add.image(x,y,'bush').setOrigin(.5,.85).setDepth(y).setScale((.7+rnd()*.5)/DPR)}
   decorate(sc);
   const big:[string,number,number,string,string][]=[['SD SUKAMAJU',300,2770,'#f2e2bd','#c4432c'],['TERMINAL',1060,2720,'#c9d4d8','#2f6a7a']];
-  big.forEach(([sign,x,y,wall,roof],i)=>{tex(sc,'b'+i,385,322,c=>{c.scale(1.17,1.17);house(c,wall,roof,sign)});put('b'+i,x,y,300,110)});
+  big.forEach(([sign,x,y,wall,roof],i)=>{tex(sc,'b'+i,385,322,c=>{c.scale(1.17,1.17);house(c,wall,roof,sign)},DPR);put('b'+i,x,y,300,110)});
   art('bus2',200,104,c=>vehicle(c,'bus'),[[860,2850],[1240,2850]],180,30);
-  for(let i=0;i<130;i++){const x=2640+rnd()*740,y=200+rnd()*600,k=i%5?'tree':i%2?'bamboo':'palm';if(y>780||Math.abs(x-3000)<60)continue;sc.add.image(x,y,k).setOrigin(.5,.94).setDepth(y);solids.push({x:x-12,y:y-16,w:24,h:16})}
+  for(let i=0;i<130;i++){const x=2640+rnd()*740,y=200+rnd()*600,k=i%5?'tree':i%2?'bamboo':'palm';if(y>780||Math.abs(x-3000)<60)continue;cast(g,x,y,34,16);sc.add.image(x,y,k).setOrigin(.5,.94).setDepth(y).setScale(1/DPR);solids.push({x:x-12,y:y-16,w:24,h:16})}
   for(let x=1850;x<3400;x+=170)for(let y=2050;y<2800;y+=210)if(Math.abs(x-riverX(y))>200&&!(x>2040&&x<2660&&y>2050&&y<2820))put('tree',x+rnd()*60,y+rnd()*40,28,20);
   zones.forEach(([name,r],i)=>{if(name==='Jalan Utama')return;const x=Math.min(r.x+r.w-90,r.x+110),y=name==='Sekolah'?2870:r.y<900&&r.y+r.h>700?820:r.y+90;
     tex(sc,'z'+i,170,70,c=>{c.fillStyle='#5b381c';c.fillRect(20,30,8,40);c.fillRect(142,30,8,40);c.fillStyle='#a8743f';c.beginPath();c.roundRect(2,4,166,32,7);c.fill();c.fillStyle='#ffedb8';c.font='bold 14px Verdana';c.textAlign='center';c.fillText(name,85,25,156)});
     sc.add.image(x,y,'z'+i).setOrigin(.5,1).setDepth(y)});
   const edge:[string,number,number][]=[['bamboo',40,210],['bamboo',980,130],['bamboo',1560,140],['palm',700,190],['palm',1850,330],['palm',40,900]];
   for(let x=60;x<2600;x+=190)if(Math.abs(x-riverX(130))>190)edge.push(['tree',x,120+rnd()*40]);
-  for(const[k,x,y]of edge)sc.add.image(x,y,k).setOrigin(.5,.94).setDepth(y);
+  for(const[k,x,y]of edge){cast(g,x,y,y<200?20:34,y<200?8:16);sc.add.image(x,y,k).setOrigin(.5,.94).setDepth(y).setScale((y<200?.5:1)/DPR);solids.push({x:x-12,y:y-16,w:24,h:16})}
+  bakePond(g,sc);
+  tex(sc,'ground',W/4,H/4,c=>c.drawImage(full,0,0,W/4,H/4));
+  for(let y=0;y<H;y+=512)for(let x=0;x<W;x+=512){tex(sc,`g${x}_${y}`,Math.min(512,W-x),Math.min(512,H-y),c=>c.drawImage(full,-x,-y));sc.add.image(x,y,`g${x}_${y}`).setOrigin(0).setDepth(-10)}
+  full.width=0;
   return solids;
 }

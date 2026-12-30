@@ -1,25 +1,31 @@
-# Laporan uji Kampung Life 1.0.0
+# Laporan uji Kampung Life 1.1.0
 
-## Lolos
-- tsc --noEmit dan vite build (kode game 89 kB, Phaser 1.482 kB; gzip total sekitar 381 kB).
-- Chromium headless 667x375: permainan baru, gerak keyboard, Jurnal, Relasi, Tas, 4 panel Milik, Pengaturan, simpan dan muat slot, menu utama, Lanjutkan, turun kendaraan, save rusak pulih dari cadangan, overlay portrait. Tanpa error konsol.
-- Save tidak lengkap dengan semua bangunan dan kendaraan: termuat tanpa error, tombol tidak bertumpuk.
+## Cara uji
+Phaser dan Vite tidak terpasang (jaringan paket mati). Kode game dibundel esbuild dengan **tiruan Phaser buatan sendiri** lalu dijalankan di Chromium headless 844x390. Tiruan itu tidak ikut dalam ZIP. Hasil di bawah membuktikan logika game, **bukan** kecocokan dengan Phaser asli.
 
-## Diperbaiki
-- Tiga tutorial saling menimpa; kini satu panel.
-- Save rusak atau bernilai tidak valid bisa merusak permainan; kini divalidasi dan ada cadangan.
-- Muat slot rusak ditolak.
-- Upah misi Pak Darto tidak tercatat sebagai pemasukan.
-- Tombol Klakson menimpa Tas di layar pendek.
-- Audio tetap berjalan saat tab disembunyikan.
+## Lolos (di harness)
+- Save 1.0.0 buatan (pemain dan sepeda di lokasi rumah baru): uang, hari, tas utuh; keduanya dipindah ke titik bebas.
+- NPC: dua hari penuh (cerah dan hujan), 19.213 sampel posisi, 0 di dalam kotak tabrakan, 0 tujuan tak tercapai.
+- Masuk, pakai perabot, keluar: rumah, warung, balai, sekolah, bengkel, toko.
+- Service worker: muat ulang saat offline, tombol versi baru muncul, save utuh setelah update.
+- Plugin `vite.config.ts` dipanggil dengan bundel palsu: daftar cache dan versi terbentuk.
+- Tanpa error konsol; tanpa emoji dan tautan luar.
 
 ## Belum diuji
-- HP fisik: joystick sentuh, multi-sentuh, fullscreen, kunci orientasi, suara, FPS, pemasangan PWA.
-- Tani, pancing, belanja, pekerjaan, quest sampai tamat, ternak antarhari, jadwal 34 NPC, 14 area dan jembatan, cuaca: tidak dimainkan otomatis.
+- `npm install`, `tsc` dengan tipe Phaser asli, `vite build`, Phaser asli. (tsc dengan tipe pengganti menyisakan 3 error yang berasal dari tipe `any` pengganti.)
+- HP fisik, sentuh, suara, FPS. **FPS tidak diukur.**
+- Antrean warung/pasar: ada di kode, tidak diverifikasi otomatis.
+- Tani, pancing, pekerjaan, quest, ternak, kendaraan, properti: tidak dimainkan ulang penuh.
+
+## Angka
+- Tekstur saat muat: sekitar 61 MB (Hemat) dan 76 MB (Penuh), belum termasuk frame NPC yang dibuat bertahap (perkiraan maksimum 40 MB Hemat, 89 MB Penuh).
+- Pencarian jalur terburuk 10-13 ms di server uji; di HP bisa beberapa kali lebih lama (sesekali tersendat, belum diukur).
 
 ## Batas
-- NPC masih bisa menembus bangunan (jalur lurus antar titik).
-- Tidak ada service worker: tidak bisa dimainkan offline.
-- Festival hanya umbul-umbul, spanduk, dan kembang api.
-- Pose kerja hanya badan membungkuk dan alat berayun.
-- Save hanya di satu browser; menghapus data situs menghapus save.
+- Tabrakan bangunan lebih kecil dari gambarnya: NPC dan pemain bisa lewat di belakang atap dan menyentuh tepi teras.
+- NPC tidak saling menabrak; bisa bertumpuk.
+- Bila pemain menghalangi, NPC berhenti menunggu.
+- Rumah dan properti milik pemain di tanah selatan belum punya interior; "rumahmu" adalah rumah awal di permukiman.
+- NPC di ruangan berdiri diam di titik tetap (tidak duduk, tidak berjalan di dalam).
+- Seni tetap vektor prosedural, belum setara lukisan referensi.
+- Game butuh sekali buka online penuh sebelum bisa offline.

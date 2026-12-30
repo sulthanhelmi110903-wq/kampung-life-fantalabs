@@ -66,3 +66,8 @@ body{font-family:ui-rounded,'Trebuchet MS',Verdana,sans-serif;font-weight:700}
 #p4nav .btn{width:70px;font-size:12px;padding:7px}
 }
 #load{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#24331f;text-align:center}
+
+/* gradasi hangat: warna biasa dengan alfa, tanpa blend mode */
+#grade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0000 56%,#3a1c0447),linear-gradient(#ffc46014,#0000 45%,#ff8a3010)}
+#update{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);width:auto;z-index:11;pointer-events:auto}
+#game canvas{display:block}

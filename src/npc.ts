@@ -1,16 +1,8 @@
 import Phaser from 'phaser';
-import {tex,hero} from './art';
-type P=[number,number];
-const N:P[]=[[560,200],[560,550],[560,900],[560,1945],[560,2950],[250,550],[1150,550],[100,900],[1470,300],[1470,900],[1470,1945],[1470,2950],[2300,900],[3000,900],[3000,1100],[100,1945],[100,2950],[2300,2950],[3300,900]];
-const E:number[][]=[[0,1],[1,2],[2,3],[3,4],[5,1],[1,6],[7,2],[2,9],[8,9],[9,10],[10,11],[9,12],[12,13],[13,14],[13,18],[15,3],[3,10],[16,4],[4,11],[11,17]];
-const near=(p:P)=>N.reduce((b,n,i)=>Math.hypot(n[0]-p[0],n[1]-p[1])<Math.hypot(N[b][0]-p[0],N[b][1]-p[1])?i:b,0);
-function route(a:P,b:P):P[]{
-  if(Math.hypot(a[0]-b[0],a[1]-b[1])<220)return[b];
-  const s=near(a),t=near(b),from:number[]=[];from[s]=s;const q=[s];
-  for(const u of q)for(const[x,y]of E){const v=x===u?y:y===u?x:-1;if(v>=0&&from[v]===undefined){from[v]=u;q.push(v)}}
-  const path:P[]=[b];for(let u=t;u!==s&&from[u]!==undefined;u=from[u])path.unshift(N[u]);path.unshift(N[s]);return path;
-}
-const homes:P[]=[[240,400],[820,400],[280,785],[970,785],[1665,470],[200,2010],[900,2010],[360,3060],[1100,3060],[2300,830]];
+import {tex,hero,WALK,BLINK} from './art';
+import {Nav,P} from './nav';
+import {DPR} from './hd';
+import {RoomId,doorOf} from './places';
 const places:Record<string,P>={warung:[1360,470],pasar:[1290,790],toko:[1665,460],sawah:[700,1060],sawah2:[1250,1280],kebun:[2300,780],sekolah:[330,2860],balai:[900,2260],bengkel:[1280,2260],ternak:[1620,2300],lapangan:[380,2240],terminal:[1050,2830],kolam:[3000,1390],hutan:[2900,840],pos:[900,900],masjid:[690,810],sumur:[620,590]};
 /** nama|tempat kerja|topi|baju|celana/kerudung|ucapan khas */
 const data=`Bu Sri|warung||#c4674a|#5a3b55|Es teh paling segar ada di sini, Nak.
@@ -47,35 +39,60 @@ Agus|lapangan||#d23b30|#f4f1e8|Tim kita kekurangan kiper.
 Fajar|lapangan|anak|#2f6f8f|#2b2b2b|Lihat tendanganku!
 Bayu|lapangan||#4f7d46|#f4f1e8|Lapangan becek kalau habis hujan.
 Bu Dewi|warung|hijab|#e0a0b0|#b56f82|Saya bantu Bu Sri kalau ramai.`.split('\n').map(l=>l.split('|'));
-export interface Npc{name:string;line:string;x:number;y:number;img?:Phaser.GameObjects.Image;i:number;work:P;home:P;goal:string;path:P[];wait:number;look:string[];job:string}
+export interface Npc{name:string;line:string;x:number;y:number;img?:Phaser.GameObjects.Image;i:number;work:P;home:RoomId;goal:string;path:P[];dest?:P;wait:number;look:string[];job:string;room?:RoomId;to?:RoomId}
+/** Tempat kerja yang punya interior: NPC masuk lewat pintu dan terlihat di dalam. */
+const inside:Record<string,RoomId>={warung:'warung',balai:'balai',sekolah:'sekolah',bengkel:'bengkel',toko:'toko'};
+const queues:Record<string,[number,number]>={qw:[1345,465],qp:[1270,805]};
+// NPC hanya memakai 4 dari 8 frame jalan (1,3,5,7) agar memori tekstur terkendali
+/** Kedip sebentar tiap beberapa detik; tiap warga beda waktu. */
+export const idleFrame=(now:number,i:number)=>(now+i*730)%3800<150?BLINK:0;
 export class Folk{
-  list:Npc[]=data.map(([name,w,hat,shirt,pants,line],i)=>{const work:P=[places[w][0]+(i%5-2)*34,places[w][1]+(i%3)*22],home:P=[homes[i%10][0]+(i%4)*24-36,homes[i%10][1]+(i%2)*18];
-    return{job:w,name,line,i,work,home,x:work[0],y:work[1],goal:'',path:[],wait:0,look:[shirt,pants,hat]}});
-  constructor(private sc:Phaser.Scene){}
+  list:Npc[]=data.map(([name,w,hat,shirt,pants,line],i)=>{const work:P=[places[w][0]+(i%5-2)*34,places[w][1]+(i%3)*22];
+    return{job:w,name,line,i,work,home:`warga${i%8}` as RoomId,x:work[0],y:work[1],goal:'',path:[],wait:0,look:[shirt,pants,hat]}});
+  constructor(private sc:Phaser.Scene,private nav:Nav){}
   face(n:Npc){const c=document.createElement('canvas');c.width=c.height=72;const full=document.createElement('canvas');full.width=96;full.height=126;hero(full.getContext('2d')!,0,0,n.look[0],n.look[1],n.look[2]);c.getContext('2d')!.drawImage(full,12,0,72,72,0,0,72,72);return c.toDataURL()}
-  private plan(n:Npc,h:number,rain:boolean):[string,P]{
-    if(n.name==='Bu Sri')return['w',n.work];
-    if(n.name==='Pak Polisi')return rain?['b',[900,2010]]:Math.floor(h/2)%2?['p1',[1400,900]]:['p2',[300,900]];
-    if(h<6||h>=18.5||rain)return['h',n.home];
-    if(h>=12&&h<13&&!n.name.startsWith('Pak Darto'))return['i',[places.warung[0]-120+n.i*7,places.warung[1]+60]];
+  key(n:Npc,dir:number,f:number){const k=`n${n.i}_${dir}${f}`;if(!this.sc.textures.exists(k))tex(this.sc,k,96,126,c=>hero(c,dir,f,n.look[0],n.look[1],n.look[2]),DPR);return k}
+  scale(n:Npc){return(n.look[2]==='anak'?.82:1)/DPR}
+  /** Siapa antre di mana. Urutan bergeser tiap 8 detik sehingga yang terdepan pindah ke belakang. */
+  private lines(h:number,rain:boolean){
+    const out=new Map<Npc,[string,number]>();if(rain)return out;
+    const make=(id:string,who:Npc[])=>{const l=who.slice(0,6),t=Math.floor(this.sc.time.now/8000);l.forEach((n,i)=>out.set(n,[id,(i+l.length-t%l.length)%l.length]))};
+    const free=this.list.filter(n=>!inside[n.job]&&n.name!=='Bu Sri'&&n.name!=='Pak Polisi'&&!n.name.startsWith('Pak Darto'));
+    if(h>=12&&h<13){make('qw',free.filter(n=>n.i%3===1));make('qp',free.filter(n=>n.i%3===2))}
+    else if(h>=7&&h<10)make('qp',free.filter(n=>n.i%4===3));
+    return out;
+  }
+  private plan(n:Npc,h:number,rain:boolean,line?:[string,number]):[string,P,RoomId?]{
+    const go=(goal:string,room:RoomId):[string,P,RoomId]=>{const d=doorOf(room);return[goal,[d.x,d.y],room]};
+    if(n.name==='Bu Sri')return go('w','warung');
+    if(n.name==='Pak Polisi')return rain?go('h',n.home):Math.floor(h/2)%2?['p1',[1400,900]]:['p2',[300,900]];
+    if(h<6||h>=18.5||rain)return go('h',n.home);
+    if(line){const[x,y]=queues[line[0]];return[line[0]+line[1],[x+line[1]*38,y]]}
     if(h>=16.5)return['n',[places.lapangan[0]+(n.i%8)*40,places.lapangan[1]+(n.i%4)*35]];
-    return['w',n.work];
+    const room=inside[n.job];return room?go('w',room):['w',n.work];
   }
   update(dt:number,h:number,rain:boolean,px:number,py:number,v:Phaser.Geom.Rectangle){
+    const lines=this.lines(h,rain);let budget=2;
     for(const n of this.list){
-      const far=Math.hypot(n.x-px,n.y-py)>900;n.wait+=dt;if(far&&n.wait<.5)continue;const d=n.wait;n.wait=0;
-      const[goal,to]=this.plan(n,h,rain);
-      if(n.goal!==goal){if(!n.goal){n.x=to[0];n.y=to[1];n.path=[]}else n.path=route([n.x,n.y],to);n.goal=goal}
-      let dir=0,f=0;const stop=Math.hypot(n.x-px,n.y-py)<75,next=n.path[0];
-      if(next&&!stop){const dx=next[0]-n.x,dy=next[1]-n.y,l=Math.hypot(dx,dy),s=(rain?130:75)*d;
-        if(l<=s){[n.x,n.y]=next;n.path.shift()}else{n.x+=dx/l*s;n.y+=dy/l*s}
-        dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);f=1+Math.floor(this.sc.time.now/130+n.i)%4}
-      const indoors=goal==='h'&&!n.path.length&&(h>=20||h<5.5||rain);
-      const seen=!indoors&&n.x>v.x-80&&n.x<v.right+80&&n.y>v.y-20&&n.y<v.bottom+130;
+      const far=Math.hypot(n.x-px,n.y-py)>900;n.wait+=dt;if(far&&n.wait<.25)continue;const d=n.wait;n.wait=0;
+      const[goal,to,room]=this.plan(n,h,rain,lines.get(n));
+      if(n.goal!==goal){
+        if(!n.goal){[n.x,n.y]=this.nav.snap(to);n.path=[];n.goal=goal;n.to=room;n.room=room}
+        else if(budget>0){budget--;n.path=this.nav.path([n.x,n.y],to);n.goal=goal;n.to=room;n.room=undefined}
+      }
+      let dir=0,f=0;const stop=Math.hypot(n.x-px,n.y-py)<60;
+      if(n.path.length&&!stop){
+        let left=(rain?130:80)*d,dx=0,dy=0;
+        while(left>0&&n.path.length){const next=n.path[0];dx=next[0]-n.x;dy=next[1]-n.y;const l=Math.hypot(dx,dy);
+          if(l<=left){[n.x,n.y]=next;n.path.shift();left-=l}else{n.x+=dx/l*left;n.y+=dy/l*left;left=0}}
+        dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);f=1+2*(Math.floor(this.sc.time.now/170+n.i)%(WALK/2));
+        if(!n.path.length&&n.to)n.room=n.to;
+      }else{if(n.goal[0]==='q')dir=1;f=idleFrame(this.sc.time.now,n.i)}
+      const seen=!n.room&&n.x>v.x-80&&n.x<v.right+80&&n.y>v.y-20&&n.y<v.bottom+130;
       if(!seen){n.img?.setVisible(false);continue}
-      const key=`n${n.i}_${dir}${f}`;if(!this.sc.textures.exists(key))tex(this.sc,key,96,126,c=>hero(c,dir,f,n.look[0],n.look[1],n.look[2]));
-      n.img??=this.sc.add.image(n.x,n.y,key).setOrigin(.5,.9).setScale(n.look[2]==='anak'?.82:1);
-      n.img.setTexture(key).setPosition(n.x,n.y).setDepth(n.y).setVisible(true);
+      const key=this.key(n,dir,f);if(f===0)this.key(n,dir,BLINK);
+      n.img??=this.sc.add.image(n.x,n.y,key).setOrigin(.5,.9);
+      n.img.setTexture(key).setScale(this.scale(n),this.scale(n)*(f===0?1+Math.sin(this.sc.time.now/520+n.i)*.012:1)).setPosition(n.x,n.y).setDepth(n.y).setVisible(true);
     }
   }
   visible(n:Npc){return !!n.img?.visible}

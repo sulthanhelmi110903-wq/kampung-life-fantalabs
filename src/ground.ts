@@ -1,7 +1,7 @@
 import {dab,brush,rnd,poly,grad} from './art';
 type C=CanvasRenderingContext2D;
 type Seg=[number,number,number,number,number];
-const roads:Seg[]=[[0,900,1800,900,132],[1800,900,3400,900,100],[1470,900,1470,2950,88],[560,1990,560,2950,96],[0,2950,3400,2950,140],[3000,900,3000,1070,90],[560,200,560,1990,104],[1470,300,1470,860,100],[250,550,1150,550,82],[0,1945,1780,1945,112]];
+export const roads:Seg[]=[[0,900,1800,900,132],[1800,900,3400,900,100],[1470,900,1470,2950,88],[560,1990,560,2950,96],[0,2950,3400,2950,140],[3000,900,3000,1070,90],[560,200,560,1990,104],[1470,300,1470,860,100],[250,550,1150,550,82],[0,1945,1780,1945,112]];
 export function paintGround(c:C,W:number,H:number,riverX:(y:number)=>number,keep:[number,number,number,number][]){
   c.lineCap=c.lineJoin='round';
   brush(c,0,0,W,H,'#7fa335',['#a9c146','#5c8a2c','#c9c653','#6f9a32'],15000);

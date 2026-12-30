@@ -4,6 +4,7 @@ import {items,fish} from './items';
 import {Save,P4,storeSave} from './save';
 import {Folk,Npc} from './npc';
 import {cry} from './audio';
+import {DPR} from './hd';
 type P=[number,number];
 const rp=(n:number)=>'Rp'+n.toLocaleString('id-ID');
 export const level=(r=0)=>r>=70?'Sahabat':r>=30?'Akrab':'Kenal';
@@ -69,7 +70,7 @@ export function makeP4(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void){
   // ternak
   const pen:P=[1630,2390],sprites:Phaser.GameObjects.Image[]=[];
   sc.add.rectangle(pen[0],pen[1],260,120,0x9a7444,.5).setStrokeStyle(6,0x5a3a1c).setDepth(2);
-  const draw=()=>{sprites.splice(0).forEach(o=>o.destroy());q.animals.forEach((a,i)=>sprites.push(sc.add.image(pen[0]-90+(i%4)*60,pen[1]-15+Math.floor(i/4)*30,a.k).setScale(a.k==='sapi'?1:.75)))};
+  const draw=()=>{sprites.splice(0).forEach(o=>o.destroy());q.animals.forEach((a,i)=>sprites.push(sc.add.image(pen[0]-90+(i%4)*60,pen[1]-15+Math.floor(i/4)*30,a.k).setScale((a.k==='sapi'?1:.75)/DPR)))};
   draw();
   function barn(){
     const cells=Object.entries(beasts).map(([k,b])=>({label:`Beli ${k}<br>${rp(b.price)}`,off:s.money<b.price||q.animals.length>=8+['ayam','sapi'].filter(k=>s.p5.b.includes(k)).length*4,fn:()=>{s.money-=b.price;s.spent+=b.price;q.animals.push({k,fed:0,happy:70,health:100,ready:0});draw();save();cry(b.f);barn()}}));
