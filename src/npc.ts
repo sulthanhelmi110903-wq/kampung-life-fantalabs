@@ -57,7 +57,7 @@ export class Folk{
   /** Siapa antre di mana. Urutan bergeser tiap 8 detik sehingga yang terdepan pindah ke belakang. */
   private lines(h:number,rain:boolean){
     const out=new Map<Npc,[string,number]>();if(rain)return out;
-    const make=(id:string,who:Npc[])=>{const l=who.slice(0,6),t=Math.floor(this.sc.time.now/8000);l.forEach((n,i)=>out.set(n,[id,(i+l.length-t%l.length)%l.length]))};
+    const make=(id:string,who:Npc[])=>{const l=who.slice(0,6),t=Math.floor(this.sc.time.now/30000);l.forEach((n,i)=>out.set(n,[id,(i+l.length-t%l.length)%l.length]))};
     const free=this.list.filter(n=>!inside[n.job]&&n.name!=='Bu Sri'&&n.name!=='Pak Polisi'&&!n.name.startsWith('Pak Darto'));
     if(h>=12&&h<13){make('qw',free.filter(n=>n.i%3===1));make('qp',free.filter(n=>n.i%3===2))}
     else if(h>=7&&h<10)make('qp',free.filter(n=>n.i%4===3));
@@ -69,7 +69,7 @@ export class Folk{
     if(n.name==='Pak Polisi')return rain?go('h',n.home):Math.floor(h/2)%2?['p1',[1400,900]]:['p2',[300,900]];
     if(this.fest&&!rain)return['f',[places.lapangan[0]+(n.i%8)*40,places.lapangan[1]+(n.i%4)*35]];
     if(h<6||h>=18.5||rain)return go('h',n.home);
-    if(line){const[x,y]=queues[line[0]];return[line[0]+line[1],[x+line[1]*38,y]]}
+    if(line){const[x,y]=queues[line[0]];return[line[0]+line[1],[x+line[1]*52,y]]}
     if(h>=16.5)return['n',[places.lapangan[0]+(n.i%8)*40,places.lapangan[1]+(n.i%4)*35]];
     const room=inside[n.job];return room?go('w',room):['w',n.work];
   }
@@ -79,8 +79,8 @@ export class Folk{
       const far=Math.hypot(n.x-px,n.y-py)>900;n.wait+=dt;if(far&&n.wait<.25)continue;const d=n.wait;n.wait=0;
       const[goal,to,room]=this.plan(n,h,rain,lines.get(n));
       if(n.goal!==goal){
-        if(!n.goal){[n.x,n.y]=this.nav.snap(to);n.path=[];n.goal=goal;n.to=room;n.room=room}
-        else if(budget>0){budget--;n.path=this.nav.path([n.x,n.y],to);n.goal=goal;n.to=room;n.room=undefined}
+        if(!n.goal){[n.x,n.y]=lines.has(n)?to:this.nav.snap(to);n.path=[];n.goal=goal;n.to=room;n.room=room}
+        else if(budget>0){budget--;n.path=this.nav.path([n.x,n.y],to);if(lines.has(n))n.path.push(to);n.goal=goal;n.to=room;n.room=undefined}
       }
       let dir=0,f=0;const stop=Math.hypot(n.x-px,n.y-py)<60;
       if(n.path.length&&!stop){
