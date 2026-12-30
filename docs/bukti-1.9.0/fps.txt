@@ -1,0 +1,16 @@
+## base-dist canvas
+01_permukiman_pagi [43, 45, 44, 44, 42, 44, 43, 45] rata 43.8
+02_sawah_siang [41, 42, 44, 43, 40, 40, 45, 40] rata 41.9
+03_sungai_sore [41, 43, 44, 43, 38, 41, 42, 44] rata 42.0
+05_kolam_pagi [41, 42, 42, 44, 41, 43, 45, 42] rata 42.5
+## new-dist canvas
+01_permukiman_pagi [42, 44, 41, 45, 39, 40, 40, 43] rata 41.8
+02_sawah_siang [42, 42, 39, 42, 44, 41, 41, 42] rata 41.6
+03_sungai_sore [44, 42, 42, 42, 42, 42, 41, 42] rata 42.1
+05_kolam_pagi [43, 41, 45, 45, 42, 41, 43, 43] rata 42.9
+## base-dist gl
+02_sawah_siang [38, 44, 42, 46, 42, 41, 42, 40] rata 41.9
+05_kolam_pagi [35, 36, 33, 35, 36, 36, 36, 36] rata 35.4
+## new-dist gl
+02_sawah_siang [53, 48, 50, 47, 53, 51, 51, 52] rata 50.6
+05_kolam_pagi [27, 26, 27, 27, 27, 27, 27, 27] rata 26.9

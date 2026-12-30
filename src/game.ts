@@ -27,6 +27,7 @@ import {ambient} from './ambient';
 import {makeHorizon,SKY} from './horizon';
 import {makeWater} from './water';
 import {debugView} from './debug';
+import {makeD4,Foot} from './d4';
 interface Actor{img:Phaser.GameObjects.Image;key:string;x:number;y:number;t:number;range:number;bx:number;name?:string}
 export class Game extends Phaser.Scene{
   private s!:Save;private p!:Phaser.GameObjects.Image;private solids:Rect[]=[];
@@ -34,7 +35,7 @@ export class Game extends Phaser.Scene{
   private actors:Actor[]=[];private gold:Phaser.GameObjects.Image[]=[];private rain!:Phaser.GameObjects.Particles.ParticleEmitter;private cloud!:Phaser.GameObjects.Rectangle;private weather=0;private weatherT=45;private map!:CanvasRenderingContext2D;private dot=0;
   private mist:Phaser.GameObjects.Image[]=[];private dust!:Phaser.GameObjects.Particles.ParticleEmitter;
   private folk!:Folk;private u2!:ReturnType<typeof makeU2>;private p3!:ReturnType<typeof makeP3>;private p4!:ReturnType<typeof makeP4>;private p5!:ReturnType<typeof makeP5>;private fx?:ReturnType<typeof makeFx>;private sky!:(dt:number,h:number,w:number)=>number;private statics:Phaser.GameObjects.Image[]=[];private cullT=0;
-  private rooms!:ReturnType<typeof makeRooms>;private room?:Room;private rp={x:0,y:0};private fit=()=>{};private guests=new Map<Npc,Phaser.GameObjects.Image>();private amb?:ReturnType<typeof ambient>;private horizon!:ReturnType<typeof makeHorizon>;private water?:ReturnType<typeof makeWater>;private debug?:()=>void;
+  private rooms!:ReturnType<typeof makeRooms>;private room?:Room;private rp={x:0,y:0};private fit=()=>{};private guests=new Map<Npc,Phaser.GameObjects.Image>();private amb?:ReturnType<typeof ambient>;private horizon!:ReturnType<typeof makeHorizon>;private water?:ReturnType<typeof makeWater>;private debug?:()=>void;private d4?:ReturnType<typeof makeD4>;private feet:Foot[]=[];
   private work=0;private dir=0;private t=0;private saveT=0;private birdT=3;private tired=false;private foot=0;private toastT=0;
   private cfg=loadSettings();private hud!:HTMLElement;private toast!:HTMLElement;
   constructor(){super('game')}
@@ -87,6 +88,8 @@ export class Game extends Phaser.Scene{
     this.horizon=makeHorizon(this,W,this.cfg.eco);this.water=rich?makeWater(this):undefined;
     this.amb=this.cfg.particles&&rich?ambient(this,W,H,this.statics.filter((o,i)=>o.texture.key==='tree'&&i%2===0).map(o=>[o.x,o.y])):undefined;
     this.debug=debugView(this,this.solids,this.folk);
+    this.d4=rich?makeD4(this,this.statics,this.cfg.quality===1):undefined;
+    if(location.search.includes('debug'))(window as unknown as {kl:Game}).kl=this;
     ui.insertAdjacentHTML('afterbegin','<div id="grade"></div>');
     persist();
   }
@@ -151,6 +154,14 @@ export class Game extends Phaser.Scene{
     this.life(dt);
     if(this.room)this.indoor(dt,a);else this.outdoor(dt,a,dark);
     this.water?.(dt,h,this.room?[]:[{key:this.p.texture.key,x:this.p.x,y:this.p.y,sx:1/DPR,sy:1/DPR,flip:false},...this.folk.list.filter(n=>this.folk.visible(n)).map(n=>({key:n.img!.texture.key,x:n.x,y:n.y,sx:this.folk.scale(n),sy:this.folk.scale(n),flip:false}))]);
+    if(this.d4){
+      // kaki yang sedang di luar ruangan, untuk bayangan lembut
+      const f=this.feet;f.length=0;
+      if(!this.room){f.push({x:this.p.x,y:this.p.y,w:this.s.p5.ride>=0?84:40});
+        for(const n of this.folk.list)if(this.folk.visible(n))f.push({x:n.x,y:n.y,w:36});
+        for(const a of this.actors)f.push({x:a.x,y:a.y,w:/sapi|kambing/.test(a.key)?64:34})}
+      this.d4(dt,h,dark,this.weather,!!this.room,this.p,f);
+    }
     this.drawHud(dt,h,dark);
   }
   private outdoor(dt:number,a:{x:number;y:number;run:boolean},dark:number){

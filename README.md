@@ -40,3 +40,6 @@ Jalankan: npm ci && npm run build. Jangan hapus data situs agar save tetap ada.
 ## 1.3.0
 Grafis Hemat/Sedang/Tinggi (batas DPR 1 / 1,25 / 1,5, berlaku setelah muat ulang), resolusi adaptif, FPS di Pengaturan.
 Jalankan: npm ci && npm run build && npm run preview. Belum di-deploy.
+
+## 1.9.0 (Upgrade 3, Paket D)
+Parallax segala arah, bayangan lembut menurut jam, pantulan sungai/sawah, berkas pagi, dekorasi padat. Save tidak berubah. Audit: docs/AUDIT-FANTAGAME-1.9.0.md. Belum di-deploy.

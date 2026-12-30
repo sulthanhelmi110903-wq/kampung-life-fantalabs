@@ -6,6 +6,7 @@ import {decorate} from './details';
 import {enrich} from './enrich';
 import {npcHouses} from './places';
 import {DPR} from './hd';
+import {dress} from './dress';
 import {masjid,palm,bamboo,lamp,bench,fence,vehicle,tent} from './props';
 export const riverX=(y:number)=>1910+70*Math.sin(y/300);
 export const W=3400,H=3300;
@@ -78,6 +79,7 @@ export function buildWorld(sc:Phaser.Scene){
   const edge:[string,number,number][]=[['bamboo',40,210],['bamboo',980,130],['bamboo',1560,140],['palm',700,190],['palm',1850,330],['palm',40,900]];
   for(let x=60;x<2600;x+=190)if(Math.abs(x-riverX(130))>190)edge.push(['tree',x,120+rnd()*40]);
   for(const[k,x,y]of edge){cast(g,x,y,y<200?20:34,y<200?8:16);sc.add.image(x,y,k).setOrigin(.5,.94).setDepth(y).setScale((y<200?.5:1)/DPR);solids.push({x:x-12,y:y-16,w:24,h:16})}
+  dress(g,W,H,riverX,keep);
   bakePond(g,sc);
   tex(sc,'ground',W/4,H/4,c=>c.drawImage(full,0,0,W/4,H/4));
   for(let y=0;y<H;y+=512)for(let x=0;x<W;x+=512){tex(sc,`g${x}_${y}`,Math.min(512,W-x),Math.min(512,H-y),c=>c.drawImage(full,-x,-y));sc.add.image(x,y,`g${x}_${y}`).setOrigin(0).setDepth(-10)}
