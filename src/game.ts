@@ -15,6 +15,7 @@ import {animal} from './props';
 import {dialog,isOpen,bar,faces} from './ui';
 import {Nav} from './nav';
 import {DPR} from './hd';
+import {res} from './perf';
 import {doors,Door} from './places';
 import {makeRooms,Room,Act,stand,RY,RW,RH} from './interior';
 import {ambient} from './ambient';
@@ -54,7 +55,7 @@ export class Game extends Phaser.Scene{
     this.dust=this.add.particles(0,0,'puff',{lifespan:450,scale:{start:.18,end:.4},alpha:{start:.6,end:0},speedY:-14,emitting:false}).setDepth(3);
     this.weather=0;this.weatherT=45;
     const cam=this.cameras.main;cam.setBounds(0,-SKY,W,H+SKY).startFollow(this.p,false,.12,.12);
-    const fit=()=>{cam.setZoom(Phaser.Math.Clamp(this.scale.height/DPR/400,.75,1.9)*this.cfg.zoom*DPR);
+    const fit=()=>{cam.setZoom(Phaser.Math.Clamp(this.scale.height/res/400,.75,1.9)*this.cfg.zoom*res);
       if(!this.room)return void cam.setBounds(0,-SKY,W,H+SKY);
       const vw=Math.max(RW,this.scale.width/cam.zoom),vh=Math.max(RH,this.scale.height/cam.zoom);cam.setBounds((RW-vw)/2,RY+(RH-vh)/2,vw,vh)};this.fit=fit;
     fit();this.scale.on('resize',fit);

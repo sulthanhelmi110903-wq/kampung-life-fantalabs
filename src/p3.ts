@@ -47,9 +47,14 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
   const bank=()=>sheet('Koperasi Desa',`Uang ${rp(s.money)} · Tabungan ${rp(s.bank)}`,[],[['Tabung Rp10.000',()=>{if(s.money>=10000){s.money-=10000;s.bank+=10000;s.log=[`H${s.day} Menabung Rp10.000`,...s.log].slice(0,12);save()}bank()}],['Tarik Rp10.000',()=>{if(s.bank>=10000){s.bank-=10000;s.money+=10000;save()}bank()}]]);
   // lahan
   const need=s.p5.b.includes('kebun')?28:20;while(s.plots.length<need)s.plots.push({t:0,c:'',g:0,w:0,p:0});
-  const pos=s.plots.map((_,i):[number,number]=>i<12?[660+(i%4)*84,1215+Math.floor(i/4)*84]:i>=20?[2190+((i-20)%4)*84,2380+Math.floor((i-20)/4)*84]:[2170+(i%4)*84,1180+Math.floor((i-12)/4)*90]);
+  const pos=s.plots.map((_,i):[number,number]=>i<12?[672+(i%3)*80,1215+Math.floor(i/3)*80]:i>=20?[2190+((i-20)%4)*80,2380+Math.floor((i-20)/4)*80]:[2170+(i%4)*80,1180+Math.floor((i-12)/4)*80]);
   for(const[k,col]of[['soil0','#9a7444'],['soil1','#6d4726'],['soil2','#46301c']])tex(sc,k,76,70,c=>{c.fillStyle=col;c.beginPath();c.roundRect(2,2,72,66,9);c.fill();c.strokeStyle='#3a2410';c.lineWidth=3;c.stroke();if(k!=='soil0')for(let y=13;y<66;y+=13){c.fillStyle='#0004';c.fillRect(7,y,62,4);c.fillStyle='#fff2';c.fillRect(7,y-3,62,2)}else for(let i=0;i<30;i++)dab(c,8+(i*23)%60,8+(i*17)%54,4,2,'#7a9a3a')});
   for(const[name,[,col]]of Object.entries(crops))for(let g=0;g<4;g++)tex(sc,`${name}${g}`,70,80,c=>{for(const[x,y]of[[18,66],[50,70],[34,52]]){const h=6+g*11;c.strokeStyle='#4f8a2a';c.lineWidth=3;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-h);c.stroke();for(let j=0;j<=g*2;j++)dab(c,x+(j%2?7:-7),y-4-j*h/(g*2+1),8,4,j%3?'#5f9a30':'#9ccc4a');if(g===3)for(const d of[-6,5]){dab(c,x+d,y-h+(d>0?8:2),4.5,5.5,col);dab(c,x+d-1,y-h+(d>0?6:0),1.5,1.5,'#fff')}}});
+  // pagar batas tiap kelompok petak, digambar sekali sebagai tekstur
+  for(const[k,x,y,c,r]of[['a',672,1215,3,4],['b',2170,1180,4,2],...(need>20?[['c',2190,2380,4,2]]:[])] as [string,number,number,number,number][]){
+    tex(sc,'lahan'+k,c*80+8,r*80+8,g=>{g.fillStyle='#8a6a3a';g.fillRect(0,0,c*80+8,r*80+8);g.strokeStyle='#f0d9a8';g.lineWidth=3;g.strokeRect(2,2,c*80+4,r*80+4)});
+    sc.add.image(x-44,y-44,'lahan'+k).setOrigin(0).setDepth(0);
+  }
   const soil=pos.map(([x,y])=>sc.add.image(x,y,'soil0').setDepth(1)),plant=pos.map(([x,y])=>sc.add.image(x,y+32,'padi0').setOrigin(.5,1).setDepth(y+10));
   const stage=(i:number)=>{const p=s.plots[i];return p.c?Math.min(3,Math.floor(p.g/crops[p.c][0]*3)):0};
   const draw=()=>s.plots.forEach((p,i)=>{soil[i].setTexture(`soil${p.t?(p.w>0?2:1):0}`);plant[i].setVisible(!!p.c);if(p.c)plant[i].setTexture(p.c+stage(i))});

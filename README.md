@@ -36,3 +36,7 @@ Dokumen: `docs/AUDIT-FANTAGAME.md`, `LAPORAN-UJI.md`, `docs/CATATAN-PHASE-LAMA.m
 ## Upgrade 2
 Tombol "Desa": Jurnal Cerita (10 bab), Kerja Sentuh, Cabang Usaha. Musim 10 hari; festival hari ke-10/17/25 tiap 30 hari. Lihat docs/UPGRADE2.md.
 Jalankan: npm ci && npm run build. Jangan hapus data situs agar save tetap ada.
+
+## 1.3.0
+Grafis Hemat/Sedang/Tinggi (batas DPR 1 / 1,25 / 1,5, berlaku setelah muat ulang), resolusi adaptif, FPS di Pengaturan.
+Jalankan: npm ci && npm run build && npm run preview. Belum di-deploy.

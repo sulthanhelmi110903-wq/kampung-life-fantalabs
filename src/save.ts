@@ -4,7 +4,7 @@ export interface P5{v:{k:string;x:number;y:number;fuel:number}[];ride:number;hou
 const newP5=():P5=>({v:[],ride:-1,house:0,roof:0,wall:0,up:[],land:0,b:[],shop:{},open:0,last:0,income:0,sold:0,rep:0,cook:0,tut:0});
 import {newU2,U2} from './u2state';
 export interface Save { u2:U2; guide:number; p5:P5; p4:P4; name:string; shirt:string; pants:string; x:number; y:number; money:number; stamina:number; minutes:number; hp:number; food:number; water:number; padi:number; quest:number; teh:number; nasi:number; day:number; rel:Record<string,number>; talked:Record<string,number>; inv:Record<string,number>; dur:Record<string,number>; bank:number; log:string[]; spent:number; earned:number; stock:Record<string,number>; stockDay:number; plots:{t:number;c:string;g:number;w:number;p:number}[]; xp:number; farmXp:number; fishXp:number; can:number; tut:number }
-export interface Settings { particles:boolean; sound:boolean; zoom:number; vm:number; va:number; vs:number; vu:number; eco:boolean; fps:boolean }
+export interface Settings { particles:boolean; sound:boolean; zoom:number; vm:number; va:number; vs:number; vu:number; eco:boolean; fps:boolean; quality?:number; gl?:boolean }
 const read=<T>(k:string):T|null=>{try{return JSON.parse(localStorage.getItem(k)??'null')}catch{return null}};
 const write=(k:string,v:unknown)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{/* penyimpanan diblokir */}};
 // buang nilai rusak: tipe harus sama dengan bawaan

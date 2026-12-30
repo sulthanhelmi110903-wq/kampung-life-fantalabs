@@ -58,7 +58,7 @@ export function makeU2(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void){
     dialog('Jurnal Cerita',story.map(([t],i)=>i<u.story?`Bab ${i+1} selesai`:i===u.story?`<b>Bab ${i+1}: ${t}</b>`:'').filter(Boolean).join('<br>')||'',[
       ...(ok?[['Klaim hadiah bab',()=>{pay(20000*(u.story+1));u.story++;save();journal()}] as [string,()=>void]]:[]),['Tutup',()=>{}]])};
   const open=()=>{if(!isOpen())dialog('Desa',`Musim ${season(s.day)}, hari ${s.day}. Festival tiap siklus 30 hari: ke-10, ke-17, ke-25, pukul 16.00-22.00.`,[['Jurnal Cerita',journal],['Kerja Sentuh',games],['Cabang Usaha',business],['Tutup',()=>{}]])};
-  const b=document.createElement('button');b.className='btn';b.textContent='Desa';b.style.cssText='position:absolute;width:auto;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);pointer-events:auto';b.onclick=open;document.getElementById('ui')!.append(b);
+  const b=document.createElement('button');b.className='btn';b.id='desa';b.textContent='Desa';b.onclick=open;document.getElementById('ui')!.append(b);
   function newDay(){
     if(u.day&&s.day>u.day){
       // relasi turun bila lebih dari 3 hari tidak disapa
