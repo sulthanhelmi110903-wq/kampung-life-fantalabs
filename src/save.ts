@@ -28,11 +28,12 @@ export const parseSave=(raw:unknown):Save|null=>{
   o.usaha.cabang=clamp(o.usaha.cabang,0,3);o.usaha.tower=clamp(o.usaha.tower,0,3);o.usaha.kos=clamp(o.usaha.kos,0,3);
   o.usaha.kolam=clamp(o.usaha.kolam,0,2);o.usaha.pabrik=clamp(o.usaha.pabrik,0,2);o.usaha.karyawan=clamp(o.usaha.karyawan,0,8);
   o.usaha.penghuni=clamp(o.usaha.penghuni,0,[0,4,8,12][o.usaha.kos]);
+  o.usaha.kosAc=clamp(o.usaha.kosAc,0,1);o.usaha.kosWifi=clamp(o.usaha.kosWifi,0,1);o.usaha.aerator=clamp(o.usaha.aerator,0,1);o.usaha.merek=clamp(o.usaha.merek,0,1);o.usaha.trofi=clamp(o.usaha.trofi,0,999);
   o.p5.v=o.p5.v.filter(v=>v&&['sepeda','motor','matic','mobil'].includes(v.k)&&Number.isFinite(v.x)&&Number.isFinite(v.y));
   if(!o.p5.v[o.p5.ride])o.p5.ride=-1;
   for(const p of o.plots){if(!['padi','cabai','tomat','jagung','singkong'].includes(p.c))p.c='';p.t=p.t?1:0;p.g=Math.max(0,p.g||0);p.w=Math.max(0,p.w||0)}
   o.p4.animals=o.p4.animals.filter(a=>a&&['ayam','bebek','kambing','sapi'].includes(a.k));
-  if(!['lele','nila','mujair','gurame',''].includes(o.usaha.ikanJenis)){o.usaha.ikanJenis='';o.usaha.ikanJumlah=0}
+  if(!['lele','nila','mujair','gurame','koi_hias','cupang_hias','louhan_hias',''].includes(o.usaha.ikanJenis)){o.usaha.ikanJenis='';o.usaha.ikanJumlah=0}
   o.money=Math.max(0,o.money);o.bank=Math.max(0,o.bank);o.day=Math.max(1,Math.floor(o.day)||1);
   o.minutes=((o.minutes%1440)+1440)%1440;
   for(const k of['hp','stamina','food','water'] as const)o[k]=Math.max(0,Math.min(100,o[k]));

@@ -89,7 +89,7 @@ export class Folk{
       const far=Math.hypot(n.x-px,n.y-py)>900;n.wait+=dt;if(far&&n.wait<.25)continue;const d=n.wait;n.wait=0;
       const[goal,to,room]=this.plan(n,h,rain,lines.get(n));
       if(n.goal!==goal){
-        if(!n.goal){[n.x,n.y]=lines.has(n)?to:this.nav.snap(to);n.path=[];n.goal=goal;n.to=room;n.room=room}
+        if(!n.goal||far){[n.x,n.y]=lines.has(n)?to:this.nav.snap(to);n.path=[];n.goal=goal;n.to=room;n.room=room}
         else if(budget>0){budget--;n.path=this.nav.path([n.x,n.y],to);if(lines.has(n))n.path.push(to);n.goal=goal;n.to=room;n.room=undefined}
       }
       let dir=0,f=0;const stop=Math.hypot(n.x-px,n.y-py)<60;

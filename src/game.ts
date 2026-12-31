@@ -19,7 +19,7 @@ import {DPR} from './hd';
 import {makeU4,repName} from './u4';
 import {makeU3} from './u3';
 import {res} from './perf';
-import {doors,Door,doorOf} from './places';
+import {doors,Door,doorOf,npcHouses} from './places';
 import * as M from './misi';
 import * as Wg from './warga';
 import {nodes} from './nodes';
@@ -62,6 +62,9 @@ export class Game extends Phaser.Scene{
     // save lama: pemain atau kendaraan yang kini tertimpa bangunan baru dipindah ke titik bebas terdekat
     for(const o of[this.s,...this.s.p5.v])this.unstick(o);
     this.spawn();
+    // papan nama pemilik di tiap rumah warga: jelas siapa tinggal di mana, NPC pulang ke rumah ini malam/hujan
+    npcHouses.forEach(([x,y],i)=>{const penghuni=this.folk.list.filter(n=>n.home===`warga${i}`).map(n=>n.name.replace(/\s*\(.*\)/,''));
+      this.add.text(x,y+16,'Rumah '+penghuni.join(', '),{fontFamily:'Verdana',fontSize:'14px',color:'#ffedb8',backgroundColor:'#5b381c',padding:{x:7,y:4},align:'center',wordWrap:{width:300}}).setOrigin(.5,0).setDepth(y+40)});
     this.p=this.add.image(this.s.x,this.s.y,'p00').setOrigin(.5,.91).setScale(1/DPR);
     tex(this,'glow',160,160,c=>{const g=c.createRadialGradient(80,80,4,80,80,80);g.addColorStop(0,'#ffd27acc');g.addColorStop(1,'#ffd27a00');c.fillStyle=g;c.fillRect(0,0,160,160)});
     for(const[x,y]of glows)
@@ -257,7 +260,7 @@ export class Game extends Phaser.Scene{
     const near=spots.find(o=>Math.hypot(o.x-s.x,o.y-s.y)<90);
     if(input.act){input.act=false;
       if(near){if(near.rest&&near.label!=='Saung'){s.stamina=100;}this.toast.textContent=near.label==='Sumur'?drawWell(s):near.text;this.toastT=3}}
-    if((this.toastT-=dt)<0)this.toast.textContent=door&&s.p5.ride<0&&!(mine&&mine.job)?`Masuk ${door.name}: tekan Aksi / E`:crop?'Aksi: panen padi':useOwn?`${own!.label}: tekan Aksi / E`:mine&&(mine.job||!who)?`${mine.label}: tekan Aksi / E`:nearNpcs.length>1?`${nearNpcs.length} warga dekat: tekan Aksi / E untuk memilih`:who?`${who.name}: tekan Aksi / E`:job?`${job.label}: tekan Aksi / E`:near?`${near.label}: tekan Aksi / E`:'';
+    if((this.toastT-=dt)<0)this.toast.textContent=door&&s.p5.ride<0&&!(mine&&mine.job)?`Masuk ${door.room.startsWith('warga')?'Rumah '+this.folk.list.filter(n=>n.home===door.room).map(n=>n.name.replace(/\s*\(.*\)/,'')).join(', '):door.name}: tekan Aksi / E`:crop?'Aksi: panen padi':useOwn?`${own!.label}: tekan Aksi / E`:mine&&(mine.job||!who)?`${mine.label}: tekan Aksi / E`:nearNpcs.length>1?`${nearNpcs.length} warga dekat: tekan Aksi / E untuk memilih`:who?`${who.name}: tekan Aksi / E`:job?`${job.label}: tekan Aksi / E`:near?`${near.label}: tekan Aksi / E`:'';
   }
   private drawHud(dt:number,h:number,dark:number){
     const s=this.s;

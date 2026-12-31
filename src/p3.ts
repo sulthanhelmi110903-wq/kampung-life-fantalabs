@@ -31,7 +31,7 @@ export const shops:Record<string,{name:string;sell:string[];buys:string[];bonus?
   warung:{name:'Warung Bu Sri',sell:['teh','kopi','nasi','gorengan'],buys:['ikanbakar']},
   bumbu:{name:'Lapak Bumbu Bu Endang',sell:['cabai','tomat'],buys:['cabai','tomat']},
   gorengan:{name:'Gorengan Mpok Lela',sell:['gorengan','teh'],buys:[]},
-  pasar:{name:'Pasar Desa',sell:['cabai','tomat','singkong'],buys:['padi','cabai','tomat','jagung','singkong','telur','susu',...fish,'batu','besi','emas','pisang','mangga','nasgor','pepes','kolak','rujak','tahu','tempe','kedelai']},
+  pasar:{name:'Pasar Desa',sell:['cabai','tomat','singkong'],buys:['padi','cabai','tomat','jagung','singkong','telur','susu',...fish,'batu','besi','emas','pisang','mangga','nasgor','pepes','kolak','rujak','tahu','tempe','kedelai','keripiktahu','susukedelai','keju','telurasin','koi_hias','cupang_hias','louhan_hias']},
   tani:{name:'Toko Tani',sell:['b_padi','b_cabai','b_tomat','b_jagung','b_singkong','pupuk','pakan','cangkul','sekop','penyiram','keranjang','karung','payung','kedelai'],buys:[]},
   bengkel:{name:'Bengkel Desa',sell:['cangkul','sekop','pancing',...joranBaru.map(j=>j.k)],buys:[]},
   ikan:{name:'Toko Ikan',sell:['pancing',...joranBaru.map(j=>j.k),'cacing','pelet','udang','lumut',...umpanBaru.map(u=>u.k)],buys:fish,bonus:1.15}};
@@ -146,7 +146,10 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
   const pakai=(b:string,j:Joran)=>{if(!work(4))return false;add(b,-1);s.dur[j.k]=Math.max(0,s.dur[j.k]-2);return true};
   function tangkap(b:string,j:Joran,dock:boolean){
     const i=undi(dock,b,j,buffOn('hoki'));add(i.k);const baru=!s.koleksi[i.k];s.koleksi[i.k]=(s.koleksi[i.k]??0)+1;
-    if(i.tier>=2)s.p4.rare++;s.fishXp+=15;s.xp+=8;save();
+    if(i.tier>=2)s.p4.rare++;s.fishXp+=15;s.xp+=8;
+    const minggu=Math.floor((s.day-1)/7)+1;
+    if(s.day%7===0&&s.usaha.lombaMinggu===minggu){const poin=(i.tier+1)*10+Math.round((items[i.k].sell??0)/10000);s.usaha.lombaSkor+=poin;s.usaha.lombaBest=Math.max(s.usaha.lombaBest,poin);say(`Poin lomba +${poin} (total ${s.usaha.lombaSkor}).`)}
+    save();
     say(`Dapat ${items[i.k].n} (${TIER[i.tier]})${baru?', jenis baru!':'.'}`);
   }
   function cast(px:number,py:number,dock:boolean){
