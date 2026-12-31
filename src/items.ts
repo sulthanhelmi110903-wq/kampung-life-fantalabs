@@ -35,3 +35,11 @@ for(const j of joranBaru)items[j.k]=it(j.n,['rod',j.warna],{buy:j.buy});
 for(const i of ikanBaru)items[i.k]=it(i.n,['fish',['#8a9aa0','#5a9a6a','#4a7ac0','#d8a030'][i.tier]],{sell:i.sell});
 export const fish=semuaIkan.map(i=>i.k);
 export const icon=(k:string)=>{const[s,c]=items[k].i;return `<svg viewBox="0 0 24 24" width="30" height="30"><path d="${shapes[s]}" fill="${['hoe','shovel','rod','worm'].includes(s)?'none':c}" stroke="${['hoe','shovel','rod','worm'].includes(s)?c:'#2a190b'}" stroke-width="${['hoe','shovel','rod','worm'].includes(s)?2.6:1.3}" stroke-linejoin="round" stroke-linecap="round"/></svg>`};
+
+// Barang langka kota: dibeli di mal kota, dijual lagi mahal di Pasar Desa.
+items.cokelat=it('Cokelat impor',['bowl','#6a3a22'],{buy:45000,sell:70000,food:20});
+items.parfum=it('Parfum kota',['cup','#c98ac0'],{buy:120000,sell:180000});
+items.jamtangan=it('Jam tangan kota',['bowl','#3a4a5a'],{buy:250000,sell:380000});
+items.sepatukota=it('Sepatu kota',['bag','#d84a3a'],{buy:180000,sell:270000});
+items.kopikota=it('Kopi kota premium',['cup','#4a2c18'],{buy:60000,sell:95000,water:20,buff:'kuat'});
+items.mainankota=it('Mainan kota',['bag','#5aa7d0'],{buy:80000,sell:125000});
