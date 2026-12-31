@@ -6,7 +6,7 @@ import {newHidup} from './hidupstate';
 import {newU2,U2} from './u2state';
 import {newP9,P9} from './p9state';
 export interface Save { joran:string; payungPakai:number; p9:P9; hidup:ReturnType<typeof newHidup>; misi:Record<string,import('./misi').M>; koleksi:Record<string,number>; node:Record<string,number>; buff:{k:string;end:number}; hair:number; punya:Record<string,number>; misiSelesai:number; u2:U2; guide:number; p5:P5; p4:P4; name:string; shirt:string; pants:string; x:number; y:number; money:number; stamina:number; minutes:number; hp:number; food:number; water:number; padi:number; quest:number; teh:number; nasi:number; day:number; rel:Record<string,number>; talked:Record<string,number>; inv:Record<string,number>; dur:Record<string,number>; bank:number; log:string[]; spent:number; earned:number; stock:Record<string,number>; stockDay:number; plots:{t:number;c:string;g:number;w:number;p:number}[]; xp:number; farmXp:number; fishXp:number; can:number; tut:number }
-export interface Settings { particles:boolean; sound:boolean; zoom:number; vm:number; va:number; vs:number; vu:number; eco:boolean; fps:boolean; quality?:number; gl?:boolean }
+export interface Settings { particles:boolean; sound:boolean; zoom:number; vm:number; va:number; vs:number; vu:number; eco:boolean; fps:boolean; quality?:number; gl?:boolean; mini?:number }
 const read=<T>(k:string):T|null=>{try{return JSON.parse(localStorage.getItem(k)??'null')}catch{return null}};
 const write=(k:string,v:unknown)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{/* penyimpanan diblokir */}};
 // buang nilai rusak: tipe harus sama dengan bawaan

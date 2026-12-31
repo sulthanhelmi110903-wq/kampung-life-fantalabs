@@ -8,7 +8,7 @@ import {Folk,Npc,idleFrame} from './npc';
 import {makeHidup,closed,drawWell} from './hidup';
 import {makeSky} from './sky';
 import {buildWorld,zones,spots,glows,W,H,Rect} from './world';
-import {Save,storeSave,loadSettings} from './save';
+import {Save,storeSave,loadSettings,storeSettings} from './save';
 import {axis,input,touchControls} from './input';
 import {step,chirp,crow} from './audio';
 import {makeFx,pauseMenu} from './fx';
@@ -38,7 +38,7 @@ export class Game extends Phaser.Scene{
   private mist:Phaser.GameObjects.Image[]=[];private dust!:Phaser.GameObjects.Particles.ParticleEmitter;
   private folk!:Folk;private u2!:ReturnType<typeof makeU2>;private p3!:ReturnType<typeof makeP3>;private p4!:ReturnType<typeof makeP4>;private p5!:ReturnType<typeof makeP5>;private fx?:ReturnType<typeof makeFx>;private sky!:(dt:number,h:number,w:number)=>number;private statics:Phaser.GameObjects.Image[]=[];private cullT=0;
   private rooms!:ReturnType<typeof makeRooms>;private room?:Room;private rp={x:0,y:0};private fit=()=>{};private guests=new Map<Npc,Phaser.GameObjects.Image>();private amb?:ReturnType<typeof ambient>;private horizon!:ReturnType<typeof makeHorizon>;private water?:ReturnType<typeof makeWater>;private debug?:()=>void;private hidup!:ReturnType<typeof makeHidup>;private d4?:ReturnType<typeof makeD4>;private feet:Foot[]=[];
-  private work=0;private dir=0;private t=0;private saveT=0;private birdT=3;private tired=false;private foot=0;private toastT=0;
+  private miniZoom=1;private sleepDay=0;private sleepGuide=false;private work=0;private dir=0;private t=0;private saveT=0;private birdT=3;private tired=false;private foot=0;private toastT=0;
   private hudText='';private topText='';private cfg=loadSettings();private hud!:HTMLElement;private toast!:HTMLElement;
   constructor(){super('game')}
   create(data:Save){
@@ -68,10 +68,14 @@ export class Game extends Phaser.Scene{
       const vw=Math.max(RW,this.scale.width/cam.zoom),vh=Math.max(RH,this.scale.height/cam.zoom);cam.setBounds((RW-vw)/2,RY+(RH-vh)/2,vw,vh)};this.fit=fit;
     fit();this.scale.on('resize',fit);
     const ui=document.getElementById('ui')!;
-    ui.innerHTML='<canvas class="face" width="60" height="60"></canvas><div class="hud"></div><div class="top"></div><div class="toast"></div><canvas class="mini" width="130" height="130"></canvas><button class="btn round" id="bag">Tas</button><button class="btn" id="menu">Menu</button>';
+    ui.innerHTML='<canvas class="face" width="60" height="60"></canvas><div class="hud"></div><div class="top"></div><div class="toast"></div><canvas class="mini" width="130" height="130"></canvas><button class="btn mz" id="mzin" aria-label="Perbesar minimap">+</button><button class="btn mz" id="mzout" aria-label="Perkecil minimap">−</button><button class="btn round" id="bag">Tas</button><button class="btn" id="menu">Menu</button>';
     this.hud=ui.querySelector('.hud')!;ui.querySelector<HTMLCanvasElement>('.face')!.getContext('2d')!.drawImage(this.textures.get('p00').getSourceImage() as HTMLCanvasElement,18*DPR,0,60*DPR,60*DPR,0,0,60,60);this.toast=ui.querySelector('.toast')!;
     touchControls(ui);input.act=false;
     this.map=ui.querySelector<HTMLCanvasElement>('.mini')!.getContext('2d')!;
+    this.miniZoom=[0,1,2,3].includes(this.cfg.mini??1)?this.cfg.mini??1:1;this.sleepDay=0;this.sleepGuide=false;
+    const mz=(d:number)=>{this.miniZoom=Math.max(0,Math.min(3,this.miniZoom+d));this.cfg.mini=this.miniZoom;storeSettings(this.cfg);this.dot=0};
+    ui.querySelector<HTMLElement>('#mzin')!.onclick=()=>mz(-1);
+    ui.querySelector<HTMLElement>('#mzout')!.onclick=()=>mz(1);
     ui.querySelector<HTMLElement>('#bag')!.onclick=()=>this.bag();
     const persist=()=>storeSave(this.s);
     const hide=()=>persist();
@@ -109,12 +113,12 @@ export class Game extends Phaser.Scene{
   private enter(d:Door){
     this.room=this.rooms.build(d.room,this.s.p9);this.roomId=d.room;this.rp={x:this.room.x,y:this.room.y};this.dir=3;
     this.p.setPosition(this.rp.x,this.rp.y);this.cameras.main.stopFollow().startFollow(this.p,false,1,1);this.fit();this.cameras.main.fadeIn(220);
-    this.map.canvas.style.display='none';
+    this.map.canvas.style.display='none';document.querySelectorAll<HTMLElement>('.mz').forEach(e=>e.style.display='none');
   }
   private leave(){
     this.room=undefined;this.rooms.clear();this.guests.forEach(g=>g.destroy());this.guests.clear();this.dir=0;
     this.p.setPosition(this.s.x,this.s.y);this.fit();this.cameras.main.startFollow(this.p,false,.12,.12).fadeIn(220);
-    this.map.canvas.style.display='';
+    this.map.canvas.style.display='';document.querySelectorAll<HTMLElement>('.mz').forEach(e=>e.style.display='');
   }
   private use(a:Act){
     const t:Record<Act,()=>void>={tidur:()=>this.p3.rest(),masak:()=>this.p3.cook(),warung:()=>closed(this.s)?this.say('Toko tutup, buka pukul 06.00.'):this.p3.shop('warung'),tani:()=>closed(this.s)?this.say('Toko tutup, buka pukul 06.00.'):this.p3.shop('tani'),bengkel:()=>this.p3.shop('bengkel'),papan:()=>this.p4.board(),koperasi:()=>this.p3.bank(),lemari:()=>this.p3.bag(),
@@ -160,7 +164,7 @@ export class Game extends Phaser.Scene{
     const dt=Math.min(ms,50)/1000,gm=dt*.4,a=isOpen()?{x:0,y:0,run:false}:axis(),s=this.s,moving=Math.hypot(a.x,a.y)>.15;
     if(s.stamina<=0)this.tired=true;if(s.stamina>25)this.tired=false;
     if(s.minutes+gm>=1440)s.day++;s.minutes=(s.minutes+gm)%1440;
-    const h=s.minutes/60;
+    const h=s.minutes/60;this.sleepCheck(h);
     // dekat tepi utara kamera menengadah sehingga langit dan bukit terlihat
     this.cameras.main.setFollowOffset(0,this.room?0:Math.max(0,360-s.y)*.75);
     const dark=this.sky(dt,h,this.room?0:this.weather);
@@ -228,13 +232,19 @@ export class Game extends Phaser.Scene{
     const icon=`<svg viewBox="0 0 16 16" width="14" height="14"><path fill="${dark<.5?'#ffd23f':'#cfe0ff'}" d="${dark<.5?'M8 4a4 4 0 1 0 .1 0M7 0h2v3H7zM7 13h2v3H7zM0 7h3v2H0zM13 7h3v2h-3z':'M10 1A7 7 0 1 0 15 11 6 6 0 0 1 10 1z'}"/></svg>`;
     const top=`${icon} <b>Rp${s.money.toLocaleString('id-ID')}</b> · ${String(Math.floor(h)).padStart(2,'0')}.${String(Math.floor(s.minutes%60)).padStart(2,'0')} ${phase}, ${['Cerah','Mendung','Hujan'][this.weather]}<br><small>${zone}${this.p4.info()} · ${repName(s)}${this.u2.info()}${s.quest===1?` · Panen Padi ${s.padi}/5`:''}</small>`;
     const bar2=document.querySelector('.top');if(bar2&&(this.topText!==top||!bar2.firstChild))bar2.innerHTML=this.topText=top;
-    if(!this.room&&(this.dot-=dt)<0){this.dot=.25;const m=this.map,k=130/700,ox=s.x-350,oy=s.y-350;m.fillStyle='#4f7c30';m.fillRect(0,0,130,130);
+    if(!this.room&&(this.dot-=dt)<0){this.dot=.25;const m=this.map,view=[350,700,1400,2800][this.miniZoom],k=130/view,ox=s.x-view/2,oy=s.y-view/2;m.fillStyle='#4f7c30';m.fillRect(0,0,130,130);
       m.drawImage(this.textures.get('ground').getSourceImage() as HTMLCanvasElement,-ox*k,-oy*k,W*k,H*k);
       m.fillStyle='#b4452f';for(const r of this.solids)if(r.w>110&&r.h>60&&r.h<200&&r.w<=310)m.fillRect((r.x-ox)*k,(r.y-oy-30)*k,r.w*k,(r.h+30)*k);
       m.fillStyle='#ffd34d';m.strokeStyle='#ffe9bd88';for(const[,r]of zones)m.strokeRect((r.x-ox)*k,(r.y-oy)*k,r.w*k,r.h*k);
       m.fillStyle='#ffd34d';for(const n of this.folk.list)if(this.folk.visible(n))m.fillRect((n.x-ox)*k-2,(n.y-oy)*k-2,4,4);
       this.p5.mini(m,ox,oy,k);const g=this.p4.point();if(g){m.fillStyle='#ff3b30';m.beginPath();m.arc(Phaser.Math.Clamp((g[0]-ox)*k,6,124),Phaser.Math.Clamp((g[1]-oy)*k,6,124),6,0,7);m.fill()}
-      m.fillStyle='#fff';m.beginPath();m.arc(65,65,4,0,7);m.fill()}
+      // arahan misi: penanda berdenyut, terjepit di tepi + panah bila tujuan di luar jangkauan
+      const pulse=7+Math.sin(this.time.now/220)*1.6;m.font='bold 11px sans-serif';m.textAlign='center';m.textBaseline='middle';
+      for(const tg of this.targets()){const rx=(tg.x-ox)*k,ry=(tg.y-oy)*k,cx=Phaser.Math.Clamp(rx,11,119),cy=Phaser.Math.Clamp(ry,11,119),off=cx!==rx||cy!==ry;
+        m.fillStyle=tg.col;m.strokeStyle='#2a190b';m.lineWidth=2;m.beginPath();m.arc(cx,cy,pulse,0,7);m.fill();m.stroke();
+        m.fillStyle='#2a190b';m.fillText(tg.ch,cx,cy+.5);
+        if(off){const a=Math.atan2(ry-65,rx-65);m.fillStyle=tg.col;m.beginPath();m.moveTo(cx+Math.cos(a)*11,cy+Math.sin(a)*11);m.lineTo(cx+Math.cos(a+2.5)*7,cy+Math.sin(a+2.5)*7);m.lineTo(cx+Math.cos(a-2.5)*7,cy+Math.sin(a-2.5)*7);m.fill()}}
+      m.fillStyle='#fff';m.beginPath();m.arc(65,65,4,0,7);m.fill();m.strokeStyle='#2a190b';m.stroke()}
     if((this.saveT+=dt)>4){this.saveT=0;storeSave(s)}
   }
   private say(t:string){if(this.fx?.event(t))this.work=.7;this.toast.textContent=t;this.toastT=3}
@@ -281,7 +291,8 @@ export class Game extends Phaser.Scene{
   private misi(n:Npc){
     const s=this.s,name=n.name,m=M.get(s,name),q=M.quest(s,name,n.job,m?m.v:M.variant(s,n.i));
     const done=()=>{storeSave(s);this.gold.forEach((g,i)=>g.setVisible(s.quest===1&&i>=s.padi))};
-    if(!m)return dialog(name,`${q.text}<br><small>Hadiah Rp${q.money.toLocaleString('id-ID')}, berlaku hari ini</small>`,[['Terima',()=>{M.accept(s,name,n.i);done()}],['Nanti',()=>{}]]);
+    if(!m&&!this.givers().has(name))return this.say(`Tidak ada misi dariku hari ini. Pemberi misi hari ini: ${[...this.givers()].join(', ')}. Ikuti tanda ! di minimap.`);
+    if(!m)return dialog(name,`${q.text}<br><small>Hadiah Rp${q.money.toLocaleString('id-ID')}, berlaku hari ini. Arahan tujuan tampil di minimap.</small>`,[['Terima',()=>{M.accept(s,name,n.i);done()}],['Nanti',()=>{}]]);
     if(m.st===2)return this.say('Misi hari ini sudah beres. Datang lagi besok.');
     const pay=M.turnIn(s,name,n.job);done();
     this.say(pay?`Misi selesai! +Rp${pay.toLocaleString('id-ID')}`:`Belum selesai. ${q.text}`);
@@ -291,13 +302,37 @@ export class Game extends Phaser.Scene{
     const s=this.s,at=new Map<string,[number,number,number,string,string]>();
     const to=new Set(Object.keys(s.misi).map(g=>{const m=M.get(s,g);return m&&m.st===1&&!m.sent?M.quest(s,g,this.job(g),m.v).to:undefined}));
     for(const n of this.folk.list){
-      const m=M.get(s,n.name),[rank,ch,col]=to.has(n.name)?[4,'>','#6cc8f5']:m?.st===2?[0,'','']:!m?[1,'!','#ffd23f']:M.ready(s,n.name,n.job)?[3,'?','#8fd16a']:[2,'...','#ffffff'];
+      const m=M.get(s,n.name),[rank,ch,col]=to.has(n.name)?[4,'>','#6cc8f5']:m?.st===2?[0,'','']:!m&&this.givers().has(n.name)?[1,'!','#ffd23f']:!m?[0,'','']:M.ready(s,n.name,n.job)?[3,'?','#8fd16a']:[2,'...','#ffffff'];
       if(!rank)continue;
       const d=n.room?doorOf(n.room):undefined;if(!d&&!this.folk.visible(n))continue;
       const k=n.room??n.name;if(rank>(at.get(k)?.[0]??0))at.set(k,[rank,d?d.x:n.x,d?d.y-70:n.y-78,ch,col]);
     }
     let i=0;for(const[,x,y,ch,col]of at.values()){const t=this.marks[i]??=this.add.text(0,0,'',{fontFamily:'sans-serif',fontSize:'26px',fontStyle:'bold',stroke:'#2a190b',strokeThickness:5}).setOrigin(.5,1).setDepth(5100);t.setPosition(x,y).setText(ch).setVisible(true);if(t.getData('c')!==col)t.setColor(col).setData('c',col);i++}
     for(;i<this.marks.length;i++)this.marks[i].setVisible(false);
+  }
+
+  private giverCache:{day:number;set:Set<string>}|undefined;
+  private givers(){const d=this.s.day;if(this.giverCache?.day!==d)this.giverCache={day:d,set:M.daily(d,this.folk.list.map(n=>n.name))};return this.giverCache.set}
+  private npcPos(name:string):[number,number]|undefined{const n=this.folk.list.find(v=>v.name===name);if(!n)return;const d=n.room?doorOf(n.room):undefined;return d?[d.x,d.y]:[n.x,n.y]}
+  /** Tujuan tiap misi aktif + pemberi misi hari ini, untuk arahan minimap. */
+  private targets():{x:number;y:number;ch:string;col:string}[]{
+    const s=this.s,out:{x:number;y:number;ch:string;col:string}[]=[];
+    for(const name of this.givers())if(!M.get(s,name)){const p=this.npcPos(name);if(p)out.push({x:p[0],y:p[1],ch:'!',col:'#ffd23f'})}
+    for(const g of Object.keys(s.misi)){const m=M.get(s,g);if(!m||m.st===2)continue;const q=M.quest(s,g,this.job(g),m.v);
+      if(q.to&&!m.sent){const p=this.npcPos(q.to);if(p)out.push({x:p[0],y:p[1],ch:'>',col:'#6cc8f5'})}
+      else{const p=this.npcPos(g);if(p)out.push({x:p[0],y:p[1],ch:M.ready(s,g,this.job(g))?'?':'…',col:M.ready(s,g,this.job(g))?'#8fd16a':'#ffffff'})}}
+    if(s.quest===1&&s.padi<5)out.push({x:700,y:1130,ch:'…',col:'#e8c33c'});
+    if(this.sleepGuide||s.minutes>=1320){const p=this.sleepSpot();out.push({x:p[0],y:p[1],ch:'Z',col:'#b9a2ff'})}
+    return out;
+  }
+  private sleepSpot():[number,number]{return this.s.p5.house>0?[2290,2270]:[420,1380]}
+  private sleepCheck(h:number){
+    const s=this.s;if(h<22||this.sleepDay===s.day||isOpen())return;this.sleepDay=s.day;
+    const home=s.p5.house>0,near=Math.hypot(s.x-this.sleepSpot()[0],s.y-this.sleepSpot()[1])<110;
+    dialog('Sudah jam 22.00',home?'Sudah malam. Pulang dan tidur di rumahmu, tanda Z di minimap menunjukkan arahnya.':'Sudah malam. Kamu belum punya rumah, istirahatlah di saung. Tanda Z di minimap menunjukkan arahnya.',
+      [...(near?[['Tidur sekarang',()=>{this.sleepGuide=false;this.p3.rest()}] as [string,()=>void]]:[]),
+       ['Tunjukkan arah',()=>{this.sleepGuide=true;this.dot=0;this.say(home?'Ikuti tanda Z ke rumahmu.':'Ikuti tanda Z ke saung.')}],
+       ['Nanti dulu',()=>{this.sleepGuide=true}]]);
   }
   private bag(){if(!isOpen())this.p3.bag()}
 }

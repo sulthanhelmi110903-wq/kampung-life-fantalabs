@@ -94,3 +94,6 @@ body{font-family:ui-rounded,'Trebuchet MS',Verdana,sans-serif;font-weight:700}
 
 #banjir{position:absolute;left:50%;top:66px;transform:translateX(-50%);background:#a32a1c;border:2px solid #ffd23f;border-radius:8px;padding:4px 14px;font-weight:700;white-space:nowrap}#banjir[hidden]{display:none}
 #auto{position:absolute;pointer-events:auto;left:50%;transform:translateX(-50%);bottom:124px;width:auto;margin:0;padding:8px 16px;z-index:5}
+.mz{position:absolute;right:calc(124px + env(safe-area-inset-right));width:30px;height:30px;margin:0;padding:0;border-radius:50%;font-size:18px;line-height:1;pointer-events:auto;z-index:2}
+#mzin{top:8px}#mzout{top:42px}
+@media (max-height:430px){.mz{right:calc(106px + env(safe-area-inset-right))}}

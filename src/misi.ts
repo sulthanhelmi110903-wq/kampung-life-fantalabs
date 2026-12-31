@@ -1,4 +1,4 @@
-// Misi harian tiap NPC. Logika murni (tanpa Phaser) supaya bisa diuji.
+// Misi harian: hanya beberapa NPC per hari (bergilir), bukan semua warga. Logika murni (tanpa Phaser) supaya bisa diuji.
 import type {Save} from './save';
 import {items} from './items';
 export interface M{d:number;st:1|2;v:number;sent?:number}
@@ -75,3 +75,10 @@ export function turnIn(s:Save,name:string,job:string):number{
 }
 /** Nama pemberi yang menunggu kiriman di NPC ini. */
 export const waiting=(s:Save,at:string,jobOf:(n:string)=>string)=>Object.keys(s.misi).filter(g=>{const m=get(s,g);return !!m&&m.st===1&&!m.sent&&quest(s,g,jobOf(g),m.v).to===at});
+
+/** Pemberi misi hari ini: 6 warga bergilir deterministik menurut hari. */
+export const DAILY=6;
+export function daily(day:number,names:string[]):Set<string>{
+  const h=(n:string)=>{let x=day*2654435761>>>0;for(const c of n)x=((x^c.charCodeAt(0))*16777619)>>>0;return x};
+  return new Set([...names].sort((a,b)=>h(a)-h(b)).slice(0,DAILY));
+}
