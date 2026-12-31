@@ -16,12 +16,16 @@ const rp=(n:number)=>'Rp'+n.toLocaleString('id-ID');
 export const lvl=(xp:number)=>1+Math.floor(Math.sqrt(xp/50));
 const crops:Record<string,[number,string]>={padi:[600,'#e0c040'],cabai:[480,'#d2453a'],tomat:[420,'#e8693a'],jagung:[540,'#f0cc3a'],singkong:[720,'#a8805a']};
 export type Cell={img?:string;k?:string;label:string;off?:boolean;fn:()=>void};
+let lastScroll={title:'',top:0,at:0};
 export function sheet(title:string,sub:string,cells:Cell[],buttons:[string,()=>void][]=[]){
-  close();const d=document.createElement('div');d.id='dlg';d.className='panel sheet';d.innerHTML=`<h3>${title}</h3><p>${sub}</p><div class="cells"></div>`;
+  // jual/beli menggambar ulang panel yang sama: pertahankan posisi scroll agar tidak loncat ke atas
+  const prev=document.getElementById('dlg'),keep=prev?.dataset.sheet===title?prev.scrollTop:lastScroll.title===title&&Date.now()-lastScroll.at<3000?lastScroll.top:0;
+  close();const d=document.createElement('div');d.id='dlg';d.className='panel sheet';d.dataset.sheet=title;d.innerHTML=`<h3>${title}</h3><p>${sub}</p><div class="cells"></div>`;
   const grid=d.querySelector('.cells')!;
-  for(const c of cells){const b=document.createElement('button');b.className='cell';b.disabled=!!c.off;b.innerHTML=(c.img?`<img src="${c.img}" width="48" height="63" alt="">`:c.k?icon(c.k):'')+`<span>${c.label}</span>`;b.onclick=()=>{close();c.fn()};grid.append(b)}
-  for(const[l,fn]of[...buttons,['Tutup',()=>{}] as [string,()=>void]]){const b=document.createElement('button');b.className='btn';b.textContent=l;b.onclick=()=>{close();fn()};d.append(b)}
+  for(const c of cells){const b=document.createElement('button');b.className='cell';b.disabled=!!c.off;b.innerHTML=(c.img?`<img src="${c.img}" width="48" height="63" alt="">`:c.k?icon(c.k):'')+`<span>${c.label}</span>`;b.onclick=()=>{lastScroll={title,top:d.scrollTop,at:Date.now()};close();c.fn()};grid.append(b)}
+  for(const[l,fn]of[...buttons,['Tutup',()=>{}] as [string,()=>void]]){const b=document.createElement('button');b.className='btn';b.textContent=l;b.onclick=()=>{lastScroll={title,top:d.scrollTop,at:Date.now()};close();fn()};d.append(b)}
   document.getElementById('ui')!.append(d);
+  if(keep){d.scrollTop=keep;requestAnimationFrame(()=>{if(d.isConnected)d.scrollTop=keep})}
 }
 export const shops:Record<string,{name:string;sell:string[];buys:string[];bonus?:number}>={
   warung:{name:'Warung Bu Sri',sell:['teh','kopi','nasi','gorengan'],buys:['ikanbakar']},

@@ -120,14 +120,19 @@ export class Game extends Phaser.Scene{
     const t:Record<Act,()=>void>={tidur:()=>this.p3.rest(),masak:()=>this.p3.cook(),warung:()=>closed(this.s)?this.say('Toko tutup, buka pukul 06.00.'):this.p3.shop('warung'),tani:()=>closed(this.s)?this.say('Toko tutup, buka pukul 06.00.'):this.p3.shop('tani'),bengkel:()=>this.p3.shop('bengkel'),papan:()=>this.p4.board(),koperasi:()=>this.p3.bank(),lemari:()=>this.p3.bag(),
       tulis:()=>this.say('Hari ini: gotong royong menjaga sungai tetap bersih.')};t[a]();
   }
-  /** Warga yang sedang berada di ruangan ini. Mengembalikan yang paling dekat dengan pemain. */
+  /** Warga yang sedang berada di ruangan ini, yang dekat pemain urut jarak. */
   private drawGuests(){
-    const here=this.folk.list.filter(n=>n.room===this.room!.id);let who:Npc|undefined;
+    const here=this.folk.list.filter(n=>n.room===this.room!.id);const near:{n:Npc;d:number}[]=[];
     this.guests.forEach((g,n)=>{if(!here.includes(n)){g.destroy();this.guests.delete(n)}});
-    here.forEach((n,i)=>{const[x,y0]=stand[i%stand.length],y=RY+y0,near=Math.hypot(x-this.rp.x,y-this.rp.y)<55;if(near&&!who)who=n;
+    here.forEach((n,i)=>{const[x,y0]=stand[i%stand.length],y=RY+y0,d=Math.hypot(x-this.rp.x,y-this.rp.y);if(d<55)near.push({n,d});
       let g=this.guests.get(n);if(!g){g=this.add.image(x,y,this.folk.key(n,0,0)).setOrigin(.5,.9);this.guests.set(n,g)}
       g.setTexture(this.folk.key(n,0,idleFrame(this.time.now,n.i))).setScale(this.folk.scale(n)).setDepth(y)});
-    return who;
+    return near.sort((a,b)=>a.d-b.d).map(o=>o.n);
+  }
+  /** Satu warga langsung diajak bicara; lebih dari satu: popup pilihan dulu. */
+  private talkNear(list:Npc[]){
+    if(list.length<2)return this.talk(list[0]);
+    dialog('Pilih warga','Ada beberapa warga berdekatan. Mau bicara dengan siapa?',[...list.map(n=>[n.name,()=>this.talk(n)] as [string,()=>void]),['Batal',()=>{}]]);
   }
   private indoor(dt:number,a:{x:number;y:number;run:boolean}){
     const s=this.s,r=this.room!,moving=Math.hypot(a.x,a.y)>.15,p=this.rp,v=a.run?190:130;
@@ -140,8 +145,8 @@ export class Game extends Phaser.Scene{
     this.p.setTexture(`p${this.dir}${moving?1+Math.floor(this.t)%WALK:idleFrame(this.time.now,0)}`).setPosition(p.x,p.y).setDepth(p.y).setAngle(0).setVisible(true).setScale(1/DPR);
     const who=this.drawGuests(),hot=r.hots.find(h=>Math.hypot(h.x-p.x,h.y-p.y)<52),out=Math.hypot(r.exit.x-p.x,r.exit.y-p.y)<44;
     if(isOpen())input.act=false;
-    if(input.act){input.act=false;if(out)this.leave();else if(who)this.talk(who);else if(hot)this.use(hot.act)}
-    if((this.toastT-=dt)<0)this.toast.textContent=out?'Keluar: tekan Aksi / E':who?`${who.name}: tekan Aksi / E`:hot?`${hot.label}: tekan Aksi / E`:'';
+    if(input.act){input.act=false;if(out)this.leave();else if(who.length)this.talkNear(who);else if(hot)this.use(hot.act)}
+    if((this.toastT-=dt)<0)this.toast.textContent=out?'Keluar: tekan Aksi / E':who.length>1?`${who.length} warga dekat: tekan Aksi / E untuk memilih`:who.length?`${who[0].name}: tekan Aksi / E`:hot?`${hot.label}: tekan Aksi / E`:'';
   }
   private errs=0;
   update(_:number,ms:number){
@@ -194,7 +199,9 @@ export class Game extends Phaser.Scene{
     if((this.cullT-=dt)<0){this.cullT=.15;const v=this.cameras.main.worldView;for(const o of this.statics){const w=o.displayWidth,t=o.displayHeight;o.setVisible(o.x+w>v.x&&o.x-w<v.right&&o.y+t>v.y&&o.y-t<v.bottom)}}
     this.lamps.forEach(l=>l.setAlpha(dark*(.85+Math.sin(this.time.now/170+l.x)*.08)));
     const door=doors.find(d=>Math.hypot(d.x-s.x,d.y-s.y)<38);
-    const who=this.folk.list.find(n=>this.folk.visible(n)&&Math.hypot(n.x-s.x,n.y-s.y)<70);
+    const nearNpcs=this.folk.list.filter(n=>this.folk.visible(n)&&Math.hypot(n.x-s.x,n.y-s.y)<70)
+      .sort((a,b)=>Math.hypot(a.x-s.x,a.y-s.y)-Math.hypot(b.x-s.x,b.y-s.y));
+    const who=nearNpcs[0];
     const crop=this.gold.find(g=>g.visible&&Math.hypot(g.x-s.x,g.y-s.y)<50);
     if(isOpen())input.act=false;
     const mine=isOpen()?undefined:this.p4.find(s.x,s.y);
@@ -203,13 +210,13 @@ export class Game extends Phaser.Scene{
     if(input.act&&crop){input.act=false;crop.setVisible(false);s.padi++;this.say(`Padi dipanen (${s.padi}/5).`)}
     if(input.act&&useOwn){input.act=false;own!.run()}
     if(input.act&&mine&&(mine.job||!who)){input.act=false;mine.run()}
-    if(input.act&&who){input.act=false;this.talk(who)}
+    if(input.act&&who){input.act=false;this.talkNear(nearNpcs)}
     const job=isOpen()?undefined:this.p3.find(s.x,s.y);
     if(input.act&&job&&!who&&!crop){input.act=false;job.run()}
     const near=spots.find(o=>Math.hypot(o.x-s.x,o.y-s.y)<90);
     if(input.act){input.act=false;
       if(near){if(near.rest){s.stamina=100;}this.toast.textContent=near.label==='Sumur'?drawWell(s):near.text;this.toastT=3}}
-    if((this.toastT-=dt)<0)this.toast.textContent=door&&s.p5.ride<0&&!(mine&&mine.job)?`Masuk ${door.name}: tekan Aksi / E`:crop?'Aksi: panen padi':useOwn?`${own!.label}: tekan Aksi / E`:mine&&(mine.job||!who)?`${mine.label}: tekan Aksi / E`:who?`${who.name}: tekan Aksi / E`:job?`${job.label}: tekan Aksi / E`:near?`${near.label}: tekan Aksi / E`:'';
+    if((this.toastT-=dt)<0)this.toast.textContent=door&&s.p5.ride<0&&!(mine&&mine.job)?`Masuk ${door.name}: tekan Aksi / E`:crop?'Aksi: panen padi':useOwn?`${own!.label}: tekan Aksi / E`:mine&&(mine.job||!who)?`${mine.label}: tekan Aksi / E`:nearNpcs.length>1?`${nearNpcs.length} warga dekat: tekan Aksi / E untuk memilih`:who?`${who.name}: tekan Aksi / E`:job?`${job.label}: tekan Aksi / E`:near?`${near.label}: tekan Aksi / E`:'';
   }
   private drawHud(dt:number,h:number,dark:number){
     const s=this.s;
