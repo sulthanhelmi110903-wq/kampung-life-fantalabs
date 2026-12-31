@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import {tex,dab} from './art';
 import {DPR} from './hd';
-import {riverX,H} from './world';
+import {riverX,H,clearZones} from './world';
 import {paddies,wet} from './water';
 
 type C=CanvasRenderingContext2D;
@@ -36,7 +36,7 @@ export function makeD4(sc:Phaser.Scene,statics:Img[],medium:boolean){
   for(const o of [...statics,...reeds]){
     if(o.texture.key==='d4reed'){const side=o.x<riverX(o.y)?1:-1;
       mirrors.push(sc.add.image(o.x+side*14,o.y+1,'d4reed').setOrigin(.5,.95).setScale(o.scaleX,-o.scaleY*.9).setAlpha(.38).setDepth(-5));continue}
-    if(!/^(tree|palm|bamboo|lamp)$/.test(o.texture.key)||!wet(o.x,o.y+45)||!wet(o.x,o.y+85))continue;
+    if(o.alpha<=0||!/^(tree|palm|bamboo|lamp)$/.test(o.texture.key)||!wet(o.x,o.y+45)||!wet(o.x,o.y+85))continue;
     mirrors.push(sc.add.image(o.x,o.y+4,o.texture.key).setOrigin(.5,o.originY).setScale(o.scaleX,-o.scaleY*.75).setAlpha(.3).setDepth(-5));
   }
   const sheens=paddies.map(([x,y])=>({x:x+120,y:y+96,o:sc.add.image(x+120,y+96,'d4sheen').setDepth(-8)}));
@@ -48,7 +48,7 @@ export function makeD4(sc:Phaser.Scene,statics:Img[],medium:boolean){
   const glints=Array.from({length:22},()=>sc.add.image(0,0,'d4glint').setDepth(-4).setVisible(false));
   // bayangan lembut: satu kolam gambar dipakai ulang
   const pool=Array.from({length:70},()=>sc.add.image(0,0,'d4shadow').setDepth(-3).setVisible(false));
-  const tall=statics.filter(o=>/^(tree|palm|bamboo|lamp|bench|bush|w\d+|h\d+|b\d+)$/.test(o.texture.key))
+  const tall=statics.filter(o=>o.alpha>0&&/^(tree|palm|bamboo|lamp|bench|bush|w\d+|h\d+|b\d+)$/.test(o.texture.key))
     .map(o=>({x:o.x,y:o.y,w:Math.min(230,o.displayWidth*.72)}));
   // depan: rimbun daun menggantung; bergeser lebih cepat daripada tanah ke segala arah
   const canopy:{x:number;y:number;o:Img}[]=[];
@@ -106,7 +106,9 @@ export function makeD4(sc:Phaser.Scene,statics:Img[],medium:boolean){
       c.o.setVisible(on);if(!on)continue;
       // memudar di dekat pemain dan tombol agar tidak menghalangi
       const edge=Math.max(Math.abs(x-cx)/(v.width/2),Math.abs(y-cy)/(v.height/2)),d=Math.hypot(x-p.x,y-(p.y-40));
-      c.o.setPosition(x,y).setAlpha(d<120?.06:Phaser.Math.Clamp((edge-.4)*1.8,.06,.92));
+      // kanopi depan tidak menutup lahan/usaha pemain
+      const usaha=clearZones.some(r=>x>r.x-190&&x<r.x+r.w+190&&y>r.y-120&&y<r.y+r.h+120);
+      c.o.setPosition(x,y).setAlpha(usaha||d<120?.05:Phaser.Math.Clamp((edge-.4)*1.8,.06,.92));
     }
     for(const b of birds){
       b.x=(b.x+dt*46)%3600;

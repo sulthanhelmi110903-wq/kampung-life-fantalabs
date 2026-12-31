@@ -14,6 +14,16 @@ export interface Rect{x:number;y:number;w:number;h:number}
 export interface Spot{x:number;y:number;label:string;text:string;rest?:boolean}
 export const zones:[string,Rect][]=[['Jalan Utama',{x:0,y:2880,w:3400,h:140}],['Terminal',{x:720,y:2520,w:700,h:360}],['Sekolah',{x:0,y:2500,w:720,h:380}],['Area Pemancingan',{x:2600,y:1000,w:800,h:900}],['Hutan & Bukit',{x:2600,y:0,w:800,h:820}],['Perkebunan',{x:2020,y:0,w:580,h:2500}],['Sungai & Jembatan',{x:1780,y:0,w:240,h:3300}],['Pasar Tradisional',{x:1150,y:600,w:630,h:250}],['Warung & Toko',{x:1150,y:0,w:630,h:600}],['Permukiman',{x:0,y:0,w:1150,h:820}],['Sawah',{x:0,y:980,w:1800,h:880}],['Lapangan Bola',{x:0,y:1990,w:720,h:510}],['Balai Desa',{x:720,y:1800,w:400,h:720}],['Bengkel',{x:1120,y:1800,w:320,h:720}],['Peternakan',{x:1440,y:1800,w:340,h:720}]];
 export const glows:[number,number][]=[[240,300],[820,300],[280,680],[970,680],[1300,340],[1665,340],[900,2140],[1280,2140],[300,2700],[1060,2690],[1910,850],[470,790],[1100,790],[1500,790],[660,1850],[1150,1850],[800,2890],[2300,2890]];
+/** Zona bebas pohon: lahan & usaha pemain tidak boleh kehalang pohon/kanopi (koordinat mengikuti p5/usaha/usaha2/usaha3). */
+export const clearZones:Rect[]=[
+  {x:2140,y:2080,w:980,h:760}, // lahan pemain tingkat maksimum
+  {x:2620,y:1660,w:760,h:460}, // usaha pemancingan + tepi selatan danau
+  {x:1320,y:540,w:340,h:240},{x:1210,y:2670,w:340,h:240},{x:400,y:1980,w:340,h:240}, // cabang pasar/terminal/lapangan
+  {x:1610,y:2220,w:220,h:330}, // tower sinyal
+  {x:1370,y:2490,w:380,h:280}, // kos
+  {x:1510,y:1490,w:340,h:240}, // kolam budidaya
+  {x:1310,y:900,w:380,h:270}, // pabrik tahu tempe
+];
 export const spots:Spot[]=[
   {x:620,y:560,label:'Sumur',text:'Air sumur segar. Haus dan stamina pulih.',rest:true},
   {x:420,y:1380,label:'Saung',text:'Duduk istirahat di saung, neduh dari hujan. Tidur hanya di rumah.',rest:true},

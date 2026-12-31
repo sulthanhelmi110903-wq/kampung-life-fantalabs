@@ -2,12 +2,12 @@ import Phaser from 'phaser';
 import {tex,hero,heroSit,dab,WALK,BLINK,WORK} from './art';
 import {makeP3} from './p3';
 import {makeP4,level} from './p4';
-import {makeP5,lotSolids,lotRect} from './p5';
+import {makeP5,lotSolids} from './p5';
 import {makeU2,weatherFor} from './u2';
 import {Folk,Npc,idleFrame} from './npc';
 import {makeHidup,closed,drawWell} from './hidup';
 import {makeSky} from './sky';
-import {buildWorld,zones,spots,glows,W,H,Rect} from './world';
+import {buildWorld,zones,spots,glows,clearZones,W,H,Rect} from './world';
 import {Save,storeSave,loadSettings,storeSettings} from './save';
 import {axis,input,touchControls} from './input';
 import {step,chirp,crow} from './audio';
@@ -56,12 +56,16 @@ export class Game extends Phaser.Scene{
     if(u.kolam)this.solids.push({x:KOLAM.x-95,y:KOLAM.y-48,w:190,h:96});
     if(u.pabrik)this.solids.push({x:PABRIK.x-125,y:PABRIK.y-58,w:250,h:58});
     if(u.pmc)this.solids.push({x:PMC.x-110,y:PMC.y-52,w:220,h:52});
-    if(data.p5.land){const r=lotRect(data.p5.land);this.solids=this.solids.filter(o=>!(o.w<=30&&o.h<=22&&o.x+o.w/2>r.x&&o.x+o.w/2<r.x+r.w&&o.y+o.h/2>r.y&&o.y+o.h/2<r.y+r.h))}
+    // tabrakan pohon kecil di zona lahan/usaha ikut dibersihkan
+    this.solids=this.solids.filter(o=>!(o.w<=34&&o.h<=24&&clearZones.some(r=>o.x+o.w/2>r.x&&o.x+o.w/2<r.x+r.w&&o.y+o.h/2>r.y&&o.y+o.h/2<r.y+r.h)))
     this.rooms=makeRooms(this);
     for(let d=0;d<4;d++)for(let f=0;f<=WORK+1;f++){if(this.textures.exists(`p${d}${f}`))this.textures.remove(`p${d}${f}`);tex(this,`p${d}${f}`,96,126,c=>hero(c,d,f,this.s.shirt,this.s.pants,'',this.s.hair),DPR)}
     for(const f of[0,1])tex(this,`psit${f}`,96,126,c=>heroSit(c,this.s.shirt,this.s.pants,this.s.hair,f===1),DPR);
     this.statics=this.children.list.filter(o=>o instanceof Phaser.GameObjects.Image) as Phaser.GameObjects.Image[];
-    if(data.p5.land){const r=lotRect(data.p5.land);for(const o of this.statics)if(/^(tree|bush|palm|bamboo)$/.test(o.texture.key)&&o.x>r.x&&o.x<r.x+r.w&&o.y>r.y&&o.y<r.y+r.h)o.setAlpha(0)}
+    // pohon/semak yang tajuknya menimpa lahan/usaha pemain disembunyikan, walau batangnya di luar zona
+    for(const o of this.statics)if(/^(tree|bush|palm|bamboo|pisang)$/.test(o.texture.key)){
+      const l=o.x-o.displayWidth*o.originX,t=o.y-o.displayHeight*o.originY;
+      if(clearZones.some(r=>l<r.x+r.w&&l+o.displayWidth>r.x&&t<r.y+r.h&&t+o.displayHeight>r.y))o.setAlpha(0)}
     // save lama: pemain atau kendaraan yang kini tertimpa bangunan baru dipindah ke titik bebas terdekat
     for(const o of[this.s,...this.s.p5.v])this.unstick(o);
     this.spawn();
@@ -120,7 +124,7 @@ export class Game extends Phaser.Scene{
     this.fx=makeFx(this,this.s,this.cfg,this.statics,()=>this.s.p4.main>=4);
     const rich=!this.cfg.eco;
     this.horizon=makeHorizon(this,W,this.cfg.eco);this.water=rich?makeWater(this):undefined;
-    this.amb=this.cfg.particles&&rich?ambient(this,W,H,this.statics.filter((o,i)=>o.texture.key==='tree'&&i%2===0).map(o=>[o.x,o.y])):undefined;
+    this.amb=this.cfg.particles&&rich?ambient(this,W,H,this.statics.filter((o,i)=>o.texture.key==='tree'&&o.alpha>0&&i%2===0).map(o=>[o.x,o.y])):undefined;
     this.debug=debugView(this,this.solids,this.folk);
     this.d4=rich?makeD4(this,this.statics,this.cfg.quality===1):undefined;
     if(location.search.includes('debug'))(window as unknown as {kl:Game}).kl=this;
