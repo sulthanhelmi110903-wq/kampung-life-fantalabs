@@ -1,0 +1,202 @@
+import Phaser from 'phaser';
+import {sheet} from './p3';
+import {items} from './items';
+import {resep,bahan,bisa} from './resep';
+import {Save,storeSave} from './save';
+import {tex,dab,soft} from './art';
+const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
+export const CABANG=[{n:'Cabang Pasar',x:1490,y:690,harga:800000},{n:'Cabang Terminal',x:1380,y:2820,harga:1200000},{n:'Cabang Lapangan',x:570,y:2130,harga:1000000}];
+export const TOWER={x:1720,y:2480};
+const TOWER_HARGA=[750000,1200000,2000000];
+const MENU=['nasgor','pepes','kolak','rujak','ikanbakar','nasi','gorengan','teh','kopi'];
+const GAJI=35000;
+// Ide 4 warung berkembang + Ide 9 internet desa.
+export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
+  const u=s.usaha,q=s.p5,save=()=>storeSave(s),has=(k:string)=>s.inv[k]??0;
+  const log=(t:string)=>{s.log=[`H${s.day} ${t}`,...s.log].slice(0,12)};
+  const spend=(n:number,why:string)=>{if(s.money<n){say('Uang kurang.');return false}s.money-=n;s.spent+=n;u.modal+=n;log(`${why} -${rp(n)}`);return true};
+  const earn=(n:number,why:string)=>{s.money+=n;s.earned+=n;u.pendapatan+=n;log(`${why} +${rp(n)}`)};
+  const redo=()=>{save();sc.scene.restart(s)};
+  const warungAda=()=>q.b.includes('warung');
+  const kapasitas=()=>2+u.cabang*2;
+  const sinyal=()=>['Tidak ada sinyal','Sinyal lemah 3G','Sinyal kuat 4G','Sinyal penuh 4G+'][u.tower];
+  // ---- visual cabang: lapak tenda bergaris + papan nama ----
+  tex(sc,'lapak',220,170,c=>{
+    soft(c,110,158,92,12);
+    c.fillStyle='#6a4526';c.fillRect(28,86,7,66);c.fillRect(185,86,7,66);
+    for(let i=0;i<10;i++){c.fillStyle=i%2?'#fbf6e4':'#c6452e';c.beginPath();c.moveTo(14+i*20,88);c.lineTo(34+i*20,88);c.lineTo(26+i*20,52);c.lineTo(6+i*20,52);c.closePath();c.fill();dab(c,24+i*20,88,10,5,i%2?'#fbf6e4':'#c6452e')}
+    c.fillStyle='#7a4e28';c.fillRect(34,118,152,34);c.fillStyle='#96683a';c.fillRect(30,110,160,10);
+    for(let i=0;i<14;i++){c.fillStyle=['#e8b63a','#4f9a4a','#d4503c','#5aa7c9'][i%4];c.fillRect(42+i*10.5,94,8,15);c.fillStyle='#fff7';c.fillRect(43+i*10.5,94,2,13)}
+    c.fillStyle='#4d2f17';c.beginPath();c.roundRect(48,18,124,28,5);c.fill();c.fillStyle='#f6e3b0';c.fillRect(52,22,116,20);
+    c.fillStyle='#3d220d';c.font='bold 14px Verdana';c.textAlign='center';c.fillText('CABANG WARUNG',110,37,112);
+  });
+  CABANG.forEach((c,i)=>{if(u.cabang>i)sc.add.image(c.x,c.y,'lapak').setOrigin(.5,.94).setDepth(c.y)});
+  // ---- visual karyawan: celemek, berdiri di warung utama/cabang ----
+  tex(sc,'karyawan',64,96,c=>{
+    soft(c,32,90,24,5);
+    c.fillStyle='#3a3f6a';c.fillRect(22,58,8,30);c.fillRect(35,58,8,30);
+    c.fillStyle='#2f8a4a';c.beginPath();c.roundRect(16,30,32,34,8);c.fill();
+    c.fillStyle='#f4f1e0';c.beginPath();c.roundRect(22,38,20,26,4);c.fill();
+    c.fillStyle='#e8b48a';c.beginPath();c.arc(32,20,12,0,7);c.fill();
+    c.fillStyle='#2a190b';c.beginPath();c.arc(32,14,12,Math.PI,0);c.fill();c.fillRect(20,12,24,5);
+    c.fillStyle='#c6452e';c.fillRect(19,9,26,5);
+    c.fillStyle='#2a190b';c.beginPath();c.arc(27,20,1.8,0,7);c.arc(37,20,1.8,0,7);c.fill();
+    c.strokeStyle='#8a4a2a';c.lineWidth=2;c.beginPath();c.arc(32,24,5,.3,Math.PI-.3);c.stroke();
+  });
+  const staf:Phaser.GameObjects.Image[]=[];
+  const posStaf=(i:number):[number,number]=>i<2?[2430+i*110,2705]:[CABANG[Math.min(u.cabang-1,Math.floor((i-2)/2))]?.x??2495,CABANG[Math.min(u.cabang-1,Math.floor((i-2)/2))]?.y??2665];
+  for(let i=0;i<u.karyawan;i++){const[x,y]=posStaf(i);staf.push(sc.add.image(x+(i%2?34:-34),y,'karyawan').setOrigin(.5,.94).setDepth(y+2))}
+  // ---- visual tower sinyal di bukit ----
+  const g=sc.add.graphics().setDepth(TOWER.y);
+  const drawTower=()=>{
+    g.clear();const{x,y}=TOWER,h=120+u.tower*55;
+    g.fillStyle(0x12200a,.25).fillEllipse(x+14,y+4,90,16);
+    g.fillStyle(0x8d8779).fillRect(x-34,y-12,68,12);
+    g.lineStyle(5,0x5a6068);
+    g.lineBetween(x-26,y-10,x-7,y-h);g.lineBetween(x+26,y-10,x+7,y-h);
+    g.lineStyle(3,0x767e88);
+    for(let i=0;i<6;i++){const t=i/6,t2=(i+1)/6;g.lineBetween(x-26+19*t,y-10-(h-10)*t,x+26-19*t2,y-10-(h-10)*t2);g.lineBetween(x+26-19*t,y-10-(h-10)*t,x-26+19*t2,y-10-(h-10)*t2)}
+    g.fillStyle(0xd8dee6).fillRect(x-16,y-h-26,32,30);
+    g.lineStyle(2,0x5a6068).strokeRect(x-16,y-h-26,32,30);
+    if(u.tower>=2){g.fillStyle(0xc8d2dc).fillEllipse(x+30,y-h-8,34,22);g.lineStyle(3,0x5a6068).lineBetween(x+14,y-h-8,x+30,y-h-8)}
+    if(u.tower>=3){g.fillStyle(0xe8eef4).fillEllipse(x-32,y-h-16,30,19)}
+    g.lineStyle(3,0x5a6068).lineBetween(x,y-h-26,x,y-h-52);
+  };
+  drawTower();
+  const lampu=sc.add.circle(TOWER.x,TOWER.y-(120+u.tower*55)-56,6,0xff3b30).setDepth(TOWER.y+3);
+  const label=sc.add.text(TOWER.x,TOWER.y+22,u.tower?'TOWER SINYAL':'BUKIT · LAHAN TOWER',{fontFamily:'Verdana',fontSize:'13px',color:'#ffedb8',backgroundColor:'#5b381c',padding:{x:6,y:3}}).setOrigin(.5).setDepth(TOWER.y+40);
+  label.setVisible(true);
+  // gelombang sinyal berdenyut
+  const gelombang=[0,1,2].map(i=>sc.add.circle(TOWER.x,TOWER.y-(120+u.tower*55)-40,20,0x000000,0).setStrokeStyle(3,0x6cc8f5,.8).setDepth(TOWER.y+2).setVisible(u.tower>0));
+  // ---- panel ----
+  function menuSendiri(){
+    const cells=MENU.map(k=>{const aktif=u.menu.includes(k),resepAda=!!resep[k];
+      return{k,label:`${aktif?'★ ':''}${items[k].n}<br>${rp((items[k].sell??items[k].buy!)*u.harga/100)}${resepAda?`<br><small>${bahan(k)}</small>`:''}<br>${aktif?'di menu · ketuk lepas':'ketuk masukkan menu'}`,fn:()=>{
+        if(aktif)u.menu=u.menu.filter(m=>m!==k);
+        else if(u.menu.length>=6)return say('Menu penuh, maksimal 6 hidangan.');
+        else u.menu.push(k);
+        save();menuSendiri()}}});
+    sheet('Menu sendiri',`Menu aktif ${u.menu.length}/6 · harga ${u.harga}% dari harga dasar. Hidangan menu terjual lebih cepat di warung & cabang.`,cells,
+      [[`Harga: ${u.harga}% (ketuk ganti)`,()=>{u.harga=u.harga>=150?90:u.harga===90?100:u.harga===100?120:150;save();menuSendiri()}],
+       ['Masak menu x5 ke stok warung',masakMenu],['Kembali',warungPanel]]);
+  }
+  function masakMenu(){
+    const bisaMasak=u.menu.filter(k=>resep[k]&&bisa(s.inv,k));
+    if(!bisaMasak.length)return say('Belum ada bahan untuk hidangan menu. Kumpulkan bahan resep dulu.');
+    sheet('Masak menu','Hasil masuk stok warung, siap dijual.',bisaMasak.map(k=>({k,label:`Masak ${items[k].n} x5<br><small>${bahan(k)} x5</small>`,off:!resep[k].every(([b,n])=>has(b)>=n*5),fn:()=>{
+      for(const[b,n]of resep[k]){s.inv[b]-=n*5;if(s.inv[b]<=0)delete s.inv[b]}
+      q.shop[k]=(q.shop[k]??0)+5;s.xp+=10;save();say(`${items[k].n} x5 masuk stok warung.`);masakMenu()}})),[['Kembali',menuSendiri]]);
+  }
+  function karyawanPanel(){
+    sheet('Karyawan',`${u.karyawan}/${kapasitas()} orang · gaji ${rp(GAJI)}/orang/hari, dibayar tiap pagi.<br>Karyawan mempercepat penjualan cabang & menu. 2+ karyawan: paket online terkirim otomatis.`,[],
+      [...(u.karyawan<kapasitas()?[['Rekrut karyawan '+rp(50000),()=>{if(spend(50000,'Rekrut karyawan')){u.karyawan++;q.rep+=2;redo()}}] as [string,()=>void]]:[]),
+       ...(u.karyawan>0?[['Lepas 1 karyawan',()=>{u.karyawan--;save();redo()}] as [string,()=>void]]:[]),
+       ['Kembali',warungPanel]]);
+  }
+  function warungPanel(){
+    if(!warungAda())return sheet('Warung berkembang','Bangun warung sendiri dulu lewat Milik → Bangun, lalu cabang, karyawan, dan menu sendiri terbuka di sini.',[],[['Kembali',panel]]);
+    const berikut=CABANG[u.cabang];
+    sheet('Warung berkembang',`Cabang ${u.cabang}/3 · karyawan ${u.karyawan}/${kapasitas()} · menu ${u.menu.length}/6 (harga ${u.harga}%)<br>Stok warung dipakai bersama semua cabang. Warung ${q.open?'BUKA':'TUTUP'}.`,
+      berikut?[{label:`${berikut.n}<br>${rp(berikut.harga)}`,off:s.money<berikut.harga,fn:()=>{if(spend(berikut.harga,berikut.n)){u.cabang++;q.rep+=5;redo()}}}]:[],
+      [['Karyawan',karyawanPanel],['Menu sendiri',menuSendiri],['Kembali',panel]]);
+  }
+  function kirimPaket(){
+    if(!u.paket.length)return say('Belum ada paket menunggu.');
+    const total=u.paket.reduce((a,p)=>a+p.bayar,0),n=u.paket.length;
+    u.paket=[];u.terjual+=n;u.rating=Math.min(5,u.rating+.1);earn(total,'Kirim paket online');s.xp+=5*n;save();
+    say(`${n} paket terkirim: +${rp(total)}. Rating toko ${u.rating.toFixed(1)}.`);
+    internetPanel();
+  }
+  function internetPanel(){
+    const stok=Object.entries(u.online).filter(([,n])=>n>0);
+    const cells=Object.keys(s.inv).filter(k=>items[k]&&(items[k].sell||items[k].food)).map(k=>({k,label:`${items[k].n} x${has(k)}<br>Pasang online ${rp((items[k].sell??items[k].buy!)*1.5)}`,fn:()=>{
+      if(--s.inv[k]<=0)delete s.inv[k];u.online[k]=(u.online[k]??0)+1;save();internetPanel()}}));
+    sheet('Internet desa',`${sinyal()}${u.tower?` · level ${u.tower}/3`:''} · rating toko ${u.rating.toFixed(1)}/5 · paket menunggu ${u.paket.length}<br>${u.tower?'Ketuk barang Tas untuk memasang di toko online. Pesanan datang sendiri, kirim paket untuk dibayar + ongkir.':'Bangun tower sinyal dulu agar toko online bisa menerima pesanan.'}<br>Online: ${stok.map(([k,n])=>items[k].n+' x'+n).join(', ')||'kosong'}`,cells,
+      [...(u.tower<3?[[`${u.tower?'Naikkan':'Bangun'} tower level ${u.tower+1} ${rp(TOWER_HARGA[u.tower])}`,()=>{if(spend(TOWER_HARGA[u.tower],'Tower sinyal')){u.tower++;q.rep+=5;redo()}}] as [string,()=>void]]:[]),
+       ...(u.paket.length?[['Kirim semua paket ('+u.paket.length+')',kirimPaket] as [string,()=>void]]:[]),
+       ...(stok.length?[['Tarik semua stok online',()=>{for(const[k,n]of stok)s.inv[k]=has(k)+n;u.online={};save();internetPanel()}] as [string,()=>void]]:[]),
+       ['Kembali',panel]]);
+  }
+  function pembukuan(){
+    const bisnis=q.income+u.pendapatan;
+    const kerja=Math.max(0,s.earned-bisnis);
+    const modalWarung=warungAda()?1200000:0;
+    const modalUsaha=modalWarung+u.modal;
+    const laba=bisnis-modalUsaha-u.gajiTotal;
+    sheet('Pembukuan keuangan',
+      `<b>Penghasilan kerja &amp; lainnya</b> (kerja, misi, jual hasil tani/ikan): ${rp(kerja)}<br>`+
+      `<b>Penghasilan warung/bisnis</b>: ${rp(bisnis)}<br>`+
+      `&nbsp;&nbsp;Warung utama: ${rp(q.income)} · Cabang/menu/online: ${rp(u.pendapatan)}<br>`+
+      `<b>Modal usaha</b>: ${rp(modalUsaha)} (warung ${rp(modalWarung)} + cabang/karyawan/tower ${rp(u.modal)})<br>`+
+      `Gaji karyawan total: ${rp(u.gajiTotal)}<br>`+
+      `<b>Laba bersih usaha</b>: ${rp(laba)}<br>`+
+      `Uang tunai ${rp(s.money)} · Tabungan ${rp(s.bank)}<br>`+
+      `Total pemasukan ${rp(s.earned)} · Total pengeluaran ${rp(s.spent)} · Selisih ${rp(s.earned-s.spent)}<br>`+
+      `<small>Riwayat terakhir:<br>${s.log.join('<br>')||'Belum ada transaksi.'}</small>`,[],
+      [['Kembali',panel]]);
+  }
+  function panel(){
+    sheet('Usaha',`Cabang ${u.cabang}/3 · karyawan ${u.karyawan} · menu ${u.menu.length}/6 · ${sinyal()}<br>Terjual cabang/online ${u.terjual} · pendapatan ${rp(u.pendapatan)}`,[],
+      [['Warung berkembang',warungPanel],['Internet desa & jualan online',internetPanel],['Pembukuan keuangan',pembukuan]]);
+  }
+  const nav=document.createElement('button');nav.className='btn';nav.textContent='Usaha';
+  nav.onclick=()=>{if(!document.getElementById('dlg'))panel()};
+  document.getElementById('p4nav')!.append(nav);
+  // ---- penjualan cabang/menu + pesanan online + gaji ----
+  const now=()=>s.day*1440+s.minutes;
+  let clock=0;
+  function tick(dt:number){
+    lampu.setAlpha(.35+.65*Math.abs(Math.sin(sc.time.now/500)));
+    gelombang.forEach((w,i)=>{const t=((sc.time.now/1600)+i/3)%1;w.setRadius(18+t*70).setAlpha((1-t)*.7)});
+    staf.forEach((im,i)=>im.setY(posStaf(i)[1]+Math.sin(sc.time.now/400+i*1.7)*2));
+    if((clock+=dt)<1)return;clock=0;
+    if(!u.gajiHari){u.gajiHari=s.day;u.last=now();u.lastOnline=now();return}
+    if(u.gajiHari<s.day){const hari=s.day-u.gajiHari;u.gajiHari=s.day;
+      if(u.karyawan>0){const total=GAJI*u.karyawan*hari;
+        if(s.money>=total){s.money-=total;s.spent+=total;u.gajiTotal+=total;log(`Gaji karyawan -${rp(total)}`);say(`Gaji ${u.karyawan} karyawan dibayar: -${rp(total)}.`)}
+        else{u.karyawan=Math.max(0,u.karyawan-1);say('Uang tidak cukup untuk gaji, 1 karyawan berhenti.');redo();return}
+        save()}}
+    const h=s.minutes/60;
+    // cabang + menu: saluran penjualan tambahan dari stok warung bersama
+    const saluran=u.cabang+(u.menu.length?1:0);
+    if(warungAda()&&q.open&&saluran>0&&h>=7&&h<20){
+      const gap=Math.max(18,70-saluran*12-u.karyawan*6-u.menu.length*3);
+      for(let n=0;now()-u.last>=gap;n++){
+        if(n>=20){u.last=now();break}
+        u.last+=gap;const keys=Object.keys(q.shop).filter(k=>q.shop[k]>0);
+        if(!keys.length||Math.random()>.75)continue;
+        const menuKeys=keys.filter(k=>u.menu.includes(k));
+        const k=menuKeys.length&&Math.random()<.7?menuKeys[Math.floor(Math.random()*menuKeys.length)]:keys[Math.floor(Math.random()*keys.length)];
+        const dasar=items[k].sell??items[k].buy!;
+        const p=Math.round(dasar*(u.menu.includes(k)?u.harga/100:1.3));
+        if(--q.shop[k]<=0)delete q.shop[k];
+        earn(p,'Cabang/menu: '+items[k].n);u.terjual++;q.sold++;s.xp+=2;save();
+        say(`${u.menu.includes(k)?'Menu laris':'Cabang'}: ${items[k].n} +${rp(p)}.`);
+      }
+    }else u.last=now();
+    // pesanan online datang sesuai kekuatan sinyal
+    if(u.tower>0){
+      const gap=[0,240,150,90][u.tower];
+      for(let n=0;now()-u.lastOnline>=gap;n++){
+        if(n>=10){u.lastOnline=now();break}
+        u.lastOnline+=gap;const keys=Object.keys(u.online).filter(k=>u.online[k]>0);
+        if(!keys.length||Math.random()>.8)continue;
+        const k=keys[Math.floor(Math.random()*keys.length)];
+        if(--u.online[k]<=0)delete u.online[k];
+        const bayar=Math.round((items[k].sell??items[k].buy!)*1.5)+10000;
+        if(u.karyawan>=2){u.terjual++;earn(bayar,'Paket online: '+items[k].n);say(`Karyawan mengirim paket ${items[k].n}: +${rp(bayar)}.`)}
+        else{u.paket.push({k,bayar});say(`Pesanan online masuk: ${items[k].n}. Kirim paket lewat panel Usaha.`)}
+        save();
+      }
+    }else u.lastOnline=now();
+  }
+  function find(x:number,y:number):{label:string;run:()=>void}|undefined{
+    for(let i=0;i<u.cabang;i++)if(Math.hypot(x-CABANG[i].x,y-CABANG[i].y)<85)return{label:CABANG[i].n,run:warungPanel};
+    if(Math.hypot(x-TOWER.x,y-TOWER.y)<90)return{label:u.tower?'Tower sinyal':'Bangun tower sinyal',run:internetPanel};
+  }
+  function mini(m:CanvasRenderingContext2D,ox:number,oy:number,k:number){
+    m.fillStyle='#c6452e';for(let i=0;i<u.cabang;i++)m.fillRect((CABANG[i].x-ox)*k-3,(CABANG[i].y-oy)*k-3,6,6);
+    m.fillStyle=u.tower?'#6cc8f5':'#9aa4ae';m.beginPath();m.arc((TOWER.x-ox)*k,(TOWER.y-oy)*k,4,0,7);m.fill();
+  }
+  return{find,tick,mini,panel};
+}

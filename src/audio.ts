@@ -25,7 +25,7 @@ export const unlock=()=>{
     const n=[294,311,349,440,466,587],seq=[0,2,3,2,4,3,2,0,3,4,5,4,3,2,1,2];
     setInterval(()=>{if(document.hidden||ctx!.state!=='running')return;const i=beat++%16,f=n[seq[i]];
       if(i%2===0||beat%32>16)tone(f,f,1.4,.035,'sine',0,'m');if(i%4===0)tone(f*2.76,f*2.76,.35,.008,'sine',0,'m');if(!i)tone(73,72,3,.09,'sine',0,'m')},460);
-    addEventListener('click',e=>{if((e.target as HTMLElement).closest?.('button'))play('ketuk','u')},true);
+    // suara klik ikon dimatikan atas permintaan Sulthan
   }
   void ctx.resume();
 };

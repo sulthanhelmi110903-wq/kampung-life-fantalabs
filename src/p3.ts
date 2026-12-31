@@ -112,9 +112,30 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
   sc.events.once('shutdown',()=>hentikanAuto());
   const siap=():Joran|undefined=>{const j=joranAktif(s.inv,s.dur,s.joran);if(!j)say('Butuh joran yang layak (toko ikan atau bengkel).');return j};
   function lempar(px:number,py:number,dock:boolean){
-    const bx=dock?px+110:riverX(py),by=py-(dock?10:0),line=sc.add.graphics().setDepth(4000),bob=sc.add.circle(px,py-60,6,0xd2453a).setStrokeStyle(2,0xffffff).setDepth(4001);
-    sc.tweens.add({targets:bob,x:bx,y:by,duration:600,ease:'Sine.out',onUpdate:()=>{line.clear().lineStyle(1.5,0xffffff,.8).lineBetween(px,py-60,bob.x,bob.y)}});
-    return{bob,by,end:()=>{sc.tweens.killTweensOf(bob);bob.destroy();line.destroy();save()}};
+    const bx=dock?px+110:riverX(py),by=py-(dock?10:0),dir=bx>=px?1:-1;
+    const line=sc.add.graphics().setDepth(4000),rod=sc.add.graphics().setDepth(4002);
+    // joran dipegang tangan (bukan kepala): pangkal di tangan, benang dari ujung joran
+    const tangan:[number,number]=[px+dir*16,py-42];
+    let ayun=-1.9; // sudut joran: mulai terangkat ke belakang, menyapu ke depan saat lempar
+    const ujung=():[number,number]=>[tangan[0]+Math.cos(ayun)*dir*95,tangan[1]+Math.sin(ayun)*95];
+    const gambar=()=>{
+      const[ux,uy]=ujung(),mx=(tangan[0]+ux)/2,my=(tangan[1]+uy)/2-7; // lengkung joran
+      rod.clear().lineStyle(5,0x6a4526,1).lineBetween(px+dir*2,py-34,tangan[0],tangan[1])
+        .lineStyle(3.5,0x8a5a30,1).lineBetween(tangan[0],tangan[1],mx,my)
+        .lineStyle(2,0xa57440,1).lineBetween(mx,my,ux,uy)
+        .fillStyle(0x3a3f4a,1).fillCircle(tangan[0]+dir*4,tangan[1]+7,6)
+        .lineStyle(1.5,0xd8dee6,1).strokeCircle(tangan[0]+dir*4,tangan[1]+7,6);
+      line.clear().lineStyle(1.5,0xffffff,.85).lineBetween(ux,uy,bob.x,bob.y);
+    };
+    const[ux0,uy0]=ujung();
+    const bob=sc.add.circle(ux0,uy0,6,0xd2453a).setStrokeStyle(2,0xffffff).setDepth(4001);
+    gambar();
+    // animasi lempar: joran menyapu, pelampung meluncur dari ujung joran ke air
+    const lemparTween=sc.tweens.addCounter({from:-1.9,to:-.55,duration:420,ease:'Sine.inOut',onUpdate:tw=>{ayun=tw.getValue()??ayun;gambar()}});
+    sc.tweens.add({targets:bob,x:bx,y:by,duration:650,delay:180,ease:'Sine.out',onUpdate:gambar});
+    // goyangan halus ujung joran selama menunggu ikan
+    const goyang=sc.time.addEvent({delay:50,loop:true,callback:()=>{if(lemparTween.isPlaying())return;ayun=-.55+Math.sin(sc.time.now/600)*.045;gambar()}});
+    return{bob,by,end:()=>{goyang.remove();lemparTween.stop();sc.tweens.killTweensOf(bob);bob.destroy();line.destroy();rod.destroy();save()}};
   }
   const pakai=(b:string,j:Joran)=>{if(!work(4))return false;add(b,-1);s.dur[j.k]=Math.max(0,s.dur[j.k]-2);return true};
   function tangkap(b:string,j:Joran,dock:boolean){

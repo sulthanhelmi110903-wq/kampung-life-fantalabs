@@ -1,0 +1,2 @@
+export interface Usaha{cabang:number;karyawan:number;menu:string[];harga:number;tower:number;online:Record<string,number>;paket:{k:string;bayar:number}[];terjual:number;pendapatan:number;gajiHari:number;rating:number;last:number;lastOnline:number;modal:number;gajiTotal:number}
+export const newUsaha=():Usaha=>({cabang:0,karyawan:0,menu:[],harga:100,tower:0,online:{},paket:[],terjual:0,pendapatan:0,gajiHari:0,rating:5,last:0,lastOnline:0,modal:0,gajiTotal:0});
