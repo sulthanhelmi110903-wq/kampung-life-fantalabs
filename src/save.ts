@@ -56,7 +56,8 @@ export const parseSave=(raw:unknown):Save|null=>{
   if(!['lele','nila','mujair','gurame','koi_hias','cupang_hias','louhan_hias',''].includes(o.usaha.ikanJenis)){o.usaha.ikanJenis='';o.usaha.ikanJumlah=0}
   o.money=Math.max(0,o.money);o.bank=Math.max(0,o.bank);o.day=clamp(o.day,1,9999);
   o.usaha.kota=clamp(o.usaha.kota,0,1);o.usaha.kantorShift=clamp(o.usaha.kantorShift,0,9999);
-  o.name=o.name.replace(/[<>&]/g,'').trim().slice(0,16)||'Budi';if(o.usaha.kota){o.x=Math.max(4230,Math.min(5770,o.x));o.y=Math.max(430,Math.min(1370,o.y))}else{o.x=Math.max(16,Math.min(3384,o.x));o.y=Math.max(30,Math.min(3292,o.y))}
+  o.usaha.apart=clamp(o.usaha.apart,0,1);o.usaha.kosKota=clamp(o.usaha.kosKota,0,1);o.usaha.tokoKota=clamp(o.usaha.tokoKota,0,3);o.usaha.ruko=clamp(o.usaha.ruko,0,3);o.usaha.kuliah=clamp(o.usaha.kuliah,0,8);o.usaha.pinjam=Math.max(0,o.usaha.pinjam);o.usaha.kotaModal=Math.max(0,o.usaha.kotaModal);o.usaha.kotaBisnis=Math.max(0,o.usaha.kotaBisnis);
+  o.name=o.name.replace(/[<>&]/g,'').trim().slice(0,16)||'Budi';if(o.usaha.kota){o.x=Math.max(4230,Math.min(7770,o.x));o.y=Math.max(430,Math.min(2070,o.y))}else{o.x=Math.max(16,Math.min(3384,o.x));o.y=Math.max(30,Math.min(3292,o.y))}
   o.hair=clamp(o.hair,0,3);o.quest=clamp(o.quest,0,2);o.padi=clamp(o.padi,0,99);o.can=clamp(o.can,0,10);
   for(const k of['xp','farmXp','fishXp','spent','earned','misiSelesai','stockDay','teh','nasi','payungPakai'] as const)o[k]=Math.max(0,o[k]);
   o.usaha.harga=[90,100,120,150].includes(o.usaha.harga)?o.usaha.harga:100;

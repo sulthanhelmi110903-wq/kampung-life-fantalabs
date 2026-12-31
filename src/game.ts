@@ -117,7 +117,8 @@ export class Game extends Phaser.Scene{
     this.kota=makeKota(this,this.s,t=>this.say(t),keKota=>{const s=this.s;s.usaha.kota=keKota?1:0;
       if(keKota){s.x=BUS_KOTA.x;s.y=BUS_KOTA.y+40}else{s.x=BUS_DESA.x;s.y=BUS_DESA.y+40}
       this.dir=0;this.p.setPosition(s.x,s.y);this.fit();this.cameras.main.startFollow(this.p,false,1,1).fadeIn(300);
-      this.say(keKota?'Sampai di Kota Sebelah. Mal, kantor, hotel, dan taman kota menanti.':'Sampai kembali di Desa Sukamaju.');storeSave(s)});
+      this.say(keKota?'Sampai di Kota Besar. Mal 2 lantai, bank, kampus, stasiun, dan taman danau menanti.':'Sampai kembali di Desa Sukamaju.');storeSave(s)});
+    if(this.s.usaha.kota){this.unstick(this.s);this.p.setPosition(this.s.x,this.s.y)}
     makeU3(this,this.s,t=>this.say(t));
     makeU4(this,this.s,t=>this.say(t));
     if(!this.s.guide){this.s.guide=1;dialog('Cara bermain','Joystick bergerak, Lari berlari, Aksi (atau E) berinteraksi sesuai tempat.<br>Cangkul, tanam, siram, panen di sawah. Belanja di warung dan toko. Tidur di rumah. Saung untuk duduk istirahat dan neduh hujan.<br>Balai Desa: papan kerja. Jurnal: quest. Relasi: warga. Milik: kendaraan, properti, bangun, bisnis.<br>Menu: jeda, pengaturan, simpan.',[['Mulai',()=>{}]])}
@@ -137,7 +138,7 @@ export class Game extends Phaser.Scene{
   }
   private blocked(x:number,y:number){
     const car=this.s.p5.v[this.s.p5.ride]?.k==='mobil'?36:13;
-    if(this.s.usaha.kota)return this.kota.blocked(x,y);
+    if(this.s.usaha.kota)return this.kota?this.kota.blocked(x,y):false;
     return x<16||x>W-16||y<30||y>H-8||this.solids.some(r=>x+car>r.x&&x-car<r.x+r.w&&y>r.y&&y-10<r.y+r.h);
   }
   private roomBlocked(x:number,y:number){return x<22||x>RW-22||y<RY+112||y>RY+RH-12||this.room!.solids.some(r=>x+13>r.x&&x-13<r.x+r.w&&y>r.y&&y-10<r.y+r.h)}

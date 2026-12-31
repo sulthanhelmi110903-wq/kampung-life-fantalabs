@@ -31,7 +31,7 @@ export const shops:Record<string,{name:string;sell:string[];buys:string[];bonus?
   warung:{name:'Warung Bu Sri',sell:['teh','kopi','nasi','gorengan'],buys:['ikanbakar']},
   bumbu:{name:'Lapak Bumbu Bu Endang',sell:['cabai','tomat'],buys:['cabai','tomat']},
   gorengan:{name:'Gorengan Mpok Lela',sell:['gorengan','teh'],buys:[]},
-  pasar:{name:'Pasar Desa',sell:['cabai','tomat','singkong'],buys:['padi','cabai','tomat','jagung','singkong','telur','susu',...fish,'batu','besi','emas','pisang','mangga','nasgor','pepes','kolak','rujak','tahu','tempe','kedelai','keripiktahu','susukedelai','keju','telurasin','koi_hias','cupang_hias','louhan_hias','cokelat','parfum','jamtangan','sepatukota','kopikota','mainankota']},
+  pasar:{name:'Pasar Desa',sell:['cabai','tomat','singkong'],buys:['padi','cabai','tomat','jagung','singkong','telur','susu',...fish,'batu','besi','emas','pisang','mangga','nasgor','pepes','kolak','rujak','tahu','tempe','kedelai','keripiktahu','susukedelai','keju','telurasin','koi_hias','cupang_hias','louhan_hias','cokelat','parfum','jamtangan','sepatukota','kopikota','mainankota','hp_kota','laptop','jaket_kota','tas_kota','sneakers','kamera']},
   tani:{name:'Toko Tani',sell:['b_padi','b_cabai','b_tomat','b_jagung','b_singkong','pupuk','pakan','cangkul','sekop','penyiram','keranjang','karung','payung','kedelai'],buys:[]},
   bengkel:{name:'Bengkel Desa',sell:['cangkul','sekop','pancing',...joranBaru.map(j=>j.k)],buys:[]},
   ikan:{name:'Toko Ikan',sell:['pancing',...joranBaru.map(j=>j.k),'cacing','pelet','udang','lumut',...umpanBaru.map(u=>u.k)],buys:fish,bonus:1.15}};
