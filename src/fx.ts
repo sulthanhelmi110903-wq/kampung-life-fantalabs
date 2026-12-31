@@ -16,6 +16,14 @@ export function pauseMenu(sc:Phaser.Scene,s:Save){
     btn('Lanjut',()=>{d.dataset.done='1';d.remove();if(JSON.stringify(loadSettings())!==before){storeSave(s);sc.scene.restart(s)}else sc.scene.resume()});
     btn('Foto',()=>{d.style.display='none';fotoMode(sc,()=>{d.style.display=''})});
     btn('Statistik',()=>panelStat(d,s,()=>main()));
+    btn('Ganti nama',()=>{d.innerHTML='<h3>Ganti nama</h3><p>Nama sekarang: <b></b></p>';d.querySelector('b')!.textContent=s.name;
+      const inp=document.createElement('input');inp.id='nama-baru';inp.maxLength=16;inp.value=s.name;inp.placeholder='Nama baru (2-16 huruf)';
+      inp.style.cssText='width:86%;padding:10px;font-size:16px;border-radius:8px;border:2px solid #c99a58;margin:6px auto;display:block;text-align:center';
+      d.append(inp);
+      btn('Simpan nama',()=>{const n=inp.value.trim().replace(/[<>&]/g,'').slice(0,16);
+        if(n.length<2)return main('Nama minimal 2 huruf.');
+        s.name=n;storeSave(s);d.dataset.done='1';d.remove();sc.scene.restart(s)});
+      btn('Batal',()=>main());setTimeout(()=>inp.focus(),50)});
     btn('Pengaturan',()=>settingsPanel(d,()=>main()));
     btn('Simpan ke slot',()=>{try{localStorage.setItem('kl.manual',JSON.stringify(s));main('Tersimpan di slot.')}catch{main('Penyimpanan diblokir.')}});
     btn('Muat slot',()=>{const t=slot();if(!t)return main('Slot masih kosong.');let ok=null;try{ok=parseSave(JSON.parse(t))}catch{/* rusak */}if(!ok)return main('Slot rusak, tidak dimuat.');d.innerHTML='<h3>Muat slot?</h3><p>Progres sekarang akan diganti.</p>';

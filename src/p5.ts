@@ -20,7 +20,7 @@ const UPS:Record<string,[string,number]>={teras:['Teras',200000],dapur:['Dapur',
 const BUILD:Record<string,[string,number]>={ayam:['Kandang ayam (+4 hewan)',150000],sapi:['Kandang sapi (+4 hewan)',400000],kebun:['Petak tani (+8)',200000],pagar:['Pagar',50000],saung:['Saung',100000],sumur:['Sumur',150000],warung:['Warung sendiri',1200000]};
 const ROOF=['#d0522a','#2f6a7a','#3f7a3a','#6a3f7a'],WALL=['#f2e2bd','#c99760','#c9d4d8','#e8b4a0'];
 export const lotSolids=(s:Save):Rect[]=>[...(s.p5.house?[{x:2190,y:2150,w:200,h:90}]:[]),...(s.p5.b.includes('warung')?[{x:2410,y:2590,w:170,h:70}]:[])];
-export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,rest:()=>void,recipes:()=>void){
+export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,rest:()=>void,recipes:()=>void,sit:()=>void=rest){
   const q=s.p5,save=()=>storeSave(s),has=(k:string)=>s.inv[k]??0;
   const log=(t:string)=>{s.log=[`H${s.day} ${t}`,...s.log].slice(0,12)};
   const spend=(n:number,why:string)=>{if(s.money<n){say('Uang kurang.');return false}s.money-=n;s.spent+=n;log(`${why} -${rp(n)}`);return true};
@@ -38,7 +38,7 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
   if(q.b.includes('pagar'))sc.add.rectangle(LOT.x,LOT.y,LOT.w,LOT.h).setOrigin(0).setStrokeStyle(8,0x8a5a30).setDepth(2);
   if(q.b.includes('ayam')){box(2545,2340,120,80,0xc59a5c);text(2545,2340,'Kandang ayam')}
   if(q.b.includes('sapi')){box(2545,2450,120,80,0x9a7444);text(2545,2450,'Kandang sapi')}
-  if(q.b.includes('saung')){box(2220,2620,110,60,0xa58a4c);text(2220,2620,'Saung')}
+  if(q.b.includes('saung')){sc.add.image(2220,2662,'saung').setOrigin(.5,.94).setDepth(2662);text(2220,2686,'Saungku')}
   if(q.b.includes('sumur')){sc.add.circle(2330,2630,26,0x264a52).setStrokeStyle(10,0x8d8779).setDepth(2600);text(2330,2675,'Sumur')}
   if(q.b.includes('warung')){tex(sc,'mywarung',385,322,c=>house(c,WALL[q.wall],ROOF[q.roof],'WARUNG '+who.toUpperCase()));sc.add.image(2495,2665,'mywarung').setOrigin(.5,.94).setScale(.55).setDepth(2660)}
   // panel
@@ -84,7 +84,7 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
     if(i>=0)return{label:'Naik '+V[q.v[i].k].n,run:()=>{q.ride=i;s.x=q.v[i].x;s.y=q.v[i].y;save()}};
     if(near(x,y,1050,2830,90))return{label:'Dealer kendaraan',run:dealer};
     if(q.house&&near(x,y,2290,2270,75))return{label:'Rumahku',run:()=>sheet('Rumahku','Mau apa?',[],[['Istirahat',rest],...(q.up.includes('dapur')?[['Resep',recipes] as [string,()=>void]]:[]),...(q.up.includes('dapur')?[['Masak (sekali sehari)',()=>{if(q.cook===s.day)return say('Dapur sudah dipakai hari ini.');q.cook=s.day;s.food=Math.min(100,s.food+(q.up.includes('kamar')?70:50));save();say('Kenyang.')}] as [string,()=>void]]:[]),['Properti',property]])};
-    if(q.b.includes('saung')&&near(x,y,2220,2620,80))return{label:'Saung',run:rest};
+    if(q.b.includes('saung')&&near(x,y,2220,2640,90))return{label:'Saungku',run:sit};
     if(q.b.includes('sumur')&&near(x,y,2330,2640,60))return{label:'Sumur',run:()=>{s.can=10;s.water=Math.min(100,s.water+40);save();say('Minum dan isi penyiram.')}};
     if(q.b.includes('warung')&&near(x,y,2495,2680,90))return{label:'Warungku',run:business};
     if(near(x,y,2380,2130,70))return{label:q.land?'Kelola tanah':'Beli tanah',run:q.land?build:property};

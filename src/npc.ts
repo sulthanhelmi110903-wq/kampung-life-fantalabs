@@ -3,7 +3,7 @@ import {tex,hero,WALK,BLINK} from './art';
 import {Nav,P} from './nav';
 import {DPR} from './hd';
 import {RoomId,doorOf} from './places';
-export const places:Record<string,P>={warung:[1360,470],pasar:[1290,790],toko:[1665,460],sawah:[700,1060],sawah2:[1250,1280],kebun:[2300,780],sekolah:[330,2860],balai:[900,2260],bengkel:[1280,2260],ternak:[1620,2300],lapangan:[380,2240],terminal:[1050,2830],kolam:[3000,1390],hutan:[2900,840],pos:[900,900],masjid:[690,810],sumur:[620,590]};
+export const places:Record<string,P>={warung:[1360,470],pasar:[1290,790],toko:[1665,460],sawah:[700,1060],sawah2:[1250,1280],kebun:[2300,780],sekolah:[330,2860],balai:[900,2260],bengkel:[1280,2260],ternak:[1620,2300],lapangan:[380,2240],terminal:[1050,2830],kolam:[3000,1390],hutan:[2900,840],pos:[900,900],masjid:[690,810],sumur:[620,590],bebas:[900,900]};
 /** nama|tempat kerja|topi|baju|celana/kerudung|ucapan khas */
 const data=`Bu Sri|warung||#c4674a|#5a3b55|Es teh paling segar ada di sini, Nak.
 Pak Darto (Petani)|sawah|caping|#5d7a3f|#3b3428|Padi sudah menguning, butuh tangan tambahan.
@@ -38,7 +38,15 @@ Nenek Ijah|sumur|hijab|#9a8f80|#6f665a|Air sumur ini tidak pernah kering.
 Agus|lapangan||#d23b30|#f4f1e8|Tim kita kekurangan kiper.
 Fajar|lapangan|anak|#2f6f8f|#2b2b2b|Lihat tendanganku!
 Bayu|lapangan||#4f7d46|#f4f1e8|Lapangan becek kalau habis hujan.
-Bu Dewi|warung|hijab|#e0a0b0|#b56f82|Saya bantu Bu Sri kalau ramai.`.split('\n').map(l=>l.split('|'));
+Bu Dewi|warung|hijab|#e0a0b0|#b56f82|Saya bantu Bu Sri kalau ramai.
+Pak Bambang|bebas|kakek|#7a6a8a|#3b3428|Pensiun itu enak, jalan pagi keliling desa.
+Bu Lastri|bebas|hijab|#c98a3a|#8a5a30|Saya lagi jalan-jalan saja, tidak kerja hari ini.
+Mbak Wulan|bebas||#4a9a8a|#2d4a55|Keliling desa sambil cari spot foto bagus.
+Mas Dedi|bebas||#8a4a3a|#2b2b2b|Santai dulu, nanti sore nongkrong di saung.
+Nenek Painem|bebas|hijab|#a89a8a|#6f665a|Jalan pelan-pelan saja, Nak, yang penting sehat.
+Pak Tarman|bebas|caping|#6a7a4a|#3b3428|Saya keliling lihat sawah orang, ikut senang.
+Bu Juminten|bebas|hijab|#b56a8a|#7d4060|Habis belanja, mampir duduk dulu di sini.
+Mas Galih|bebas||#3a6a9a|#25365c|Libur hari ini, jalan-jalan keliling kampung.`.split('\n').map(l=>l.split('|'));
 export interface Npc{name:string;line:string;x:number;y:number;img?:Phaser.GameObjects.Image;i:number;work:P;home:RoomId;goal:string;path:P[];dest?:P;wait:number;look:string[];job:string;room?:RoomId;to?:RoomId}
 /** Tempat kerja yang punya interior: NPC masuk lewat pintu dan terlihat di dalam. */
 const inside:Record<string,RoomId>={warung:'warung',balai:'balai',sekolah:'sekolah',bengkel:'bengkel',toko:'toko'};
@@ -70,6 +78,8 @@ export class Folk{
     if(this.fest&&!rain)return['f',[places.lapangan[0]+(n.i%8)*40,places.lapangan[1]+(n.i%4)*35]];
     if(h<6||h>=18.5||rain)return go('h',n.home);
     if(line){const[x,y]=queues[line[0]];return[line[0]+line[1],[x+line[1]*52,y]]}
+    if(n.job==='bebas'){const titik:[number,number][]=[[1290,790],[1360,520],[690,860],[420,1430],[380,2240],[1050,2830],[900,2310],[620,640],[1910,1010],[3000,1460]];
+      const[x,y]=titik[(n.i+Math.floor(h/3))%titik.length];return['b'+Math.floor(h/3),[x+(n.i%5-2)*36,y+(n.i%3)*24]]}
     if(h>=16.5)return['n',[places.lapangan[0]+(n.i%8)*40,places.lapangan[1]+(n.i%4)*35]];
     const room=inside[n.job];return room?go('w',room):['w',n.work];
   }

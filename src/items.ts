@@ -20,6 +20,9 @@ export const items:Record<string,Item>={
  lele:it('Lele',['fish','#55606a'],{sell:7000}),nila:it('Nila',['fish','#8aa0a8'],{sell:8000}),mujair:it('Mujair',['fish','#7a8a5a'],{sell:6000}),gabus:it('Gabus',['fish','#6a5a3a'],{sell:12000}),sidat:it('Sidat langka',['fish','#3a6a8a'],{sell:40000}),gurame:it('Gurame emas',['fish','#f0b830'],{sell:45000}),
  cangkul:it('Cangkul',['hoe','#c8ccd0'],{buy:35000}),sekop:it('Sekop',['shovel','#c8ccd0'],{buy:30000}),penyiram:it('Penyiram',['can','#5aa7d0'],{buy:25000}),pancing:it('Pancing',['rod','#e0b06a'],{buy:30000}),keranjang:it('Keranjang',['basket','#c99a55'],{buy:20000}),karung:it('Karung',['bag','#e0cfa0'],{buy:15000})};
 items.payung=it('Payung',['umbrella','#c62f2f'],{buy:15000});
+items.kedelai=it('Kedelai',['bag','#e8d9a8'],{buy:6000,sell:4000});
+items.tahu=it('Tahu',['bowl','#f6efdc'],{sell:8000,food:20});
+items.tempe=it('Tempe',['leaf','#d9c9a0'],{sell:9000,food:25});
 for(const u of umpanBaru)items[u.k]=it(u.n!,['worm',u.warna],{buy:u.buy});
 for(const j of joranBaru)items[j.k]=it(j.n,['rod',j.warna],{buy:j.buy});
 for(const i of ikanBaru)items[i.k]=it(i.n,['fish',['#8a9aa0','#5a9a6a','#4a7ac0','#d8a030'][i.tier]],{sell:i.sell});

@@ -11,7 +11,7 @@ const TOWER_HARGA=[750000,1200000,2000000];
 const MENU=['nasgor','pepes','kolak','rujak','ikanbakar','nasi','gorengan','teh','kopi'];
 const GAJI=35000;
 // Ide 4 warung berkembang + Ide 9 internet desa.
-export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
+export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[string,()=>void][]=[]){
   const u=s.usaha,q=s.p5,save=()=>storeSave(s),has=(k:string)=>s.inv[k]??0;
   const log=(t:string)=>{s.log=[`H${s.day} ${t}`,...s.log].slice(0,12)};
   const spend=(n:number,why:string)=>{if(s.money<n){say('Uang kurang.');return false}s.money-=n;s.spent+=n;u.modal+=n;log(`${why} -${rp(n)}`);return true};
@@ -118,16 +118,16 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
        ['Kembali',panel]]);
   }
   function pembukuan(){
-    const bisnis=q.income+u.pendapatan;
+    const bisnis=q.income+u.pendapatan+u.pendapatan2;
     const kerja=Math.max(0,s.earned-bisnis);
     const modalWarung=warungAda()?1200000:0;
-    const modalUsaha=modalWarung+u.modal;
+    const modalUsaha=modalWarung+u.modal+u.modal2;
     const laba=bisnis-modalUsaha-u.gajiTotal;
     sheet('Pembukuan keuangan',
       `<b>Penghasilan kerja &amp; lainnya</b> (kerja, misi, jual hasil tani/ikan): ${rp(kerja)}<br>`+
       `<b>Penghasilan warung/bisnis</b>: ${rp(bisnis)}<br>`+
-      `&nbsp;&nbsp;Warung utama: ${rp(q.income)} · Cabang/menu/online: ${rp(u.pendapatan)}<br>`+
-      `<b>Modal usaha</b>: ${rp(modalUsaha)} (warung ${rp(modalWarung)} + cabang/karyawan/tower ${rp(u.modal)})<br>`+
+      `&nbsp;&nbsp;Warung utama: ${rp(q.income)} · Cabang/menu/online: ${rp(u.pendapatan)} · Kos/kolam/pabrik: ${rp(u.pendapatan2)}<br>`+
+      `<b>Modal usaha</b>: ${rp(modalUsaha)} (warung ${rp(modalWarung)} + cabang/karyawan/tower ${rp(u.modal)} + kos/kolam/pabrik ${rp(u.modal2)})<br>`+
       `Gaji karyawan total: ${rp(u.gajiTotal)}<br>`+
       `<b>Laba bersih usaha</b>: ${rp(laba)}<br>`+
       `Uang tunai ${rp(s.money)} · Tabungan ${rp(s.bank)}<br>`+
@@ -137,7 +137,7 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   }
   function panel(){
     sheet('Usaha',`Cabang ${u.cabang}/3 · karyawan ${u.karyawan} · menu ${u.menu.length}/6 · ${sinyal()}<br>Terjual cabang/online ${u.terjual} · pendapatan ${rp(u.pendapatan)}`,[],
-      [['Warung berkembang',warungPanel],['Internet desa & jualan online',internetPanel],['Pembukuan keuangan',pembukuan]]);
+      [['Warung berkembang',warungPanel],['Internet desa & jualan online',internetPanel],...extra,['Pembukuan keuangan',pembukuan]]);
   }
   const nav=document.createElement('button');nav.className='btn';nav.textContent='Usaha';
   nav.onclick=()=>{if(!document.getElementById('dlg'))panel()};

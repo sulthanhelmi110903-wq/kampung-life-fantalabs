@@ -1,2 +1,4 @@
-export interface Usaha{cabang:number;karyawan:number;menu:string[];harga:number;tower:number;online:Record<string,number>;paket:{k:string;bayar:number}[];terjual:number;pendapatan:number;gajiHari:number;rating:number;last:number;lastOnline:number;modal:number;gajiTotal:number}
-export const newUsaha=():Usaha=>({cabang:0,karyawan:0,menu:[],harga:100,tower:0,online:{},paket:[],terjual:0,pendapatan:0,gajiHari:0,rating:5,last:0,lastOnline:0,modal:0,gajiTotal:0});
+export interface Usaha{cabang:number;karyawan:number;menu:string[];harga:number;tower:number;online:Record<string,number>;paket:{k:string;bayar:number}[];terjual:number;pendapatan:number;gajiHari:number;rating:number;last:number;lastOnline:number;modal:number;gajiTotal:number;
+ kos:number;penghuni:number;kolam:number;ikanJenis:string;ikanJumlah:number;ikanTumbuh:number;ikanPakan:number;pabrik:number;produksi:number;produksiHari:number;hari2:number;pendapatan2:number;modal2:number}
+export const newUsaha=():Usaha=>({cabang:0,karyawan:0,menu:[],harga:100,tower:0,online:{},paket:[],terjual:0,pendapatan:0,gajiHari:0,rating:5,last:0,lastOnline:0,modal:0,gajiTotal:0,
+ kos:0,penghuni:0,kolam:0,ikanJenis:'',ikanJumlah:0,ikanTumbuh:0,ikanPakan:0,pabrik:0,produksi:0,produksiHari:0,hari2:0,pendapatan2:0,modal2:0});

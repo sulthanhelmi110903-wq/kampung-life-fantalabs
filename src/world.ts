@@ -16,7 +16,7 @@ export const zones:[string,Rect][]=[['Jalan Utama',{x:0,y:2880,w:3400,h:140}],['
 export const glows:[number,number][]=[[240,300],[820,300],[280,680],[970,680],[1300,340],[1665,340],[900,2140],[1280,2140],[300,2700],[1060,2690],[1910,850],[470,790],[1100,790],[1500,790],[660,1850],[1150,1850],[800,2890],[2300,2890]];
 export const spots:Spot[]=[
   {x:620,y:560,label:'Sumur',text:'Air sumur segar. Haus dan stamina pulih.',rest:true},
-  {x:420,y:1380,label:'Saung',text:'Istirahat di saung. Stamina pulih.',rest:true},
+  {x:420,y:1380,label:'Saung',text:'Duduk istirahat di saung, neduh dari hujan. Tidur hanya di rumah.',rest:true},
   {x:3000,y:1400,label:'Dermaga',text:'Ikan berkecipak di bawah dermaga. Bawa pancing dan umpan.'}];
 /** Bayangan dan AO dipanggang ke tanah: cahaya dari kiri atas, tepi lembut berlapis (tiruan PCF). */
 function cast(c:CanvasRenderingContext2D,x:number,y:number,w:number,h:number){
@@ -51,8 +51,18 @@ export function buildWorld(sc:Phaser.Scene){
   trees.forEach(([x,y])=>put('tree',x,y,28,20));
   tex(sc,'well',80,80,c=>{dab(c,40,64,34,10,'#000',.25);dab(c,40,52,30,18,'#8d8779');dab(c,40,46,22,11,'#264a52');c.fillStyle='#6a4526';c.fillRect(12,8,6,44);c.fillRect(62,8,6,44);c.fillRect(8,6,64,10)});
   put('well',620,530,56,28);
-  tex(sc,'saung',130,120,c=>{dab(c,65,104,55,11,'#000',.25);c.fillStyle='#76502c';for(const x of[20,104])c.fillRect(x,40,7,66);c.fillRect(16,82,100,12);c.beginPath();c.moveTo(0,50);c.lineTo(65,4);c.lineTo(130,50);c.fillStyle='#a58a4c';c.fill()});
-  cast(g,420,1360,110,40);sc.add.image(420,1350,'saung').setDepth(1360);
+  tex(sc,'saung',190,170,c=>{ // saung jelas: 4 tiang, atap jerami berlapis, lantai bambu panggung, bangku
+    dab(c,95,158,80,12,'#000',.28);
+    c.fillStyle='#5d3d1e';for(const x of[34,148])c.fillRect(x,58,9,92);
+    c.fillStyle='#76502c';for(const x of[52,130])c.fillRect(x,66,8,84);
+    c.fillStyle='#a57440';c.fillRect(28,132,134,12);c.fillStyle='#8a5f30';for(let x=32;x<158;x+=12)c.fillRect(x,132,3,12);
+    c.fillStyle='#c99a55';c.fillRect(44,116,102,9);c.fillStyle='#a57440';c.fillRect(50,125,7,10);c.fillRect(133,125,7,10);
+    c.fillStyle='#8a5f30';c.fillRect(84,144,22,6);c.fillRect(80,152,30,6);
+    for(const[yy,w,col]of[[64,196,'#8a6f35'],[50,176,'#a58a4c'],[36,150,'#bfa05e'],[22,118,'#d3b672']] as [number,number,string][]){
+      c.fillStyle=col;c.beginPath();c.moveTo(95-w/2,yy);c.lineTo(95,yy-26);c.lineTo(95+w/2,yy);c.lineTo(95+w/2-8,yy+9);c.lineTo(95,yy-14);c.lineTo(95-w/2+8,yy+9);c.closePath();c.fill();
+      c.strokeStyle='#6a5527';c.lineWidth=1.4;for(let x=-w/2+14;x<w/2-8;x+=13){c.beginPath();c.moveTo(95+x,yy+6);c.lineTo(95+x*.55,yy-16);c.stroke()}}
+    c.fillStyle='#6a4526';c.fillRect(88,2,14,10)});
+  cast(g,420,1360,150,60);sc.add.image(420,1362,'saung').setOrigin(.5,.94).setDepth(1362);
   const art=(k:string,w:number,h:number,p:(c:CanvasRenderingContext2D)=>void,pos:[number,number][],sw=0,sh=0)=>{
     tex(sc,k,w,h,p,DPR);for(const[x,y]of pos){if(sw)put(k,x,y,sw,sh);else sc.add.image(x,y,k).setOrigin(.5,.94).setDepth(y).setScale(1/DPR)}};
   art('masjid',220,210,masjid,[[690,760]],160,80);
