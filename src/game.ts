@@ -29,6 +29,7 @@ import {makeHorizon,SKY} from './horizon';
 import {makeWater} from './water';
 import {debugView} from './debug';
 import {makeD4,Foot} from './d4';
+import {makeP9} from './p9';
 interface Actor{img:Phaser.GameObjects.Image;key:string;x:number;y:number;t:number;range:number;bx:number;name?:string}
 export class Game extends Phaser.Scene{
   private s!:Save;private p!:Phaser.GameObjects.Image;private solids:Rect[]=[];
@@ -81,6 +82,7 @@ export class Game extends Phaser.Scene{
     this.p4=makeP4(this,this.s,this.folk,t=>this.say(t));
     this.p5=makeP5(this,this.s,this.folk,t=>this.say(t),()=>this.p3.rest(),()=>this.p3.recipes());
     this.u2=makeU2(this,this.s,this.folk,t=>this.say(t));
+    makeP9(this,this.s,this.folk,t=>this.say(t),()=>{const o=this.room?this.rp:this.s;return{room:this.room?this.roomId:'',x:o.x,y:o.y}},()=>{if(this.room)this.room=this.rooms.build(this.roomId as Door['room'],this.s.p9)});
     this.hidup=makeHidup(this,this.s,this.folk,t=>this.say(t),this.p,this.lamps,()=>{if(this.cfg.sound)crow()});
     makeU3(this,this.s,t=>this.say(t));
     makeU4(this,this.s,t=>this.say(t));
@@ -105,7 +107,7 @@ export class Game extends Phaser.Scene{
   }
   private roomBlocked(x:number,y:number){return x<22||x>RW-22||y<RY+112||y>RY+RH-12||this.room!.solids.some(r=>x+13>r.x&&x-13<r.x+r.w&&y>r.y&&y-10<r.y+r.h)}
   private enter(d:Door){
-    this.room=this.rooms.build(d.room);this.roomId=d.room;this.rp={x:this.room.x,y:this.room.y};this.dir=3;
+    this.room=this.rooms.build(d.room,this.s.p9);this.roomId=d.room;this.rp={x:this.room.x,y:this.room.y};this.dir=3;
     this.p.setPosition(this.rp.x,this.rp.y);this.cameras.main.stopFollow().startFollow(this.p,false,1,1);this.fit();this.cameras.main.fadeIn(220);
     this.map.canvas.style.display='none';
   }

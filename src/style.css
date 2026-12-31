@@ -90,3 +90,4 @@ body{font-family:ui-rounded,'Trebuchet MS',Verdana,sans-serif;font-weight:700}
 .tree{bottom:2%;width:56px;height:70px;border-radius:50%;background:#3f7a2c;box-shadow:inset -10px -10px #2f5f22;transform-origin:50% 100%;animation:sway 3s ease-in-out infinite alternate}
 @keyframes cld{to{transform:translateX(calc(100vw + 320px))}}@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 #evb,#petb{position:absolute;pointer-events:auto;width:auto;margin:0;padding:5px 12px;font-size:12px;right:calc(130px + env(safe-area-inset-right));top:160px;text-transform:capitalize}#petb{top:194px}#evb[hidden],#petb[hidden]{display:none}
+#p4nav .btn{width:64px}#act9{position:absolute;pointer-events:auto;width:auto;margin:0;padding:8px 16px;left:50%;transform:translateX(-50%);bottom:70px}#act9[hidden]{display:none}#dlg.panel{max-height:88vh;overflow:auto}

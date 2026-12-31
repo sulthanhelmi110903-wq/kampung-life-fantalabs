@@ -77,7 +77,7 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
     if(moving){const d=Math.hypot(s.x-v.x,s.y-v.y);v.fuel=Math.max(0,v.fuel-d*m.use/1000);if(Math.abs(ax)>.2)o.flip=ax<0;o.a+=(o.flip?-1:1)*d/m.r;if(Math.random()<dt*14)dust.emitParticleAt(s.x+(o.flip?40:-40),s.y-4)}
     v.x=s.x;v.y=s.y;place(q.ride);p.setPosition(s.x,s.y-26).setTexture(`p${o.flip?1:2}0`).setDepth(s.y).setAngle(0);
   }
-  const speed=()=>{const v=q.v[q.ride];return !v?0:V[v.k].use&&v.fuel<=0?80:V[v.k].speed};
+  const speed=()=>{const v=q.v[q.ride];return !v?0:V[v.k].use&&(v.fuel<=0||(s.p9.wear[v.k]??0)>=100)?70:V[v.k].speed};
   function find(x:number,y:number):{label:string;run:()=>void}|undefined{
     if(q.ride>=0)return{label:'Turun',run:()=>{q.ride=-1;horn.style.display='none';save()}};
     const i=q.v.findIndex(v=>near(x,y,v.x,v.y,60));

@@ -1,0 +1,3 @@
+Kenney Interface Sounds 1.0 (CC0) - www.kenney.nl
+Sumber: https://github.com/Calinou/kenney-interface-sounds
+peta=scratch_002 menang=confirmation_002 mogok=error_004 ketuk=select_005 taruh=drop_002 air=glass_002

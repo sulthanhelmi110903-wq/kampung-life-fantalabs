@@ -6,10 +6,10 @@ import type {Rect} from './world';
 type C=CanvasRenderingContext2D;
 export const RY=4200,RW=640,RH=420;
 export type Act='tidur'|'masak'|'warung'|'papan'|'koperasi'|'bengkel'|'tani'|'tulis'|'lemari';
-type Kind='kasur'|'meja'|'kursi'|'rak'|'dapur'|'papan'|'bengku'|'kasir'|'lemari'|'tikar'|'pot'|'ban'|'karung'|'bangku'|'rakalat';
+type Kind='akuarium'|'kasur'|'meja'|'kursi'|'rak'|'dapur'|'papan'|'bengku'|'kasir'|'lemari'|'tikar'|'pot'|'ban'|'karung'|'bangku'|'rakalat';
 /** jenis, x tengah, y alas, aksi */
 type Item=[Kind,number,number,[Act,string]?];
-const size:Record<Kind,[number,number,number]>={kasur:[110,110,74],meja:[90,64,28],kursi:[34,48,14],rak:[100,104,30],dapur:[130,88,36],papan:[220,90,0],bengku:[150,86,36],kasir:[150,70,32],lemari:[80,110,28],tikar:[170,90,0],pot:[36,50,14],ban:[60,66,24],karung:[80,58,26],bangku:[90,64,28],rakalat:[100,104,30]};
+const size:Record<Kind,[number,number,number]>={akuarium:[96,80,30],kasur:[110,110,74],meja:[90,64,28],kursi:[34,48,14],rak:[100,104,30],dapur:[130,88,36],papan:[220,90,0],bengku:[150,86,36],kasir:[150,70,32],lemari:[80,110,28],tikar:[170,90,0],pot:[36,50,14],ban:[60,66,24],karung:[80,58,26],bangku:[90,64,28],rakalat:[100,104,30]};
 const seats=(...x:[number,number][]):Item[]=>x.map(([a,b])=>['kursi',a,b]);
 const home:Item[]=[['tikar',320,300],['kasur',90,210],['meja',330,240],...seats([265,240],[395,240]),['lemari',210,140],['pot',590,150]];
 const rooms:Record<string,Item[]>={
@@ -27,6 +27,7 @@ const wood=(c:C,x:number,y:number,w:number,h:number,base:string)=>{box(c,x,y,w,h
   c.strokeStyle='#3a200c40';c.lineWidth=1;for(let i=0;i<w*h/120;i++){const a=x+rnd()*(w-10),b=y+2+rnd()*(h-4);c.beginPath();c.moveTo(a,b);c.quadraticCurveTo(a+5,b-1.5,a+4+rnd()*8,b);c.stroke()}};
 const goods=['#e8b63a','#4f9a4a','#d4503c','#5aa7c9','#9c5fb5'];
 const paint:Record<Kind,(c:C,w:number,h:number)=>void>={
+  akuarium:(c,w,h)=>{wood(c,0,52,w,h-52,'#6a4022');box(c,4,4,w-8,50,'#5fb4d0',4);box(c,6,46,w-12,6,'#c9a45c',1);for(const x of[14,78])dab(c,x,38,4,10,'#3f7a2e');box(c,4,4,w-8,5,'#2f3a44',1)},
   kasur:(c,w,h)=>{wood(c,0,6,w,h-6,'#8a5a30');box(c,6,14,w-12,h-24,'#f4efe2',8);box(c,16,18,w-32,24,'#fffaf0',9);box(c,6,48,w-12,h-58,'#b8433a',8);for(let y=56;y<h-14;y+=12)box(c,10,y,w-20,3,'#f0c25a88',1);box(c,6,48,w-12,9,'#f4efe2',3)},
   meja:(c,w,h)=>{for(const x of[8,w-16])wood(c,x,26,8,h-26,'#6a4022');wood(c,0,14,w,24,'#b0783f');dab(c,w/2-16,22,11,5,'#f4f1e8');dab(c,w/2-16,20,6,3,'#d98a3a');box(c,w/2+14,8,10,16,'#7fc4d8',3)},
   kursi:(c,w,h)=>{wood(c,5,2,w-10,22,'#9a6432');for(const x of[6,w-12])wood(c,x,24,6,h-24,'#5b381c');wood(c,2,26,w-4,10,'#b0783f')},
@@ -63,13 +64,14 @@ export interface Hot{x:number;y:number;act:Act;label:string}
 export function makeRooms(sc:Phaser.Scene){
   let objs:Phaser.GameObjects.GameObject[]=[];
   const clear=()=>{objs.forEach(o=>o.destroy());objs=[]};
-  function build(id:RoomId){
+  function build(id:RoomId,own?:{pos:Record<string,[number,number]>;deco:string[]}){
     clear();const kind=id.startsWith('warga')?'warga':id;
     const solids:Rect[]=[],hots:Hot[]=[];
     objs.push(sc.add.rectangle(-1200,RY-800,3000,2200,0x1c130c).setOrigin(0).setDepth(-30));
     tex(sc,'room',RW,RH,c=>shell(c,kind),DPR);
     objs.push(sc.add.image(0,RY,'room').setOrigin(0).setScale(1/DPR).setDepth(-20));
-    for(const[k,x,y,act]of rooms[kind]){
+    const list:Item[]=id==='rumah'&&own?[...rooms.rumah,...own.deco.map((k):Item=>[k as Kind,320,330])].map((it,i):Item=>{const p=own.pos[i<rooms.rumah.length?String(i):'d'+(i-rooms.rumah.length)];return p?[it[0],p[0],p[1],it[3]]:it}):rooms[kind];
+    for(const[k,x,y,act]of list){
       const[w,h,d]=size[k];if(!sc.textures.exists('f_'+k))tex(sc,'f_'+k,w,h,c=>{paint[k](c,w,h);lit(c,k==='tikar'?.4:.8)},DPR);
       const flat=!d;if(!flat)objs.push(sc.add.ellipse(x,RY+y-3,w*.95,14,0x000000,.22).setDepth(RY+y-1));
       objs.push(sc.add.image(x,RY+y,'f_'+k).setOrigin(.5,1).setScale(1/DPR).setDepth(flat?-19:RY+y));
