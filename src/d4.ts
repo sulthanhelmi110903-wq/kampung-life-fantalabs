@@ -84,6 +84,7 @@ export function makeD4(sc:Phaser.Scene,statics:Img[],medium:boolean){
     }
     for(;n<pool.length;n++)pool[n].setVisible(false);
 
+    for(const o of reeds)o.setVisible(out&&near(o.x,o.y,90));
     for(const m of mirrors)m.setVisible(out&&near(m.x,m.y,140));
     const sky=h<5||h>=19?0x7288c8:h<8?0xffd9ae:h<16?0xffffff:0xffb478;
     for(const s of sheens){

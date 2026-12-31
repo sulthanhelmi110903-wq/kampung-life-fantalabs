@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import {tex} from './art';
 import {animal} from './props';
 import {DPR} from './hd';
-import {dialog} from './ui';
+import {dialog,isOpen} from './ui';
 import {Save,storeSave} from './save';
 
 interface Pet{k:string;x:number;y:number;love:number;fed:number;hug:number}
@@ -21,7 +21,7 @@ export const repName=(s:Save)=>tiers[u4of(s).tier][1];
 export const marketBonus=(s:Save)=>s.day%4===1?1.2:1;
 export function addRep(s:Save,n:number,why:string,say?:(t:string)=>void){
   const u=u4of(s);u.rep=Math.max(0,u.rep+n);u.log=[`H${s.day} ${why} ${n>0?'+':''}${n}`,...u.log].slice(0,6);
-  while(u.tier<3&&u.rep>=tiers[u.tier+1][0]){u.tier++;s.money+=tiers[u.tier][2];say?.(`Reputasi naik: ${tiers[u.tier][1]}. Hadiah Rp${tiers[u.tier][2].toLocaleString('id-ID')}.`)}
+  while(u.tier<3&&u.rep>=tiers[u.tier+1][0]){u.tier++;s.money+=tiers[u.tier][2];s.earned+=tiers[u.tier][2];say?.(`Reputasi naik: ${tiers[u.tier][1]}. Hadiah Rp${tiers[u.tier][2].toLocaleString('id-ID')}.`)}
 }
 /** Jualan jujur: +1 per penjualan, paling banyak 5 sehari. */
 export function sold(s:Save,say?:(t:string)=>void){const u=u4of(s);if(u.sell!==s.day){u.sell=s.day;u.sells=0}if(u.sells++<5)addRep(s,1,'Jualan jujur',say)}
@@ -36,16 +36,16 @@ export function makeU4(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   const hen=sc.add.image(0,0,'u4ayam').setOrigin(.5,.9).setScale(1/DPR).setVisible(false);
   let img:Phaser.GameObjects.Image|undefined;
   const near=(x:number,y:number,r=90)=>Math.hypot(s.x-x,s.y-y)<r;
-  const finish=(rep:number,pay:number)=>{const e=events[s.day%4];u.done=true;s.money+=pay;addRep(s,rep,e.n,say);say(`${e.n} selesai. Rp${pay.toLocaleString('id-ID')}, reputasi +${rep}.`);storeSave(s)};
+  const finish=(rep:number,pay:number)=>{const e=events[s.day%4];u.done=true;s.money+=pay;s.earned+=pay;addRep(s,rep,e.n,say);say(`${e.n} selesai. Rp${pay.toLocaleString('id-ID')}, reputasi +${rep}.`);storeSave(s)};
   const event=()=>{const i=s.day%4,e=events[i];u.seen=true;
     const can=!u.done&&!!e.at&&near(e.at[0],e.at[1]);
     dialog(e.n,e.t+(u.done?'<br>Sudah selesai.':''),[
-      ...(can?[[i===2?'Serahkan nasi':'Tangkap',()=>{if(i===2){if(!s.inv.nasi)return say('Perlu 1 nasi.');s.inv.nasi--;finish(10,15000)}else finish(8,12000)}] as [string,()=>void]]:[]),
+      ...(can?[[i===2?'Serahkan nasi':'Tangkap',()=>{if(i===2){if(!s.inv.nasi)return say('Perlu 1 nasi.');if(!--s.inv.nasi)delete s.inv.nasi;finish(10,15000)}else finish(8,12000)}] as [string,()=>void]]:[]),
       ['Tutup',()=>{}]])};
   const adopt=()=>dialog('Adopsi Peliharaan','Pilih teman yang akan mengikutimu.',[
     ...([['kucing',30000],['anjing',45000]] as const).map(([k,c]):[string,()=>void]=>[`${k} Rp${c.toLocaleString('id-ID')}`,()=>{if(s.money<c)return say('Uang belum cukup.');s.money-=c;u.pet={k,x:s.x-40,y:s.y,love:0,fed:0,hug:0};storeSave(s);say('Selamat, '+k+' ikut denganmu.')}]),['Nanti',()=>{}]]);
   const care=(p:Pet)=>dialog(p.k,`Sayang ${p.love}.`,[
-    ['Beri makan',()=>{if(p.fed===s.day)return say('Sudah makan hari ini.');if(!s.inv.nasi)return say('Perlu 1 nasi.');s.inv.nasi--;p.fed=s.day;p.love+=5;storeSave(s)}],
+    ['Beri makan',()=>{if(p.fed===s.day)return say('Sudah makan hari ini.');if(!s.inv.nasi)return say('Perlu 1 nasi.');if(!--s.inv.nasi)delete s.inv.nasi;p.fed=s.day;p.love+=5;storeSave(s)}],
     ['Elus',()=>{if(p.hug===s.day)return say('Sudah dielus hari ini.');p.hug=s.day;p.love++;storeSave(s)}],['Tutup',()=>{}]]);
   const tick=()=>{
     // hari baru: acara berganti; acara yang sudah dilihat tetapi diabaikan menurunkan reputasi
@@ -54,9 +54,9 @@ export function makeU4(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
       if(i===0){for(const p of s.plots??[])if(p.t)p.w=360;u.done=true}if(i===1)u.done=true}
     const q=(s as Box).u3?.done.length??0;if(q>u.quests){addRep(s,5*(q-u.quests),'Bantu warga',say);u.quests=q}
     const i=s.day%4;hen.setVisible(i===3&&!u.done).setPosition(1525,1965).setDepth(1965);
-    evb.hidden=false;evb.textContent=u.done?'Acara':'Acara !';evb.onclick=event;
+    evb.hidden=false;evb.textContent=u.done?'Acara':'Acara !';evb.onclick=()=>{if(!isOpen())event()};
     const p=u.pet,farm=s.x>=1440&&s.x<1780&&s.y>=1800&&s.y<2520;
-    petb.hidden=p?!near(p.x,p.y):!farm;petb.textContent=p?p.k:'Adopsi';petb.onclick=()=>p?care(p):adopt();
+    petb.hidden=p?!near(p.x,p.y):!farm;petb.textContent=p?p.k:'Adopsi';petb.onclick=()=>{if(!isOpen())p?care(p):adopt()};
   };
   const follow=(_:number,ms:number)=>{const p=u.pet;if(!p)return;
     img??=sc.add.image(p.x,p.y,'u4'+p.k).setOrigin(.5,.9).setScale(.8/DPR);

@@ -46,7 +46,7 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
       id==='pasar'?[['Toko Pakaian',()=>toko(sc,s)]]:id==='bengkel'?[['Perbaiki alat Rp5.000',()=>{if(s.money<5000)return say('Uang kurang.');money(-5000,'Servis alat');s.dur={cangkul:100,pancing:100};save();say('Alat seperti baru.')}]]:[]);
   }
   function bag(){
-    const cells:Cell[]=Object.keys(s.inv).filter(k=>items[k]).map(k=>{const t=items[k];return{k,label:`${t.n} x${s.inv[k]}${s.dur[k]!==undefined?`<br>Awet ${s.dur[k]}%`:''}`,fn:()=>sheet(t.n,`Jumlah ${has(k)}`,[],[
+    const cells:Cell[]=Object.keys(s.inv).filter(k=>items[k]&&s.inv[k]>0).map(k=>{const t=items[k];return{k,label:`${t.n} x${s.inv[k]}${s.dur[k]!==undefined?`<br>Awet ${s.dur[k]}%`:''}`,fn:()=>sheet(t.n,`Jumlah ${has(k)}`,[],[
       ...(t.food||t.water?[[t.water?'Minum':'Makan',()=>{add(k,-1);s.food=Math.min(100,s.food+(t.food??0));s.water=Math.min(100,s.water+(t.water??0));if(t.buff)s.buff={k:t.buff,end:s.day*1440+s.minutes+240};save();say(t.n+(t.buff==='kuat'?': stamina awet 4 jam.':t.buff==='hoki'?': hoki mancing 4 jam.':' memulihkan tenaga.'))}] as [string,()=>void]]:[]),
       ['Buang 1',()=>{add(k,-1);save();bag()}],['Kembali',bag]])}});
     sheet('Tas',`${rp(s.money)} · Tabungan ${rp(s.bank)}<br>Level ${lvl(s.xp)} · Tani ${lvl(s.farmXp)} · Pancing ${lvl(s.fishXp)} · Air siram ${s.can}/10<br>Misi Panen Padi: ${['belum','berjalan','selesai'][s.quest]}`,cells,[['Koleksi ikan',()=>sheet('Koleksi ikan',fish.map(k=>`${items[k].n}: ${s.koleksi[k]?s.koleksi[k]+' ekor':'belum'}`).join('<br>'),[],[['Kembali',bag]])],['Riwayat uang',()=>sheet('Riwayat',s.log.join('<br>')||'Belum ada transaksi.',[],[['Kembali',bag]])]]);
@@ -110,6 +110,8 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
           const r=Math.random(),rare=(b==='lumut'?.22:b==='udang'?.14:.05)*(buffOn('hoki')?1.5:1),got=r<rare*.2?'arwana':r<rare?(dock?'gurame':'sidat'):dock?(b==='pelet'&&r<.6?'nila':r<.65?'lele':'mujair'):(r<.25?'gabus':b==='pelet'||r<.6?'nila':'mujair');
           add(got);s.koleksi[got]=(s.koleksi[got]??0)+1;if(r<rare)s.p4.rare++;s.fishXp+=15;s.xp+=8;end();say(`Dapat ${items[got].n}!`)}]]);
         const d=document.getElementById('dlg')!,mark=d.querySelector('b')!;
+        // tarik dihitung saat jari menyentuh, bukan saat diangkat
+        const tarik=d.querySelector<HTMLButtonElement>('button.btn')!,pull=tarik.onclick!;tarik.onpointerdown=e=>pull.call(tarik,e);
         const move=()=>{if(!d.isConnected)return;const q=((performance.now()-t0)/1300)%2;x=(q>1?2-q:q)*100;mark.style.left=x+'%';requestAnimationFrame(move)};move();
         sc.time.delayedCall(6000,()=>{const open=d.isConnected;d.remove();end();if(open)say('Terlambat ditarik.')})});
     }})));

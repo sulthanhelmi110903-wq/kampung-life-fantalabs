@@ -17,7 +17,7 @@ export function ambient(sc:Phaser.Scene,W:number,H:number,trees:[number,number][
     t+=dt;const v=sc.cameras.main.worldView,out=!indoors;
     const sunny=out&&!rain&&dark<.3,low=h>=5.5&&h<9.5?Math.min(1,(9.5-h)/2,(h-5.5)*2):h>=15.5&&h<18?Math.min(1,h-15.5,(18-h)*2):0;
     shafts.forEach((o,i)=>{const on=out&&!rain&&low>0&&Math.abs(o.x-v.centerX)<v.width&&Math.abs(o.y-(v.y+v.height/2))<v.height;o.setVisible(on);if(on)o.setAlpha(low*(.55+Math.sin(t*.5+i)*.12))});
-    shade.forEach((o,i)=>{o.x=(o.x+dt*(9+i%3*3))%(W+400);o.setVisible(sunny&&Math.abs(o.x-v.centerX)<v.width&&Math.abs(o.y-v.y)<v.height*2)});
+    shade.forEach((o,i)=>{o.x=(o.x+dt*(9+i%3*3))%(W+400);o.setVisible(sunny&&Math.abs(o.x-v.centerX)<v.width/2+470&&Math.abs(o.y-v.y-v.height/2)<v.height/2+270)});
     for(const[list,on,speed]of[[flies,sunny,26],[bugs,out&&dark>.6&&!rain,10],[motes,out&&low>0&&!rain,7]] as const)for(const p of list){
       p.o.setVisible(on);if(!on)continue;
       if(p.x<v.x-40||p.x>v.x+v.width+40||p.y<v.y-40||p.y>v.y+v.height+40){p.x=v.x+Math.random()*v.width;p.y=v.y+Math.random()*v.height}

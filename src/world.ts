@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import {tex,dab,brush,house,tree,rnd,bush} from './art';
+import {tex,dab,brush,house,tree,rnd,reseed,bush} from './art';
 import {paintGround} from './ground';
 import {paintAreas,keep} from './areas';
 import {decorate} from './details';
@@ -33,6 +33,7 @@ function bakePond(g:CanvasRenderingContext2D,sc:Phaser.Scene){
   }
 }
 export function buildWorld(sc:Phaser.Scene){
+  reseed();
   const solids:Rect[]=[];
   for(let y=0;y<H;y+=40)if((y+40<=840||y>=960)&&(y+40<=2890||y>=3010))solids.push({x:riverX(y+20)-100,y,w:200,h:40});
   const full=document.createElement('canvas');full.width=W;full.height=H;const g=full.getContext('2d')!;

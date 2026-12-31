@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import {tex,hero} from './art';
 import {DPR} from './hd';
-import {dialog} from './ui';
+import {dialog,isOpen} from './ui';
 import {zones} from './world';
 import {Save,storeSave} from './save';
 
@@ -22,28 +22,28 @@ export function makeU3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   const act=(k:Kid,id:string,run:()=>boolean)=>{if(k.did[id]===s.day)return say('Sudah dilakukan hari ini.');if(run()){k.did[id]=s.day;k.love++;storeSave(s)}};
   const kidMenu=(k:Kid)=>dialog(k.name,`${stage(k)}, umur ${age(k)} hari. Sayang ${k.love}, pintar ${k.smart}.`,[
     ['Bermain',()=>act(k,'main',()=>{say(k.name+' tertawa senang.');return true})],
-    ['Beri nasi',()=>act(k,'makan',()=>{if(!s.inv.nasi){say('Perlu 1 nasi.');return false}s.inv.nasi--;say(k.name+' makan lahap.');return true})],
+    ['Beri nasi',()=>act(k,'makan',()=>{if(!s.inv.nasi){say('Perlu 1 nasi.');return false}if(!--s.inv.nasi)delete s.inv.nasi;say(k.name+' makan lahap.');return true})],
     ...(age(k)>=14?[['Bantu PR',()=>act(k,'pr',()=>{k.smart++;say('PR selesai.');return true})] as [string,()=>void]]:[]),
     ['Tutup',()=>{}]]);
   const zone=()=>zones.findIndex(([,r])=>s.x>=r.x&&s.x<r.x+r.w&&s.y>=r.y&&s.y<r.y+r.h);
   const quest=(i:number)=>{const name=zones[i][0],k=goods[i%goods.length],n=1+i%3,pay=8000+i*1500;
     dialog('Tugas '+name,`Warga di sini butuh ${n} ${k}. Hadiah Rp${pay.toLocaleString('id-ID')}. Kamu punya ${s.inv[k]??0}.`,[
-      ['Serahkan',()=>{if((s.inv[k]??0)<n)return say('Barang belum cukup.');s.inv[k]-=n;s.money+=pay;u.done.push(name);storeSave(s);say('Tugas '+name+' selesai.')}],['Nanti',()=>{}]])};
+      ['Serahkan',()=>{if((s.inv[k]??0)<n)return say('Barang belum cukup.');s.inv[k]-=n;if(s.inv[k]<=0)delete s.inv[k];s.money+=pay;s.earned+=pay;u.done.push(name);storeSave(s);say('Tugas '+name+' selesai.')}],['Nanti',()=>{}]])};
   const btn=document.createElement('button');btn.className='btn';btn.id='ctx';document.getElementById('ui')!.append(btn);
   const tick=()=>{
     // anak pertama lahir 5 hari setelah menikah, anak kedua 20 hari kemudian
     if(s.u2.wed&&u.kids.length<2){const due=u.kids.length?u.kids[0].born+20:s.u2.wed+5;
       if(s.day>=due){const name=['Sari','Bagus'][u.kids.length];u.kids.push({name,born:s.day,love:0,smart:0,did:{}});say(name+' lahir. Selamat!');storeSave(s)}}
-    let near:Kid|undefined;
+    let near:Kid|undefined,best=70;
     u.kids.forEach((k,i)=>{
       const[x,y]=spot(k,i),key='kid'+i;
       if(!imgs[i]){tex(sc,key,96,126,c=>hero(c,0,0,i?'#2f6f8f':'#d9783a','#3b3b55','anak'),DPR);imgs[i]=sc.add.image(x,y,key).setOrigin(.5,.91)}
       imgs[i].setPosition(x,y).setDepth(y).setScale(Math.min(.75,.4+age(k)*.022)/DPR);
-      if(Math.hypot(s.x-x,s.y-y)<70)near=k;
+      const d=Math.hypot(s.x-x,s.y-y);if(d<best){best=d;near=k}
     });
     const z=zone(),open=z>=0&&!u.done.includes(zones[z][0]);
     btn.hidden=!near&&!open;btn.textContent=near?near.name:'Tugas area';
-    btn.onclick=()=>near?kidMenu(near):quest(z);
+    btn.onclick=()=>{if(!isOpen())near?kidMenu(near):quest(z)};
   };
   tick();const t=sc.time.addEvent({delay:400,loop:true,callback:tick});
   sc.events.once('shutdown',()=>{t.remove();btn.remove()});

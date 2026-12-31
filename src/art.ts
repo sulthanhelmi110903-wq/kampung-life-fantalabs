@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
 type C=CanvasRenderingContext2D;
-export const rnd=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
+let seed=7;
+export const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+/** Ulang urutan acak agar dunia sama setiap kali dibangun. */
+export const reseed=()=>{seed=7};
 /** k>1: tekstur digambar lebih rapat; gambar yang memakainya harus setScale(1/k). */
 export function tex(sc:Phaser.Scene,key:string,w:number,h:number,paint:(c:C)=>void,k=1){
   if(sc.textures.exists(key))sc.textures.remove(key);

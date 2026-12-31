@@ -43,3 +43,7 @@ Jalankan: npm ci && npm run build && npm run preview. Belum di-deploy.
 
 ## 1.9.0 (Upgrade 3, Paket D)
 Parallax segala arah, bayangan lembut menurut jam, pantulan sungai/sawah, berkas pagi, dekorasi padat. Save tidak berubah. Audit: docs/AUDIT-FANTAGAME-1.9.0.md. Belum di-deploy.
+
+## 1.10.0 (Upgrade 4 paket 1)
+Perbaikan mancing dan Kerja Sentuh, audit semua tombol, misi unik per warga. Lihat docs/AUDIT-UPGRADE4-1.10.0.md.
+Wajib sebelum deploy: npm ci && npm run build && npm run preview, lalu uji di HP (mancing dan FPS).

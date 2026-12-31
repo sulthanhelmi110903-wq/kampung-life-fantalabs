@@ -27,6 +27,7 @@ const mains:[string,string,number,(s:Save)=>[number,number]][]=[
  ['Panen Besar','Panen 5 petak lahan sendiri',50000,s=>[s.p4.harvest,5]],
  ['Festival Desa','Akrab dengan 3 warga',100000,s=>[Object.values(s.rel).filter(r=>r>=30).length,3]]];
 const achs:[string,number,(s:Save)=>boolean][]=[['Panen Pertama',5000,s=>s.p4.harvest>0],['Ikan Langka',20000,s=>s.p4.rare>0],['Warga Kaya',25000,s=>s.money+s.bank>=500000],['Sahabat Warga',30000,s=>Object.values(s.rel).some(r=>r>=70)]];
+const achHint:Record<string,string>={'Panen Pertama':'Panen 1 petak lahan sendiri.','Ikan Langka':'Pancing ikan langka (sidat, gurame, atau arwana).','Warga Kaya':'Uang dan tabungan Rp500.000.','Sahabat Warga':'Keakraban 70 dengan satu warga.'};
 export function makeP4(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void){
   const q:P4=s.p4,save=()=>storeSave(s),has=(k:string)=>s.inv[k]??0;
   const add=(k:string,n=1)=>{s.inv[k]=has(k)+n;if(s.inv[k]<=0)delete s.inv[k]};
@@ -52,14 +53,14 @@ export function makeP4(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void){
     if(m){const[v,max]=m[3](s);cells.push({label:`UTAMA: ${m[0]}<br>${m[1]} ${Math.min(v,max)}/${max}<br>${v>=max?'Klaim ':''}${rp(m[2])}`,off:v<max,fn:()=>{q.main++;pay(m[2],50,m[0]);save();say(q.main===mains.length?'Festival Desa dimulai! Sukamaju bersorak.':m[0]+' selesai.')}})}
     const[k,n]=dailies[s.day%dailies.length];
     cells.push({label:`HARIAN: setor ${items[k].n} x${n}<br>punya ${has(k)}<br>${q.daily===s.day?'selesai':rp(15000)}`,off:q.daily===s.day||has(k)<n,fn:()=>{add(k,-n);q.daily=s.day;pay(15000,20,'Quest harian');save()}});
-    for(const[who,[k,n,money]]of Object.entries(sides))cells.push({label:`${who}: ${items[k].n} x${n}<br>${q.side.includes(who)?'selesai':rp(money)+', bicara padanya'}`,off:true,fn:()=>{}});
-    for(const[a,money]of achs)cells.push({label:`${a}<br>${q.ach.includes(a)?'tercapai':'hadiah '+rp(money)}`,off:true,fn:()=>{}});
+    for(const[who,[k,n,money]]of Object.entries(sides))cells.push({label:`${who}: ${items[k].n} x${n}<br>${q.side.includes(who)?'selesai':rp(money)+', bicara padanya'}`,fn:()=>sheet(who,q.side.includes(who)?'Bantuan sudah selesai.':`Bawakan ${items[k].n} x${n} (punya ${has(k)}), lalu ajak ${who} bicara dan pilih Bantu.`,[],[['Kembali',journal]])});
+    for(const[a,money]of achs)cells.push({label:`${a}<br>${q.ach.includes(a)?'tercapai':'hadiah '+rp(money)}`,fn:()=>sheet(a,`${achHint[a]}<br>${q.ach.includes(a)?'Sudah tercapai.':'Hadiah '+rp(money)}`,[],[['Kembali',journal]])});
     sheet('Jurnal Quest',`Selesai: ${mains.slice(0,q.main).map(m=>m[0]).join(', ')||'belum ada'}`,cells,q.job?[['Lihat tugas kerja',board]]:[]);
   }
-  const relations=()=>{const known=folk.list.filter(n=>s.rel[n.name]);sheet('Relasi',known.length?'Bicara dan beri hadiah sekali sehari':'Belum kenal siapa pun. Ajak warga bicara.',known.map(n=>({label:`${n.name}<br>${n.job}<br>${level(s.rel[n.name])} ${s.rel[n.name]}/100`,off:true,fn:()=>{}})))};
+  const relations=()=>{const known=folk.list.filter(n=>s.rel[n.name]);sheet('Relasi',known.length?'Bicara dan beri hadiah sekali sehari':'Belum kenal siapa pun. Ajak warga bicara.',known.map(n=>({label:`${n.name}<br>${n.job}<br>${level(s.rel[n.name])} ${s.rel[n.name]}/100`,fn:()=>sheet(n.name,`Tempat: ${n.job}<br>${level(s.rel[n.name])} ${s.rel[n.name]}/100${s.rel[n.name]<30?', Akrab di 30':s.rel[n.name]<70?', Sahabat di 70':''}<br>${s.talked[n.name]===s.day?'Sudah disapa hari ini':'Belum disapa hari ini'} · ${q.gift[n.name]===s.day?'sudah diberi hadiah':'belum diberi hadiah'}`,[],[['Kembali',relations]])})))};
   function gift(n:string){
     if(q.gift[n]===s.day)return say('Sudah diberi hadiah hari ini.');
-    sheet('Beri hadiah',n,Object.keys(s.inv).filter(k=>items[k]&&(items[k].food||items[k].water||fish.includes(k)||['telur','susu','padi','cabai','tomat','jagung'].includes(k))).map(k=>({k,label:`${items[k].n} x${has(k)}`,fn:()=>{add(k,-1);q.gift[n]=s.day;s.rel[n]=Math.min(100,(s.rel[n]??0)+8);save();say(`${n} senang. Keakraban ${s.rel[n]}.`)}})));
+    sheet('Beri hadiah',n,Object.keys(s.inv).filter(k=>items[k]&&s.inv[k]>0&&(items[k].food||items[k].water||fish.includes(k)||['telur','susu','padi','cabai','tomat','jagung'].includes(k))).map(k=>({k,label:`${items[k].n} x${has(k)}`,fn:()=>{add(k,-1);q.gift[n]=s.day;s.rel[n]=Math.min(100,(s.rel[n]??0)+8);save();say(`${n} senang. Keakraban ${s.rel[n]}.`)}})));
   }
   function talk(n:Npc):[string,()=>void][]{
     const name=n.name,out:[string,()=>void][]=[['Beri hadiah',()=>gift(name)]],side=sides[name];

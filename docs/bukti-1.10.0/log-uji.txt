@@ -1,0 +1,402 @@
+# Log uji 1.10.0 (Chromium 844x390, Phaser TIRUAN)
+
+## Tombol dan alur
+OK|Terima misi Bu Sri|Antarkan daftar belanja ke Bu Aminah, lalu kembali ke saya.
+OK|Kembali dari info Bu Sri|
+OK|Belanja Bu Sri|Warung Bu Sri
+OK|Beri hadiah Bu Sri|
+NPC|Bu Sri|penjual Belanja | Misi | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Pak Darto (Petani)|Panen 5 padi kuning di sawah dekat sini, lalu kembali.
+OK|Kembali dari info Pak Darto (Petani)|
+OK|Beri hadiah Pak Darto (Petani)|
+NPC|Pak Darto (Petani)|Misi | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Bu Aminah|Antarkan titipan sayur ke Bu Sri, lalu kembali ke saya.
+OK|Kembali dari info Bu Aminah|
+OK|Belanja Bu Aminah|Pasar Desa
+OK|Beri hadiah Bu Aminah|
+NPC|Bu Aminah|penjual Belanja | Misi | Sampaikan titipan Bu Sri | Tanya Info | Beri hadiah | Bantu: Cabai x2 | Batal
+OK|Terima misi Pak Polisi|Jaga pos, saya mengantuk. Bawakan 1 Kopi.
+OK|Kembali dari info Pak Polisi|
+OK|Beri hadiah Pak Polisi|
+NPC|Pak Polisi|Misi | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Dimas (Siswa)|Antarkan buku tugas ke Bu Ratna (Guru), lalu kembali ke saya.
+OK|Kembali dari info Dimas (Siswa)|
+OK|Beri hadiah Dimas (Siswa)|
+NPC|Dimas (Siswa)|Misi | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Kakek Wiryo|Haus sehabis menyapu serambi. Bawakan 1 Es teh.
+OK|Kembali dari info Kakek Wiryo|
+OK|Beri hadiah Kakek Wiryo|
+NPC|Kakek Wiryo|Misi | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Bu Ratna (Guru)|Antarkan undangan rapat wali murid ke Pak Surya (Kades), lalu kembali ke saya.
+OK|Kembali dari info Bu Ratna (Guru)|
+OK|Beri hadiah Bu Ratna (Guru)|
+NPC|Bu Ratna (Guru)|Misi | Sampaikan titipan Dimas (Siswa) | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Siti|Aku mau menggambar buah mangga. Bawakan 1 Mangga.
+OK|Kembali dari info Siti|
+OK|Beri hadiah Siti|
+NPC|Siti|Misi | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Budiman|Antarkan peluit ke Agus, lalu kembali ke saya.
+OK|Kembali dari info Budiman|
+OK|Beri hadiah Budiman|
+NPC|Budiman|Misi | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Ayu|Ingin melihat ikan untuk tugas IPA. Bawakan 1 Nila.
+OK|Kembali dari info Ayu|
+OK|Beri hadiah Ayu|
+NPC|Ayu|Misi | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Pak Joko|Antarkan jadwal air ke Pak Darto (Petani), lalu kembali ke saya.
+OK|Kembali dari info Pak Joko|
+OK|Beri hadiah Pak Joko|
+NPC|Pak Joko|Misi | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Bu Wati|Mau masak bekal sawah. Bawakan 2 Telur.
+OK|Kembali dari info Bu Wati|
+OK|Beri hadiah Bu Wati|
+NPC|Bu Wati|Misi | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Mas Eko|Antarkan kunci motor ke Pak Udin, lalu kembali ke saya.
+OK|Kembali dari info Mas Eko|
+OK|Belanja Mas Eko|Bengkel Desa
+OK|Beri hadiah Mas Eko|
+NPC|Mas Eko|penjual Belanja | Misi | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Pak Slamet|Perlu besi untuk alat ban. Bawakan 1 Bijih besi.
+OK|Kembali dari info Pak Slamet|
+OK|Belanja Pak Slamet|Bengkel Desa
+OK|Beri hadiah Pak Slamet|
+NPC|Pak Slamet|penjual Belanja | Misi | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Pak Herman|Antarkan jadwal bus ke Mbak Rini, lalu kembali ke saya.
+OK|Kembali dari info Pak Herman|
+OK|Beri hadiah Pak Herman|
+NPC|Pak Herman|Misi | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Mbak Rini|Penumpang menunggu minta camilan. Bawakan 3 Gorengan.
+OK|Kembali dari info Mbak Rini|
+OK|Beri hadiah Mbak Rini|
+NPC|Mbak Rini|Misi | Sampaikan titipan Pak Herman | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Pak Udin|Antarkan helm pinjaman ke Pak Slamet, lalu kembali ke saya.
+OK|Kembali dari info Pak Udin|
+OK|Beri hadiah Pak Udin|
+NPC|Pak Udin|Misi | Sampaikan titipan Mas Eko | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Bu Endang|Cabai dagangan hampir ludes. Bawakan 4 Cabai.
+OK|Kembali dari info Bu Endang|
+OK|Belanja Bu Endang|Lapak Bumbu Bu Endang
+OK|Beri hadiah Bu Endang|
+NPC|Bu Endang|penjual Belanja | Misi | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Koh Ahong|Antarkan nota benih ke Pak Joko, lalu kembali ke saya.
+OK|Kembali dari info Koh Ahong|
+OK|Belanja Koh Ahong|Toko Tani
+OK|Beri hadiah Koh Ahong|
+NPC|Koh Ahong|penjual Belanja | Misi | Tanya Info | Beri hadiah | Bantu: Padi x3 | Batal
+OK|Terima misi Mpok Lela|Mau menggoreng singkong sore ini. Bawakan 2 Singkong.
+OK|Kembali dari info Mpok Lela|
+OK|Belanja Mpok Lela|Gorengan Mpok Lela
+OK|Beri hadiah Mpok Lela|
+NPC|Mpok Lela|penjual Belanja | Misi | Tanya Info | Beri hadiah | Hadiah ulang tahun (Rp15.000) | Batal
+OK|Terima misi Pak Surya (Kades)|Antarkan surat undangan ke Pak Polisi, lalu kembali ke saya.
+OK|Kembali dari info Pak Surya (Kades)|
+OK|Beri hadiah Pak Surya (Kades)|
+NPC|Pak Surya (Kades)|Misi | Sampaikan titipan Bu Ratna (Guru) | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Bu Lina|Suguhan tamu balai desa. Bawakan 2 Pisang.
+OK|Kembali dari info Bu Lina|
+OK|Beri hadiah Bu Lina|
+NPC|Bu Lina|Misi | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Pak Made|Antarkan kabar kandang ke Bu Yanti, lalu kembali ke saya.
+OK|Kembali dari info Pak Made|
+OK|Beri hadiah Pak Made|
+NPC|Pak Made|Misi | Tanya Info | Beri hadiah | Bantu: Pakan ternak x2 | Batal
+OK|Terima misi Mbak Tini|Bebek minta gabah. Bawakan 2 Padi.
+OK|Kembali dari info Mbak Tini|
+OK|Beri hadiah Mbak Tini|
+NPC|Mbak Tini|Misi | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Pak Karjo|Antarkan contoh panen ke Bu Aminah, lalu kembali ke saya.
+OK|Kembali dari info Pak Karjo|
+OK|Beri hadiah Pak Karjo|
+NPC|Pak Karjo|Misi | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Bu Yanti|Pohon mangga perlu pupuk. Bawakan 1 Pupuk.
+OK|Kembali dari info Bu Yanti|
+OK|Beri hadiah Bu Yanti|
+NPC|Bu Yanti|Misi | Sampaikan titipan Pak Made | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Pak Anwar (Nelayan)|Antarkan pesanan kail ke Koh Ahong, lalu kembali ke saya.
+OK|Kembali dari info Pak Anwar (Nelayan)|
+OK|Belanja Pak Anwar (Nelayan)|Toko Ikan
+OK|Beri hadiah Pak Anwar (Nelayan)|
+NPC|Pak Anwar (Nelayan)|penjual Belanja | Misi | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Bang Rudi|Umpan saya habis. Bawakan 4 Umpan cacing.
+OK|Kembali dari info Bang Rudi|
+OK|Belanja Bang Rudi|Toko Ikan
+OK|Beri hadiah Bang Rudi|
+NPC|Bang Rudi|penjual Belanja | Misi | Tanya Info | Beri hadiah | Bantu: Umpan cacing x3 | Batal
+OK|Terima misi Mbah Karto|Antarkan daun obat ke Nenek Ijah, lalu kembali ke saya.
+OK|Kembali dari info Mbah Karto|
+OK|Beri hadiah Mbah Karto|
+NPC|Mbah Karto|Misi | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Nenek Ijah|Ingin buah manis. Bawakan 2 Pisang.
+OK|Kembali dari info Nenek Ijah|
+OK|Beri hadiah Nenek Ijah|
+NPC|Nenek Ijah|Misi | Sampaikan titipan Mbah Karto | Tanya Info | Beri hadiah | Bantu: Nasi bungkus x1 | Batal
+OK|Terima misi Agus|Antarkan pesanan minum ke Bu Dewi, lalu kembali ke saya.
+OK|Kembali dari info Agus|
+OK|Beri hadiah Agus|
+NPC|Agus|Misi | Sampaikan titipan Budiman | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Fajar|Lapar setelah latihan tendangan. Bawakan 1 Nasi bungkus.
+OK|Kembali dari info Fajar|
+OK|Beri hadiah Fajar|
+NPC|Fajar|Misi | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Bayu|Antarkan sepatu yang tertinggal ke Fajar, lalu kembali ke saya.
+OK|Kembali dari info Bayu|
+OK|Beri hadiah Bayu|
+NPC|Bayu|Misi | Tanya Info | Beri hadiah | Batal
+OK|Terima misi Bu Dewi|Gelas es teh untuk pelanggan kurang. Bawakan 2 Es teh.
+OK|Kembali dari info Bu Dewi|
+OK|Belanja Bu Dewi|Warung Bu Sri
+OK|Beri hadiah Bu Dewi|
+NPC|Bu Dewi|penjual Belanja | Misi | Sampaikan titipan Agus | Tanya Info | Beri hadiah | Batal
+OK|34 info khas berbeda|[]
+OK|34 misi berbeda|[]
+OK|Belanja hanya 10 penjual|
+OK|Tas|7
+OK|Koleksi ikan|
+OK|Riwayat uang|
+OK|Jurnal Quest|
+OK|Jurnal: sel info bisa diketuk|0/11 mati
+OK|Relasi: warga bisa diketuk|0 mati
+OK|Relasi detail|Bu Sri
+OK|Milik > Garasi|Garasi
+OK|Milik > Properti|Properti
+OK|Milik > Bangun|Bangun
+OK|Milik > Bisnis|Bisnis
+OK|Desa|
+OK|Reputasi|
+OK|Jurnal Cerita|
+OK|Cabang Usaha|
+OK|Buka cabang|
+OK|Tambah karyawan|
+OK|Kerja Panen penanda bergerak|lebar 522px, geser 224px
+OK|Kerja Panen dibayar|+7500 Panen Ritme: 5/5, Rp7.500
+OK|Kerja Mancing penanda bergerak|lebar 522px, geser 280px
+OK|Kerja Mancing dibayar|+10000 Mancing: 5/5, Rp10.000
+OK|Kerja Masak dibayar|+7500 Masak: 5/5, Rp7.500
+OK|Kerja Bengkel dibayar|+7500 Bengkel Baut: 5/5, Rp7.500
+OK|Kerja Warung dibayar|+7500 Layani Antrean: 5/5, Rp7.500
+OK|Menu jeda|
+OK|Tombol ctx tidak merusak Jeda|Jeda
+OK|Tombol evb tidak merusak Jeda|Jeda
+OK|Statistik|
+OK|Pengaturan|
+OK|Setelan Suara|Suara: Nyala
+OK|Setelan Grafis|Grafis: Hemat
+OK|Setelan Partikel|Partikel: Mati
+OK|Setelan Kamera|Kamera: Dekat
+OK|Setelan Mesin|Mesin gambar (muat ulang): WebGL
+OK|Setelan Penghitung|Penghitung FPS: Nyala
+OK|Foto mode|
+OK|Ganti bingkai|
+OK|Simpan gambar|
+OK|Simpan slot|
+OK|Muat slot (batal)|
+OK|Lanjut|
+OK|Toko warung beli|Warung Bu Sri -3000
+OK|Toko pasar beli|Pasar Desa -8000
+OK|Toko bumbu beli|Lapak Bumbu Bu Endang -8000
+OK|Toko gorengan beli|Gorengan Mpok Lela -2000
+OK|Toko tani beli|Toko Tani -3000
+OK|Toko bengkel beli|Bengkel Desa -35000
+OK|Toko ikan beli|Toko Ikan -30000
+OK|Toko pakaian|
+OK|Ganti baju|
+OK|Tab celana|
+OK|Tab rambut|
+OK|Servis alat|
+OK|Tempat Sumur|Minum dan isi penyiram.
+OK|Tempat Balai|Balai Desa  Mau apa?  Papan Kerja Koperasi Tutup
+OK|Tabung|
+OK|Tarik|
+OK|Papan Kerja tugas 0|+30000
+OK|Papan Kerja tugas 1|+22000
+OK|Papan Kerja tugas 2|+25000
+OK|Papan Kerja tugas 3|+28000
+OK|Papan Kerja tugas 4|+18000
+OK|Papan Kerja tugas 5|+24000
+OK|Papan Kerja tugas 6|+20000
+OK|Ambil batu|Dapat Batu.
+OK|Ambil besi|Dapat Bijih besi.
+OK|Ambil emas|Dapat Bijih emas.
+OK|Ambil pisang|Dapat Pisang x3.
+OK|Ambil mangga|Dapat Mangga x3.
+OK|Cangkul|Tanah dicangkul.
+OK|Tanam|
+OK|Siram|Disiram.
+OK|Pupuk|Dipupuk. Tumbuh lebih cepat.
+OK|Panen|Achievement: Panen Pertama! +Rp5.000
+OK|Resep Nasi goreng|
+OK|Resep Pepes|
+OK|Resep Kolak|
+OK|Resep Rujak|
+OK|Bakar ikan|
+OK|Tidur|2
+OK|Peternakan dibuka|
+OK|Beli ayam|
+OK|Beli bebek|
+OK|Beli kambing|
+OK|Beli sapi|
+OK|Beri pakan|
+OK|Ambil telur|
+OK|Dealer|Dealer Terminal
+OK|Beli Sepeda|
+OK|Beli Motor bebek|
+OK|Beli Motor matic|
+OK|Beli Mobil|
+OK|Naik kendaraan|Turun: tekan Aksi / E
+OK|Klakson|
+OK|Turun|
+OK|Garasi: tidak ada sel mati|
+OK|Garasi ketuk jauh memberi pesan|Bawa ke dekat Bengkel untuk isi bensin.
+OK|Isi bensin|
+OK|Properti Tanah kosong|
+OK|Properti Beli Rumah kayu|
+OK|Properti Teras|
+OK|Properti Dapur|
+OK|Properti Kamar|
+OK|Properti Cat atap|
+OK|Properti Cat dinding|
+OK|Properti Naik ke Rumah tembok|
+OK|Properti Naik ke Rumah gedong|
+OK|Bangun Kandang ayam|
+OK|Bangun Kandang sapi|
+OK|Bangun Petak tani|
+OK|Bangun Pagar|
+OK|Bangun Saung|
+OK|Bangun Sumur|
+OK|Bangun Warung sendiri|
+OK|Titip barang warung|
+OK|Buka warung|
+OK|Ambil stok|
+OK|Keuangan|
+OK|Pohon tetap setelah muat ulang|
+OK|Tugas Permukiman|Tugas Permukiman selesai.
+OK|Tugas Sawah|Tugas Sawah selesai.
+OK|Tugas Perkebunan|Tugas Perkebunan selesai.
+OK|Tugas Area Pemancingan|Tugas Area Pemancingan selesai.
+OK|Tugas Hutan & Bukit|Tugas Hutan & Bukit selesai.
+OK|Tugas Pasar Tradisional|Tugas Pasar Tradisional selesai.
+OK|Tugas Peternakan|Tugas Peternakan selesai.
+OK|Tugas Terminal|Tugas Terminal selesai.
+OK|Tugas Sekolah|Tugas Sekolah selesai.
+OK|Tugas Lapangan Bola|Tugas Lapangan Bola selesai.
+OK|Tugas Balai Desa|Tugas Balai Desa selesai.
+OK|Tas tanpa stok 0|{"cangkul":1,"penyiram":1,"cacing":3,"b_padi":3,"gorengan":1,"pancing":1,"batu":1,"besi":1,"emas":1,"pisang":2,"mangga":2,"b_cabai":2,"padi":2,"nila":2,"lele":1
+OK|Festival hadiah|Acara hari ini: Warga sakit
+OK|Anak lahir|
+OK|Menu anak|Sari
+OK|Bermain dengan anak|
+OK|Adopsi|Adopsi Peliharaan
+OK|Kucing ikut|
+OK|Elus|
+OK|Acara hari 12|Hujan berkah 
+OK|Acara hari 13|Pasar ramai 
+OK|Acara hari 14|Warga sakit 
+OK|Acara hari 15|Hewan lepas 
+ERR []
+total 257 OK 0 GAGAL
+
+## Misi 34 warga, relasi, pintu, interior
+OK|Misi selesai Bu Sri|Misi selesai! +Rp10.000
+OK|Misi selesai Bu Aminah|Misi selesai! +Rp9.000
+OK|Misi selesai Pak Polisi|Misi selesai! +Rp10.000
+OK|Misi selesai Dimas (Siswa)|Misi selesai! +Rp11.000
+OK|Misi selesai Kakek Wiryo|Misi selesai! +Rp8.500
+OK|Misi selesai Bu Ratna (Guru)|Misi selesai! +Rp11.000
+OK|Misi selesai Siti|Misi selesai! +Rp10.000
+OK|Misi selesai Budiman|Misi selesai! +Rp11.000
+OK|Misi selesai Ayu|Misi selesai! +Rp16.000
+OK|Misi selesai Pak Joko|Misi selesai! +Rp10.000
+OK|Misi selesai Bu Wati|Misi selesai! +Rp13.000
+OK|Misi selesai Mas Eko|Misi selesai! +Rp11.000
+OK|Misi selesai Pak Slamet|Misi selesai! +Rp13.000
+OK|Misi selesai Pak Herman|Misi selesai! +Rp8.000
+OK|Misi selesai Mbak Rini|Misi selesai! +Rp13.000
+OK|Misi selesai Pak Udin|Misi selesai! +Rp8.000
+OK|Misi selesai Bu Endang|Misi selesai! +Rp34.000
+OK|Misi selesai Koh Ahong|Misi selesai! +Rp8.000
+OK|Misi selesai Mpok Lela|Misi selesai! +Rp16.000
+OK|Misi selesai Pak Surya (Kades)|Misi selesai! +Rp9.000
+OK|Misi selesai Bu Lina|Misi selesai! +Rp13.000
+OK|Misi selesai Pak Made|Misi selesai! +Rp10.000
+OK|Misi selesai Mbak Tini|Misi selesai! +Rp16.000
+OK|Misi selesai Pak Karjo|Misi selesai! +Rp9.000
+OK|Misi selesai Bu Yanti|Misi selesai! +Rp11.500
+OK|Misi selesai Pak Anwar (Nelayan)|Misi selesai! +Rp9.000
+OK|Misi selesai Bang Rudi|Misi selesai! +Rp10.000
+OK|Misi selesai Mbah Karto|Misi selesai! +Rp9.000
+OK|Misi selesai Nenek Ijah|Misi selesai! +Rp13.000
+OK|Misi selesai Agus|Misi selesai! +Rp8.000
+OK|Misi selesai Fajar|Misi selesai! +Rp16.000
+OK|Misi selesai Bayu|Misi selesai! +Rp8.000
+OK|Misi selesai Bu Dewi|Misi selesai! +Rp13.000
+OK|Panen 5 padi Pak Darto|5 Padi dipanen (5/5).
+OK|Misi selesai Pak Darto|Misi selesai! +Rp25.000
+OK|Bantu Bu Aminah|
+OK|Bantu Koh Ahong|
+OK|Bantu Pak Made|
+OK|Bantu Nenek Ijah|
+OK|Bantu Bang Rudi|
+OK|Hadiah menambah relasi|
+OK|Hadiah ulang tahun|
+OK|Pacaran|
+OK|Lamar|
+OK|Masuk rumah|rumah
+OK|rumah Tidur|Istirahat
+OK|rumah Buka Tas|Tas
+OK|rumah Masak|Dapur
+OK|Keluar rumah|
+OK|Masuk warung|warung
+OK|warung Belanja|Warung Bu Sri
+OK|Keluar warung|
+OK|Masuk balai|balai
+OK|balai Papan Kerja|Papan Kerja
+OK|balai Koperasi|Bu Lina
+OK|Keluar balai|
+OK|Masuk sekolah|sekolah
+OK|sekolah Baca papan tulis|Hari ini: gotong royong menjaga sungai tetap bersih.
+OK|Keluar sekolah|
+OK|Masuk bengkel|bengkel
+OK|bengkel Alat bengkel|Bengkel Desa
+OK|Keluar bengkel|
+OK|Masuk toko|toko
+OK|toko Belanja|Toko Tani
+OK|Keluar toko|
+OK|Masuk warga0|warga0
+OK|Keluar warga0|
+OK|Masuk warga1|warga1
+OK|Keluar warga1|
+OK|Masuk warga2|warga2
+OK|Keluar warga2|
+OK|Masuk warga3|warga3
+OK|Keluar warga3|
+OK|Masuk warga4|warga4
+OK|Keluar warga4|
+OK|Masuk warga5|warga5
+OK|Keluar warga5|
+OK|Masuk warga6|warga6
+OK|Keluar warga6|
+OK|Masuk warga7|warga7
+OK|Keluar warga7|
+ERR []
+total 81 OK 0 GAGAL
+
+## Aksi tambahan
+OK|Jual di pasar|+4944
+OK|Makan dari Tas|49.984004
+OK|Buang 1|
+OK|Batalkan tugas|
+OK|Tugas sekali sehari|
+OK|Klaim quest harian|
+OK|Klaim quest utama|
+OK|Klaim bab cerita|
+OK|Laporan cabang harian|Laporan 1 hari: omzet Rp90.000, gaji Rp40.000, laba Rp50.000.
+OK|Jual hewan|
+OK|Anak kedua lahir|
+OK|Anak: beri nasi|
+OK|Anak: bantu PR|
+OK|Peliharaan: beri makan|
+OK|Uang 0: tombol beli nonaktif|
+OK|Menu utama|
+OK|Lanjutkan memuat save|1000
+ERR []
+total 17 OK 0 GAGAL
