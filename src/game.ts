@@ -35,6 +35,7 @@ import {makeUsaha2,KOS,KOLAM,PABRIK} from './usaha2';
 import {makeUsaha3,PMC} from './usaha3';
 import {makeKota,KOTA,BUS_DESA,BUS_KOTA} from './kota';
 import {makeDesa2} from './desa2';
+import {makeMabar} from './mabar';
 interface Actor{img:Phaser.GameObjects.Image;key:string;x:number;y:number;t:number;range:number;bx:number;name?:string}
 export class Game extends Phaser.Scene{
   private s!:Save;private p!:Phaser.GameObjects.Image;private solids:Rect[]=[];
@@ -42,7 +43,7 @@ export class Game extends Phaser.Scene{
   private actors:Actor[]=[];private gold:Phaser.GameObjects.Image[]=[];private rain!:Phaser.GameObjects.Particles.ParticleEmitter;private cloud!:Phaser.GameObjects.Rectangle;private weather=0;private weatherT=45;private map!:CanvasRenderingContext2D;private dot=0;
   private mist:Phaser.GameObjects.Image[]=[];private dust!:Phaser.GameObjects.Particles.ParticleEmitter;
   private folk!:Folk;private u2!:ReturnType<typeof makeU2>;private p3!:ReturnType<typeof makeP3>;private p4!:ReturnType<typeof makeP4>;private p5!:ReturnType<typeof makeP5>;private fx?:ReturnType<typeof makeFx>;private sky!:(dt:number,h:number,w:number)=>number;private statics:Phaser.GameObjects.Image[]=[];private cullT=0;
-  private rooms!:ReturnType<typeof makeRooms>;private room?:Room;private rp={x:0,y:0};private fit=()=>{};private guests=new Map<Npc,Phaser.GameObjects.Image>();private guestAt=new Map<Npc,{x:number;y:number;tx:number;ty:number;wait:number;t:number;dir:number}>();private amb?:ReturnType<typeof ambient>;private horizon!:ReturnType<typeof makeHorizon>;private water?:ReturnType<typeof makeWater>;private debug?:()=>void;private hidup!:ReturnType<typeof makeHidup>;private usaha!:ReturnType<typeof makeUsaha>;private usaha2!:ReturnType<typeof makeUsaha2>;private usaha3!:ReturnType<typeof makeUsaha3>;private kota!:ReturnType<typeof makeKota>;private desa2!:ReturnType<typeof makeDesa2>;private d4?:ReturnType<typeof makeD4>;private feet:Foot[]=[];
+  private rooms!:ReturnType<typeof makeRooms>;private room?:Room;private rp={x:0,y:0};private fit=()=>{};private guests=new Map<Npc,Phaser.GameObjects.Image>();private guestAt=new Map<Npc,{x:number;y:number;tx:number;ty:number;wait:number;t:number;dir:number}>();private amb?:ReturnType<typeof ambient>;private horizon!:ReturnType<typeof makeHorizon>;private water?:ReturnType<typeof makeWater>;private debug?:()=>void;private hidup!:ReturnType<typeof makeHidup>;private usaha!:ReturnType<typeof makeUsaha>;private usaha2!:ReturnType<typeof makeUsaha2>;private usaha3!:ReturnType<typeof makeUsaha3>;private kota!:ReturnType<typeof makeKota>;private desa2!:ReturnType<typeof makeDesa2>;private mabar!:ReturnType<typeof makeMabar>;private d4?:ReturnType<typeof makeD4>;private feet:Foot[]=[];
   private sitting?:{x:number;y:number};private bangunBtn?:HTMLElement;private miniZoom=1;private sleepDay=0;private sleepGuide=false;private work=0;private dir=0;private t=0;private saveT=0;private birdT=3;private tired=false;private foot=0;private toastT=0;
   private hudText='';private topText='';private cfg=loadSettings();private hud!:HTMLElement;private toast!:HTMLElement;
   constructor(){super('game')}
@@ -92,7 +93,7 @@ export class Game extends Phaser.Scene{
       const vw=Math.max(RW,this.scale.width/cam.zoom),vh=Math.max(RH,this.scale.height/cam.zoom);cam.setBounds((RW-vw)/2,RY+(RH-vh)/2,vw,vh)};this.fit=fit;
     fit();this.scale.on('resize',fit);
     const ui=document.getElementById('ui')!;
-    ui.innerHTML='<canvas class="face" width="60" height="60"></canvas><div class="hud"></div><div class="top"></div><div class="toast"></div><canvas class="mini" width="130" height="130"></canvas><button class="btn mz" id="mzin" aria-label="Perbesar minimap">+</button><button class="btn mz" id="mzout" aria-label="Perkecil minimap">−</button><button class="btn round" id="bag">Tas</button><button class="btn" id="menu">Menu</button>';
+    ui.innerHTML='<canvas class="face" width="60" height="60"></canvas><div class="hud"></div><div class="top"></div><div class="toast"></div><canvas class="mini" width="130" height="130"></canvas><button class="btn mz" id="mzin" aria-label="Perbesar minimap">+</button><button class="btn mz" id="mzout" aria-label="Perkecil minimap">−</button><button class="btn round" id="bag">Tas</button><button class="btn" id="menu">Menu</button><button class="btn" id="mabar">Mabar</button>';
     this.hud=ui.querySelector('.hud')!;ui.querySelector<HTMLCanvasElement>('.face')!.getContext('2d')!.drawImage(this.textures.get('p00').getSourceImage() as HTMLCanvasElement,18*DPR,0,60*DPR,60*DPR,0,0,60,60);this.toast=ui.querySelector('.toast')!;
     touchControls(ui);input.act=false;
     const bangun=document.createElement('button');bangun.className='btn';bangun.id='bangun';bangun.textContent='Bangun';bangun.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:64px;width:auto;margin:0;padding:12px 34px;display:none;background:#8a5a30;z-index:6';bangun.onclick=()=>this.stand();ui.append(bangun);this.bangunBtn=bangun;
@@ -121,6 +122,11 @@ export class Game extends Phaser.Scene{
       this.say(keKota?'Sampai di Kota Besar. Mal 2 lantai, bank, kampus, stasiun, dan taman danau menanti.':'Sampai kembali di Desa Sukamaju.');storeSave(s)});
     if(this.s.usaha.kota){this.unstick(this.s);this.p.setPosition(this.s.x,this.s.y)}
     this.desa2=makeDesa2(this,this.s,t=>this.say(t));
+    this.mabar=makeMabar(this,this.s,t=>this.say(t),
+      ()=>this.folk.list.map(n=>({name:n.name,x:Math.round(n.x),y:Math.round(n.y),room:n.room||''})),
+      list=>{for(const q of list){const n=this.folk.list.find(v=>v.name===q.name);if(n&&!this.room){n.x=q.x;n.y=q.y}}});
+    ui.querySelector<HTMLElement>('#mabar')!.onclick=()=>{input.x=input.y=0;input.run=false;this.mabar.panel()};
+    this.events.once('shutdown',()=>this.mabar.disconnect(false));
     makeU3(this,this.s,t=>this.say(t));
     makeU4(this,this.s,t=>this.say(t));
     if(!this.s.guide){this.s.guide=1;dialog('Cara bermain','Joystick bergerak, Lari berlari, Aksi (atau E) berinteraksi sesuai tempat.<br>Cangkul, tanam, siram, panen di sawah. Belanja di warung dan toko. Tidur di rumah. Saung untuk duduk istirahat dan neduh hujan.<br>Balai Desa: papan kerja. Jurnal: quest. Relasi: warga. Milik: kendaraan, properti, bangun, bisnis.<br>Menu: jeda, pengaturan, simpan.',[['Mulai',()=>{}]])}
@@ -245,6 +251,7 @@ export class Game extends Phaser.Scene{
       this.d4(dt,h,dark,this.weather,!!this.room,this.p,f);
     }
     this.drawHud(dt,h,dark);
+    this.mabar?.tick(dt,this.dir,this.t?1+Math.floor(this.t)%WALK:0);
   }
   private startSit(x:number,y:number){
     if(this.s.p5.ride>=0)return this.say('Turun dari kendaraan dulu untuk duduk di saung.');
@@ -425,6 +432,8 @@ export class Game extends Phaser.Scene{
       else{const p=this.npcPos(g);if(p)out.push({x:p[0],y:p[1],ch:M.ready(s,g,this.job(g))?'?':'…',col:M.ready(s,g,this.job(g))?'#8fd16a':'#ffffff'})}}
     if(s.quest===1&&s.padi<5)out.push({x:700,y:1130,ch:'…',col:'#e8c33c'});
     if(this.sleepGuide||s.minutes>=1320){const p=this.sleepSpot();out.push({x:p[0],y:p[1],ch:'Z',col:'#b9a2ff'})}
+    if(this.mabar?.active()){for(const p of this.mabar.players())if(p.name!==s.name)out.push({x:p.x,y:p.y,ch:'M',col:'#7fd16a'});
+      const e=this.mabar.event();if(e)out.push({x:e.x,y:e.y,ch:'★',col:'#ffd23f'})}
     return out;
   }
   private sleepSpot():[number,number]{return this.s.usaha.kota?[5580,960]:this.s.p5.house>0?[2290,2270]:[420,1380]}

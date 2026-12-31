@@ -1,0 +1,48 @@
+/* Premium Kampung Life: kayu ukir + daun + kunyit + krem kertas.
+   Alasan: identitas desa Indonesia, bukan glass/neon generik. ENERGY 2 RHYTHM 2 MOTION 2. */
+:root{--kayu:#3a2412;--kayu2:#6b4526;--emas:#d9a441;--krem:#fff3d6;--daun:#4f7d2e;--daun2:#79a83f;--bata:#b4452f;--tinta:#2a190b}
+button,.btn,.cell{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
+.btn{position:relative;border:2px solid #e8c37a;border-radius:13px;color:#fff8e6;background:linear-gradient(180deg,#8a5a2e,#5d3a1c);box-shadow:0 4px 0 #241305,inset 0 1px #ffe9bd88,inset 0 -8px 14px #0003;font-weight:800;letter-spacing:.1px;transition:transform .12s,filter .12s,box-shadow .12s}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #241305,inset 0 1px #ffe9bd66}
+.btn:disabled{cursor:not-allowed;filter:grayscale(.55);opacity:.48}
+.panel,#dlg{background:repeating-linear-gradient(91deg,#0000 0 34px,#00000012 34px 36px),linear-gradient(180deg,#7a5030f7,#3a2412f7);border:3px solid var(--emas);border-radius:20px;box-shadow:0 12px 34px #0009,inset 0 0 0 2px #2a190b,inset 0 1px #ffe9bd55;color:var(--krem);scrollbar-color:#d9a441 #2a190b}
+.panel h1,.panel h2,.panel h3{color:#ffe7a8;text-shadow:0 2px 0 #2a190b;letter-spacing:.2px}
+.panel p{line-height:1.45}
+.panel .btn{min-height:44px;background:linear-gradient(180deg,#c9822f,#8a4d16);box-shadow:0 4px 0 #3a1d05,inset 0 1px #ffe9bd99}
+.panel .btn:nth-of-type(odd){background:linear-gradient(180deg,#7fae45,#47702a);box-shadow:0 4px 0 #213d12,inset 0 1px #eaffc488}
+input,select,textarea{box-sizing:border-box;border:2px solid #c99a58;border-radius:11px;background:#fff6df;color:var(--tinta);padding:10px 12px;font:inherit;font-weight:700;box-shadow:inset 0 2px 5px #8a5a3033}
+label{font-weight:800;color:#ffe7a8}
+.hud,.top{background:linear-gradient(180deg,#4a2f18e8,#2a190be8)!important;border:2px solid #d9a441;border-radius:15px;box-shadow:0 6px 18px #0007,inset 0 1px #ffe9bd55!important;color:#fff3d6}
+.face{border:3px solid var(--emas);box-shadow:0 5px 14px #0008;background:radial-gradient(circle at 50% 35%,#fff6df,#e8cf93)}
+.mini{border:3px solid var(--emas);box-shadow:0 7px 20px #0008,inset 0 0 0 3px #2a190b;background:#4f7c30}
+.toast{left:50%;transform:translateX(-50%);width:auto;max-width:min(620px,72vw);bottom:18%;padding:7px 14px;border-radius:999px;background:#2a190bd9;border:1px solid #d9a44188;color:#fff3d6;font-weight:800;text-shadow:none}
+.toast:empty{display:none}
+#menu,#mabar,#hidup,#desa,#ctx,#evb,#petb{min-height:38px;padding:7px 14px;border-radius:999px}
+#mabar{position:absolute;pointer-events:auto;width:auto;margin:0;left:calc(10px + env(safe-area-inset-left));top:118px;font-size:12px;background:linear-gradient(180deg,#7fae45,#47702a);z-index:4}
+.btn.round,.mz{position:absolute}
+.btn.round{border:3px solid #f3d9a4;box-shadow:0 5px 0 #241305,0 10px 20px #0007,inset 0 1px #fff8!important}
+#p4nav{gap:7px;padding:6px;border-radius:17px;background:#2a190bb8;border:1px solid #d9a44166;box-shadow:0 8px 22px #0007}
+#p4nav .btn{min-height:42px;border-radius:11px;background:linear-gradient(180deg,#7a5030,#422a16)}
+.cell{border:2px solid #d9a441;border-radius:14px;background:radial-gradient(circle at 50% 12%,#8a5f36,#2f1d0e);box-shadow:inset 0 1px #ffe9bd55,0 3px 0 #1c0f04;transition:transform .12s,filter .12s}
+.cell:hover{filter:brightness(1.12)}.cell:active{transform:translateY(2px)}
+.logo{background:repeating-linear-gradient(4deg,#8a5a30 0 9px,#9c6a39 9px 15px),#8a5a30;border:4px solid #4d2f17;border-radius:20px;box-shadow:0 7px 0 #2a190b,0 16px 34px #0008,inset 0 1px #ffe9bd88}
+.logo h1{letter-spacing:.5px}
+.menu-sub{width:100%;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:2px 0 6px}
+.menu-sub span{padding:4px 9px;border-radius:999px;background:#2a190bcc;border:1px solid #d9a44177;color:#ffe7a8;font-size:11px;font-weight:800}
+.creator-grid{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:left}
+.creator-grid label{display:flex;flex-direction:column;gap:4px}
+.creator-grid input,.creator-grid select{width:100%;margin:0}
+.mabar-box{width:100%;text-align:left}
+.mabar-box label{display:block;margin:7px 0}
+.mabar-box input,.mabar-box textarea{width:100%;margin-top:4px}
+.mabar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px;width:100%}
+.mabar-grid .btn{width:100%}
+.mabar-chat{max-height:118px;overflow:auto;padding:9px 11px;border-radius:13px;background:#fff3d6;color:#2a190b;border:2px solid #c99a58;line-height:1.45}
+.mabar-players{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.mabar-chip{padding:4px 9px;border-radius:999px;background:#47702a;color:#fff8e6;border:1px solid #cde6a0;font-size:12px;font-weight:800}
+details{margin-top:10px;padding:9px;border:1px solid #d9a44177;border-radius:13px;background:#2a190b66}
+summary{cursor:pointer;font-weight:900;color:#ffe7a8}
+@media(max-height:430px){#mabar{top:112px}.panel .btn{min-height:40px}.toast{bottom:15%}}
+@media(prefers-reduced-motion:reduce){.btn,.cell{transition:none}.cld,.tree{animation:none}}
