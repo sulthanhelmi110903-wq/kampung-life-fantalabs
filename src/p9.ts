@@ -3,12 +3,12 @@ import Phaser from 'phaser';
 import {tex,hero,dab} from './art';
 import {dialog,isOpen,close} from './ui';
 import {items} from './items';
+import {play as sfx} from './audio';
 import {festival} from './kalender';
-import {loadSettings,storeSave,Save} from './save';
+import {storeSave,Save} from './save';
 import {DPR} from './hd';
 import {RY,RW,RH} from './interior';
 import type {Folk} from './npc';
-const sfx=(n:string)=>{const c=loadSettings();if(!c.sound)return;const a=new Audio(`sfx-${n}.wav`);a.volume=c.vs;void a.play().catch(()=>{})};
 const WELL=[2900,2500] as const,BENGKEL=[1280,2265] as const;
 const PIECES:[number,number,string][]=[
  [1360,520,'Di balik peti warung: "Kakek Wiryo menyimpan tabungan desa saat paceklik."'],
@@ -54,7 +54,7 @@ export function makeP9(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,at:
   }
   function events(){
     const f=festival(s.day),m=s.day%30,next=(d:number)=>(d-m+30)%30;
-    dialog('Acara Desa',f?`Hari ini: ${f}`:`Panen Raya ${next(10)} hari lagi · 17an ${next(17)} hari lagi · Pasar Malam ${next(25)} hari lagi`,[
+    dialog('Festival',f?`Hari ini: ${f}`:`Panen Raya ${next(10)} hari lagi · 17an ${next(17)} hari lagi · Pasar Malam ${next(25)} hari lagi`,[
       ...(m===17?[['Balap karung',()=>game('Balap karung','gantian',40000)],['Makan kerupuk',()=>game('Makan kerupuk','pas',30000)]] as [string,()=>void][]:[]),
       ...(m===25?[['Bianglala Rp5.000',wheel],['Lempar gelang',()=>game('Lempar gelang','pas',25000)]] as [string,()=>void][]:[]),
       ...(m===10?[['Lomba panen',()=>game('Lomba panen','cepat',50000)]] as [string,()=>void][]:[]),ok('Tutup')]);
@@ -77,7 +77,7 @@ export function makeP9(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,at:
   }
   // ---- tombol
   const nav=document.createElement('button');nav.className='btn';nav.textContent='Jelajah';
-  nav.onclick=()=>{if(!isOpen())dialog('Jelajah','Pilih',[['Kendaraan',vehicle],['Acara desa',events],['Sumur tua',story],...(at().room==='rumah'?[['Atur rumah',house] as [string,()=>void]]:[]),ok('Tutup')])};
+  nav.onclick=()=>{if(!isOpen())dialog('Jelajah','Pilih',[['Kendaraan',vehicle],['Festival',events],['Sumur tua',story],...(at().room==='rumah'?[['Atur rumah',house] as [string,()=>void]]:[]),ok('Tutup')])};
   document.getElementById('p4nav')!.append(nav);
   const act=document.createElement('button');act.className='btn';act.id='act9';act.hidden=true;ui.append(act);
   if(!sc.textures.exists('ikan9'))tex(sc,'ikan9',20,10,c=>{dab(c,8,5,8,4,'#ffffff');dab(c,17,5,3,4,'#ffffff')});
@@ -101,7 +101,7 @@ export function makeP9(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,at:
     const dig=!q.treasure&&pieces()===4&&near(WELL[0],WELL[1],110);
     act.hidden=isOpen()||!(i>=0||dig||near(WELL[0],WELL[1],90));
     act.textContent=i>=0?'Sobekan peta !':dig?'Gali harta':'Sumur tua';
-    act.onclick=()=>{if(i>=0){q.map|=1<<i;save();sfx('peta');dialog('Sobekan Peta',`${PIECES[i][2]}<br>${pieces()}/4`,[ok('Simpan')])}
+    act.onclick=()=>{if(isOpen())return;if(i>=0){q.map|=1<<i;save();sfx('peta');dialog('Sobekan Peta',`${PIECES[i][2]}<br>${pieces()}/4`,[ok('Simpan')])}
       else if(dig){q.treasure=1;pay(250000);s.inv.emas=(s.inv.emas??0)+2;save();sfx('menang');dialog('Harta Karun',`Peti Kakek Wiryo: ${rp(250000)} dan 2 bijih emas.`,[ok('Ambil')])}else story()};
   };
   sc.events.on('update',update);sc.events.once('shutdown',()=>{sc.events.off('update',update);act.remove()});

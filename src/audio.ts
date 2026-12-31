@@ -1,5 +1,9 @@
 import {loadSettings} from './save';
 type Bus='m'|'a'|'s'|'u';
+const clips:Record<string,AudioBuffer>={};
+export function play(n:string,out:Bus='s'){
+  const b=clips[n];if(!ctx||!b)return;const s=ctx.createBufferSource();s.buffer=b;s.connect(bus[out]);s.start();
+}
 let ctx:AudioContext|undefined,noise:AudioBuffer,river:GainNode,wind:GainNode,beat=0;
 const bus={} as Record<Bus,GainNode>;
 export function volumes(){
@@ -14,13 +18,14 @@ export const unlock=()=>{
   if(!ctx){
     ctx=new AudioContext();const lim=ctx.createDynamicsCompressor();lim.connect(ctx.destination);
     for(const k of['m','a','s','u'] as Bus[])(bus[k]=ctx.createGain()).connect(lim);
+    for(const n of['peta','menang','mogok','ketuk','taruh','air'])void fetch(`sfx-${n}.wav`).then(r=>r.arrayBuffer()).then(a=>ctx!.decodeAudioData(a)).then(b=>{clips[n]=b}).catch(()=>{});
     noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     river=loop('bandpass',700,bus.a).g;wind=loop('lowpass',320,bus.a).g;wind.gain.value=.03;volumes();
     // gamelan sederhana: nada pelog, gong tiap 16 ketuk
     const n=[294,311,349,440,466,587],seq=[0,2,3,2,4,3,2,0,3,4,5,4,3,2,1,2];
     setInterval(()=>{if(document.hidden||ctx!.state!=='running')return;const i=beat++%16,f=n[seq[i]];
       if(i%2===0||beat%32>16)tone(f,f,1.4,.035,'sine',0,'m');if(i%4===0)tone(f*2.76,f*2.76,.35,.008,'sine',0,'m');if(!i)tone(73,72,3,.09,'sine',0,'m')},460);
-    addEventListener('click',e=>{if((e.target as HTMLElement).closest?.('button'))tone(620,430,.06,.05,'triangle',0,'u')},true);
+    addEventListener('click',e=>{if((e.target as HTMLElement).closest?.('button'))play('ketuk','u')},true);
   }
   void ctx.resume();
 };
@@ -44,8 +49,8 @@ export const riverLevel=(v:number)=>{if(ctx)river.gain.setTargetAtTime(v*.12,ctx
 export const sfx={
   dig:()=>{tone(150,60,.14,.14,'triangle');hiss(500,.18,.2)},water:()=>hiss(3200,.5,.14),
   harvest:()=>{hiss(1800,.12,.18);tone(523,784,.15,.06)},splash:()=>{hiss(1100,.35,.25);tone(500,160,.2,.06)},
-  coin:()=>{tone(1320,1320,.09,.05,'square',0,'u');tone(1760,1760,.18,.05,'square',.08,'u')},
-  quest:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.3,.07,'triangle',i*.12,'u'))};
+  coin:()=>play('air','u'),
+  quest:()=>play('menang','u')};
 let wet:{s:AudioBufferSourceNode}|undefined;
 export function rain(on:boolean){
   if(!ctx||on===!!wet)return;

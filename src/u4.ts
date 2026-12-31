@@ -54,7 +54,7 @@ export function makeU4(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
       if(i===0){for(const p of s.plots??[])if(p.t)p.w=360;u.done=true}if(i===1)u.done=true}
     const q=(s as Box).u3?.done.length??0;if(q>u.quests){addRep(s,5*(q-u.quests),'Bantu warga',say);u.quests=q}
     const i=s.day%4;hen.setVisible(i===3&&!u.done).setPosition(1525,1965).setDepth(1965);
-    evb.hidden=false;evb.textContent=u.done?'Acara':'Acara !';evb.onclick=()=>{if(!isOpen())event()};
+    evb.hidden=false;evb.textContent=u.done?'Harian':'Harian !';evb.onclick=()=>{if(!isOpen())event()};
     const p=u.pet,farm=s.x>=1440&&s.x<1780&&s.y>=1800&&s.y<2520;
     petb.hidden=p?!near(p.x,p.y):!farm;petb.textContent=p?p.k:'Adopsi';petb.onclick=()=>{if(!isOpen())p?care(p):adopt()};
   };

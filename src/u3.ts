@@ -33,7 +33,7 @@ export function makeU3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   const tick=()=>{
     // anak pertama lahir 5 hari setelah menikah, anak kedua 20 hari kemudian
     if(s.u2.wed&&u.kids.length<2){const due=u.kids.length?u.kids[0].born+20:s.u2.wed+5;
-      if(s.day>=due){const name=['Sari','Bagus'][u.kids.length];u.kids.push({name,born:s.day,love:0,smart:0,did:{}});say(name+' lahir. Selamat!');storeSave(s)}}
+      if(s.day>=due){const first=!u.kids.length,name=first?s.hidup.child||'Sari':'Bagus';u.kids.push({name,born:first&&s.hidup.born||s.day,love:0,smart:0,did:{}});say(name+' lahir. Selamat!');storeSave(s)}}
     let near:Kid|undefined,best=70;
     u.kids.forEach((k,i)=>{
       const[x,y]=spot(k,i),key='kid'+i;

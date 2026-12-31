@@ -13,4 +13,5 @@ export function serviceWorker():Plugin{
     this.emitFile({type:'asset',fileName:'sw.js',source});
   }};
 }
-export default defineConfig({plugins:[serviceWorker()]});
+const {version}=JSON.parse(readFileSync('package.json','utf8')); // satu-satunya sumber versi
+export default defineConfig({define:{__VERSI__:JSON.stringify(version)},plugins:[serviceWorker()]});

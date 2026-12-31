@@ -8,24 +8,24 @@ import {settingsPanel} from './panel';
 export function pauseMenu(sc:Phaser.Scene,s:Save){
   if(document.getElementById('dlg'))return;
   const before=JSON.stringify(loadSettings()),d=document.createElement('div');d.id='dlg';d.className='panel';document.getElementById('ui')!.append(d);sc.scene.pause();
+  // jika menu Jeda tertimpa dialog lain, lanjutkan scene supaya tidak beku
+  const ob=new MutationObserver(()=>{if(!d.isConnected){ob.disconnect();if(!d.dataset.done&&sc.scene.isPaused())sc.scene.resume()}});ob.observe(d.parentElement!,{childList:true});
   const slot=()=>{try{return localStorage.getItem('kl.manual')}catch{return null}};
   const main=(note='')=>{d.innerHTML=`<h3>Jeda</h3><p>${note}</p>`;
     const btn=(t:string,f:()=>void)=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.onclick=f;d.append(b)};
-    btn('Lanjut',()=>{d.remove();if(JSON.stringify(loadSettings())!==before){storeSave(s);sc.scene.restart(s)}else sc.scene.resume()});
+    btn('Lanjut',()=>{d.dataset.done='1';d.remove();if(JSON.stringify(loadSettings())!==before){storeSave(s);sc.scene.restart(s)}else sc.scene.resume()});
     btn('Foto',()=>{d.style.display='none';fotoMode(sc,()=>{d.style.display=''})});
     btn('Statistik',()=>panelStat(d,s,()=>main()));
     btn('Pengaturan',()=>settingsPanel(d,()=>main()));
     btn('Simpan ke slot',()=>{try{localStorage.setItem('kl.manual',JSON.stringify(s));main('Tersimpan di slot.')}catch{main('Penyimpanan diblokir.')}});
     btn('Muat slot',()=>{const t=slot();if(!t)return main('Slot masih kosong.');let ok=null;try{ok=parseSave(JSON.parse(t))}catch{/* rusak */}if(!ok)return main('Slot rusak, tidak dimuat.');d.innerHTML='<h3>Muat slot?</h3><p>Progres sekarang akan diganti.</p>';
-      btn('Ya, muat',()=>{d.remove();storeSave(ok!);sc.scene.restart(ok!)});btn('Batal',()=>main())});
-    btn('Menu utama',()=>{d.remove();storeSave(s);sc.scene.start('menu')});
+      btn('Ya, muat',()=>{d.dataset.done='1';d.remove();storeSave(ok!);sc.scene.restart(ok!)});btn('Batal',()=>main())});
+    btn('Menu utama',()=>{d.dataset.done='1';d.remove();storeSave(s);sc.scene.start('menu')});
   };main();
 }
 export function makeFx(sc:Phaser.Scene,s:Save,cfg:Settings,statics:Phaser.GameObjects.Image[],festival:()=>boolean){
   const rich=!cfg.eco;
   const plants=rich?statics.filter(o=>/^(tree|palm|bamboo|bush)$/.test(o.texture.key)):[];
-  const ripples=rich?Array.from({length:14},()=>sc.add.ellipse(0,0,26,8).setStrokeStyle(2,0xe8ffff,.8).setDepth(-4)):[];
-  const age=ripples.map((_,i)=>i/14);
   // bendera balai desa dan jemuran
   const flag=[sc.add.rectangle(1012,2225,5,130,0x6a5a4a).setOrigin(.5,1),sc.add.rectangle(1015,2095,44,15,0xd23b30).setOrigin(0),sc.add.rectangle(1015,2110,44,15,0xf4f1e8).setOrigin(0)];
   flag.forEach(o=>o.setDepth(2226));
@@ -56,7 +56,6 @@ export function makeFx(sc:Phaser.Scene,s:Save,cfg:Settings,statics:Phaser.GameOb
   function update(dt:number){
     const now=sc.time.now,v=sc.cameras.main.worldView;
     for(const o of plants)if(o.visible)o.angle=Math.sin(now/900+o.x)*1.4;
-    ripples.forEach((r,i)=>{age[i]+=dt*.6;if(age[i]>1){age[i]=0;const y=v.y+Math.random()*v.height;r.setPosition(riverX(y)+(Math.random()-.5)*140,y)}r.setScale(.4+age[i]).setAlpha(1-age[i])});
     flag[1].scaleX=.9+Math.sin(now/180)*.1;flag[2].scaleX=.9+Math.sin(now/180-1)*.1;
     cloth.forEach((c,i)=>c.angle=Math.sin(now/500+i)*7);
     riverLevel(Math.max(0,1-Math.abs(s.x-riverX(s.y))/450));

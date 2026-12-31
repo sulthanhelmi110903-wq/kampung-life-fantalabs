@@ -6,6 +6,7 @@ import {riverX} from './world';
 import {fish,items} from './items';
 import {festival,rainy} from './kalender';
 import {sfx} from './audio';
+import {u4of} from './u4';
 import {DPR} from './hd';
 import type {Save} from './save';
 import type {Folk} from './npc';
@@ -18,8 +19,18 @@ export function drawWell(s:Save){ // kemarau: sumur terbatas 3 kali per hari
 }
 export function makeHidup(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,me:Phaser.GameObjects.Image,lamps:Phaser.GameObjects.Image[],crow:()=>void){
   const h=s.hidup,g=sc.add.graphics().setDepth(4978),flood=sc.add.graphics().setDepth(1);
-  for(let y=0;y<3600;y+=30)if((y<810||y>960)&&(y<2860||y>3010))flood.fillStyle(0x8a7350,.55).fillRect(riverX(y+15)-135,y,270,31);
+  for(let y=0;y<3600;y+=30)if((y<810||y>960)&&(y<2860||y>3010))flood.fillStyle(0x9a6b35,.88).fillRect(riverX(y+15)-145,y,290,31);
   flood.setVisible(false);
+  const foam=sc.add.graphics().setDepth(1),alarm=document.createElement('div');alarm.id='banjir';alarm.textContent='AWAS BANJIR! Jauhi tepi sungai';alarm.hidden=true;document.getElementById('ui')!.append(alarm);sc.events.once('shutdown',()=>alarm.remove());
+  const dry=(y:number)=>(y>=800&&y<=970)||(y>=2850&&y<=3020);
+  function drawFlood(){
+    const v=sc.cameras.main.worldView,t=sc.time.now/1000;foam.clear();
+    for(let y=Math.floor(v.y/24)*24;y<v.bottom+24;y+=24){if(dry(y))continue;const x=riverX(y),o=Math.sin(t*3+y/40)*8;
+      foam.fillStyle(0xf3e6c4,.95);for(const d of[-145,145])foam.fillEllipse(x+d+o*Math.sign(d),y,22,14);
+      foam.lineStyle(3,0xe0c48a,.8);const f=(y*7+t*130)%220-110;foam.lineBetween(x+f,y,x+f+8,y+20)}
+    for(let y=Math.floor((v.y-t*90)/170)*170+t*90;y<v.bottom+40;y+=170){if(dry(y))continue;const n=Math.round((y-t*90)/170),x=riverX(y)+((n*67)%160+160)%160-80;
+      foam.fillStyle(0x4a2c14,1).fillRoundedRect(x,y,14,52,6);foam.fillStyle(0x4f8a2a,1).fillEllipse(x+16,y+14,18,9)}
+  }
   for(const k of['kucing','anjing'])if(!sc.textures.exists('pet'+k))tex(sc,'pet'+k,34,28,c=>{const a=k==='kucing'?'#d98a3d':'#8a5a35';
     dab(c,15,19,11,7,a);dab(c,25,12,7,6,a);dab(c,22,6,2.5,k==='kucing'?4:5,a);dab(c,29,6,2.5,4,a);dab(c,27,11,1.3,1.3,'#1b120a');dab(c,5,13,2.5,6,a);for(const x of[9,21])dab(c,x,25,2.5,3,a)},DPR);
   if(!sc.textures.exists('anak'))tex(sc,'anak',96,126,c=>hero(c,0,0,'#d8703a','#3a5a48','anak'),DPR);
@@ -35,7 +46,7 @@ export function makeHidup(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,
     dialog('Keluarga',t,[...(due?[['Ulang tahun + foto (Rp25.000)',()=>{if(s.money<25000)return say('Uang belum cukup.');s.money-=25000;s.spent+=25000;h.bday=Math.floor(age()/10);h.photos+=`hari ${s.day}; `;dialog('Foto Keluarga',`<img src="${photo()}" style="max-width:100%">`,[['Simpan',()=>{}]])}] as [string,()=>void]]:[]),['Kembali',open]]);
   }
   function pets(){
-    if(!h.pet)return dialog('Peliharaan','Adopsi seharga Rp40.000.',[...['kucing','anjing'].map((k):[string,()=>void]=>[k,()=>{if(s.money<40000)return say('Uang belum cukup.');s.money-=40000;s.spent+=40000;h.pet=k;pet.setPosition(me.x-55,me.y);pets()}]),['Kembali',open]]);
+    if(!h.pet)return dialog('Peliharaan','Adopsi lewat tombol Adopsi di area Peternakan.',[['Kembali',open]]);
     dialog('Peliharaan',`${h.pet}, latihan ${h.skill}/5. Pada 5 ia ikut mancing: dekati sungai, 1 ikan per hari.`,[['Latih',()=>{if(h.train===s.day)return say('Sudah latihan hari ini.');if(s.stamina<10)return say('Stamina kurang.');s.stamina-=10;h.train=s.day;h.skill=Math.min(5,h.skill+1);say('Latihan selesai.')}],['Kembali',open]]);
   }
   function open(){const o=order(),has=s.inv[o.k]??0;
@@ -43,18 +54,20 @@ export function makeHidup(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,
       ['Kirim pesanan',()=>{if(h.order===s.day)return say('Sudah dikirim hari ini.');if(has<o.n)return say('Barang kurang.');s.inv[o.k]=has-o.n;s.money+=o.pay;s.earned+=o.pay;h.order=s.day;sfx.coin();say('Pesanan terkirim.')}],['Keluarga',family],['Peliharaan',pets],['Tutup',()=>{}]])}
   const b=document.createElement('button');b.className='btn';b.id='hidup';b.textContent='Hidup';b.onclick=()=>{if(!isOpen())open()};document.getElementById('ui')!.append(b);
   return{tick(dt:number,hour:number,weather:number,dark:number,indoor:string){
-    if(s.u2.wed&&!h.child&&s.day-s.u2.wed>=5){h.child=s.day%2?'Sari':'Budi';h.born=s.day;say(`Anakmu, ${h.child}, telah lahir.`)}
+    // satu sumber data: anak dari u3, peliharaan dari u4 (save lama digabung)
+    const k1=(s as Save&{u3?:{kids?:{name:string;born:number}[]}}).u3?.kids?.[0];if(k1){h.child=k1.name;h.born=k1.born}
+    const u=u4of(s);if(h.pet&&!u.pet)u.pet={k:h.pet,x:s.x-40,y:s.y,love:0,fed:0,hug:0};if(u.pet)h.pet=u.pet.k;
     lamps.forEach((l,i)=>l.setAlpha(Phaser.Math.Clamp((dark-.15-(i%6)*.1)*4,0,1)));
     if(hour>=5&&hour<7&&h.cock!==s.day){h.cock=s.day;crow()}
     g.clear();
     if(weather===2&&!indoor)for(const o of[me,...folk.list.flatMap(n=>n.img?.visible?[n.img]:[])]){const x=o.x,y=o.y-62;g.setDepth(4978).fillStyle(0xc62f2f).slice(x,y,22,Math.PI,0).fillPath();g.lineStyle(2,0x4b2f19).lineBetween(x,y,x,y+24)}
     floodT=weather===2&&rainy(s.day)?floodT+dt:Math.max(0,floodT-dt*2);
-    const wet=floodT>15;flood.setVisible(wet&&!indoor);
+    const wet=floodT>15;flood.setVisible(wet&&!indoor);foam.setVisible(wet&&!indoor);alarm.hidden=!wet||!!indoor;if(wet&&!indoor)drawFlood();
     if((warnT-=dt)<0&&wet&&!indoor&&Math.abs(s.x-riverX(s.y))<150){warnT=8;s.stamina=Math.max(0,s.stamina-8);say('Sungai banjir! Menjauh dari tepi.')}
     const home=indoor==='rumah';
     kid.setVisible(!!h.child&&age()>=7&&(home&&(hour<7||hour>=13)||indoor==='sekolah'&&hour>=7&&hour<13));
     if(kid.visible)kid.setPosition(180,me.y<3600?me.y:me.y-20).setDepth(kid.y).setScale(.72/DPR);
-    pet.setVisible(!!h.pet);
+    pet.setVisible(!!h.pet&&!!indoor); // di luar rumah, sprite u4 yang dipakai
     if(!h.pet)return;
     pet.setTexture('pet'+h.pet);const sleep=home&&(hour>=20||hour<6),d=Math.hypot(me.x-pet.x,me.y-pet.y);
     if(d>400)pet.setPosition(me.x-55,me.y);else if(!sleep&&d>55){const k=Math.min(1,dt*3);pet.x+=(me.x-pet.x)*k;pet.y+=(me.y-pet.y)*k}
