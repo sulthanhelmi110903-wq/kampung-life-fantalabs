@@ -37,6 +37,8 @@ function hiss(freq:number,dur:number,vol:number){
 }
 export const step=(grass=false)=>grass?hiss(2600,.07,.09):tone(110+Math.random()*40,50,.08,.06,'triangle');
 export const chirp=()=>{for(let i=0;i<3;i++)tone(2400+Math.random()*900,3600,.09,.025,'sine',i*.13,'a')};
+// kokok sintesis WebAudio (buatan sendiri, bukan rekaman)
+export const crow=()=>[[500,900,.18,0],[900,800,.15,.22],[850,1100,.2,.4],[1100,500,.7,.63]].forEach(([a,b,d,w])=>tone(a,b,d,.05,'sawtooth',w,'a'));
 export const cry=(f:number)=>{tone(f,f*.7,.18,.06,'sawtooth');tone(f*1.1,f*.6,.22,.04,'square',.2)};
 export const riverLevel=(v:number)=>{if(ctx)river.gain.setTargetAtTime(v*.12,ctx.currentTime,.4)};
 export const sfx={
