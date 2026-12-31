@@ -29,6 +29,8 @@ export const parseSave=(raw:unknown):Save|null=>{
   o.usaha.kolam=clamp(o.usaha.kolam,0,2);o.usaha.pabrik=clamp(o.usaha.pabrik,0,2);o.usaha.karyawan=clamp(o.usaha.karyawan,0,8);
   o.usaha.penghuni=clamp(o.usaha.penghuni,0,[0,4,8,12][o.usaha.kos]);
   o.usaha.kosAc=clamp(o.usaha.kosAc,0,1);o.usaha.kosWifi=clamp(o.usaha.kosWifi,0,1);o.usaha.aerator=clamp(o.usaha.aerator,0,1);o.usaha.merek=clamp(o.usaha.merek,0,1);o.usaha.trofi=clamp(o.usaha.trofi,0,999);
+  o.usaha.pmc=clamp(o.usaha.pmc,0,2);o.usaha.pmcStok=clamp(o.usaha.pmcStok,0,[0,200,450][o.usaha.pmc]);o.usaha.pmcKaryawan=clamp(o.usaha.pmcKaryawan,0,3);
+  for(const k of['pmcSaung','pmcKopi','pmcToilet','pmcParkir'] as const)o.usaha[k]=clamp(o.usaha[k],0,1);
   o.p5.v=o.p5.v.filter(v=>v&&['sepeda','motor','matic','mobil'].includes(v.k)&&Number.isFinite(v.x)&&Number.isFinite(v.y));
   if(!o.p5.v[o.p5.ride])o.p5.ride=-1;
   for(const p of o.plots){if(!['padi','cabai','tomat','jagung','singkong'].includes(p.c))p.c='';p.t=p.t?1:0;p.g=Math.max(0,p.g||0);p.w=Math.max(0,p.w||0)}

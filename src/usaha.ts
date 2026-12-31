@@ -119,17 +119,17 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
        ['Kembali',panel]]);
   }
   function pembukuan(){
-    const bisnis=q.income+u.pendapatan+u.pendapatan2;
+    const bisnis=q.income+u.pendapatan+u.pendapatan2+u.pmcPendapatan;
     const kerja=Math.max(0,s.earned-bisnis);
     const modalWarung=warungAda()?1200000:0;
-    const modalUsaha=modalWarung+u.modal+u.modal2;
-    const laba=bisnis-modalUsaha-u.gajiTotal;
+    const modalUsaha=modalWarung+u.modal+u.modal2+u.pmcModal;
+    const laba=bisnis-modalUsaha-u.gajiTotal-u.pmcGajiTotal;
     sheet('Pembukuan keuangan',
       `<b>Penghasilan kerja &amp; lainnya</b> (kerja, misi, jual hasil tani/ikan): ${rp(kerja)}<br>`+
       `<b>Penghasilan warung/bisnis</b>: ${rp(bisnis)}<br>`+
-      `&nbsp;&nbsp;Warung utama: ${rp(q.income)} · Cabang/menu/online: ${rp(u.pendapatan)} · Kos/kolam/pabrik: ${rp(u.pendapatan2)}<br>`+
-      `<b>Modal usaha</b>: ${rp(modalUsaha)} (warung ${rp(modalWarung)} + cabang/karyawan/tower ${rp(u.modal)} + kos/kolam/pabrik ${rp(u.modal2)})<br>`+
-      `Gaji karyawan total: ${rp(u.gajiTotal)}<br>`+
+      `&nbsp;&nbsp;Warung utama: ${rp(q.income)} · Cabang/menu/online: ${rp(u.pendapatan)} · Kos/kolam/pabrik: ${rp(u.pendapatan2)} · Pemancingan: ${rp(u.pmcPendapatan)}<br>`+
+      `<b>Modal usaha</b>: ${rp(modalUsaha)} (warung ${rp(modalWarung)} + cabang/karyawan/tower ${rp(u.modal)} + kos/kolam/pabrik ${rp(u.modal2)} + pemancingan ${rp(u.pmcModal)})<br>`+
+      `Gaji karyawan total: ${rp(u.gajiTotal+u.pmcGajiTotal)} (warung ${rp(u.gajiTotal)} + pemancingan ${rp(u.pmcGajiTotal)})<br>`+
       `<b>Laba bersih usaha</b>: ${rp(laba)}<br>`+
       `Uang tunai ${rp(s.money)} · Tabungan ${rp(s.bank)}<br>`+
       `Total pemasukan ${rp(s.earned)} · Total pengeluaran ${rp(s.spent)} · Selisih ${rp(s.earned-s.spent)}<br>`+
