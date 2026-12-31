@@ -1,4 +1,4 @@
-import {loadSettings,storeSettings} from './save';
+import {loadSettings,storeSettings,exportData,importData,loadSave} from './save';
 import {volumes} from './audio';
 export function settingsPanel(d:HTMLElement,done:()=>void){
   const c=loadSettings();
@@ -16,5 +16,31 @@ export function settingsPanel(d:HTMLElement,done:()=>void){
   d.insertAdjacentHTML('beforeend','<p><small>FPS layar: <b class="livefps">...</b><br>Kampung Life ${__VERSI__} · dibuat oleh FANTA (FANTALABS)</small></p>');
   const el=d.querySelector('.livefps')!;let n=0,t0=performance.now();
   const tick=(t:number)=>{if(!el.isConnected)return;n++;if(t-t0>=1000){el.textContent=String(Math.round(n*1000/(t-t0)));n=0;t0=t}requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  btn('Ekspor Data',()=>{
+    const data=exportData();
+    if(!data.save){alert('Belum ada simpanan untuk diekspor. Main dulu, lalu kembali ke sini.');return}
+    const name=`kampung-life-data-${data.save.name}-hari${data.save.day}.json`;
+    const json=JSON.stringify(data,null,2);
+    const native=(window as unknown as {KampungNative?:{exportData?:(j:string,n:string)=>void}}).KampungNative;
+    if(native?.exportData){native.exportData(json,name);return}
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=name;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  });
+  btn('Impor Data',()=>{
+    const inp=document.createElement('input');
+    inp.type='file';inp.accept='.json,application/json';
+    inp.onchange=async()=>{
+      const f=inp.files?.[0];if(!f)return;
+      let raw:unknown;try{raw=JSON.parse(await f.text())}catch{alert('Berkas tidak bisa dibaca sebagai JSON.');return}
+      const cur=loadSave();
+      if(cur&&!confirm(`Impor akan menimpa simpanan sekarang (${cur.name}, hari ${cur.day}). Lanjutkan?`))return;
+      const r=importData(raw);
+      if(!r.ok){alert(r.error);return}
+      alert(`Data ${r.name} hari ${r.day} berhasil diimpor. Game dimuat ulang.`);
+      location.reload();
+    };
+    inp.click();
+  });
   btn('Kembali',done);
 }

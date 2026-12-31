@@ -31,3 +31,16 @@ export const storeSave=(s:Save)=>write('kl.save',s);
 export const loadSettings=():Settings=>({particles:true,sound:true,zoom:1,vm:.7,va:.8,vs:.9,vu:.7,eco:((navigator as any).deviceMemory??8)<=3||(navigator.hardwareConcurrency??8)<=4,fps:false,...read<Settings>('kl.set')});
 export const storeSettings=(s:Settings)=>write('kl.set',s);
 export const newSave=(name:string,shirt:string,pants:string):Save=>({name,shirt,pants,x:520,y:760,money:50000,stamina:100,minutes:6*60,hp:100,food:80,water:80,padi:0,quest:0,teh:0,nasi:0,day:1,rel:{},talked:{},inv:{cangkul:1,penyiram:1,cacing:3,b_padi:3},dur:{cangkul:100,pancing:100},bank:0,log:[],spent:0,earned:0,stock:{},stockDay:0,plots:[],xp:0,farmXp:0,fishXp:0,can:5,tut:0,p4:newP4(),p5:newP5(),u2:newU2(),guide:0,hair:0,punya:{},misiSelesai:0,misi:{},koleksi:{},node:{},buff:{k:'',end:0},hidup:newHidup(),p9:newP9()});
+// Ekspor/impor data lokal: satu berkas JSON berisi simpanan + pengaturan.
+export interface ExportData{app:'kampung-life';version:string;exportedAt:string;save:Save|null;settings:Settings}
+export const exportData=():ExportData=>({app:'kampung-life',version:__VERSI__,exportedAt:new Date().toISOString(),save:loadSave(),settings:loadSettings()});
+export const importData=(raw:unknown):{ok:true;name:string;day:number}|{ok:false;error:string}=>{
+  const d=raw as Partial<ExportData>|null;
+  if(!d||typeof d!=='object')return{ok:false,error:'Berkas bukan JSON yang valid.'};
+  // terima berkas ekspor resmi, atau simpanan mentah lama
+  const save=parseSave(d.app==='kampung-life'?d.save:d);
+  if(!save)return{ok:false,error:'Isi berkas bukan data KAMPUNG LIFE yang valid.'};
+  write('kl.save',save);write('kl.bak',save);
+  if(d.app==='kampung-life'&&d.settings&&typeof d.settings==='object')storeSettings({...loadSettings(),...d.settings});
+  return{ok:true,name:save.name,day:save.day};
+};
