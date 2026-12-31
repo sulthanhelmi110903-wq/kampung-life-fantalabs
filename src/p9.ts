@@ -1,3 +1,4 @@
+import {ikanLangka} from './pancing';
 // Upgrade 5 Bagian 2: boncengan & servis, acara desa, sumur tua, dekor rumah
 import Phaser from 'phaser';
 import {tex,hero,dab} from './art';
@@ -67,7 +68,7 @@ export function makeP9(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,at:
   const spot=()=>{const p=at();if(p.y<RY+170){say('Berdiri lebih ke bawah.');return}return[Math.round(Phaser.Math.Clamp(p.x,70,RW-70)),Math.round(Math.min(p.y-20,RY+RH-60)-RY)] as [number,number]};
   const put=(key:string)=>{const p=spot();if(!p)return;q.pos[key]=p;save();sfx('taruh');rebuild()};
   function house(){
-    const fishes=Object.keys(s.inv).filter(k=>['arwana','sidat','gurame'].includes(k)&&s.inv[k]>0);
+    const fishes=Object.keys(s.inv).filter(k=>ikanLangka.includes(k)&&s.inv[k]>0);
     const buy=(k:string,price:number)=>()=>{const p=spot();if(!p||!cost(price))return;q.deco.push(k);q.pos['d'+(q.deco.length-1)]=p;save();sfx('taruh');rebuild()};
     dialog('Rumahku',`Barang ditaruh di atas posisimu. Akuarium: ${q.fish.map(k=>items[k].n).join(', ')||'kosong'}`,[
       ['Pindah kasur',()=>put('1')],['Pindah meja',()=>put('2')],['Pindah lemari',()=>put('5')],

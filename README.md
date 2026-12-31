@@ -47,3 +47,6 @@ Parallax segala arah, bayangan lembut menurut jam, pantulan sungai/sawah, berkas
 ## 1.10.0 (Upgrade 4 paket 1)
 Perbaikan mancing dan Kerja Sentuh, audit semua tombol, misi unik per warga. Lihat docs/AUDIT-UPGRADE4-1.10.0.md.
 Wajib sebelum deploy: npm ci && npm run build && npm run preview, lalu uji di HP (mancing dan FPS).
+
+## 1.13.0
+Payung, 80 ikan baru, 10 umpan, 3 joran, auto-mancing. Lihat docs/LAPORAN-1.13.0.md.

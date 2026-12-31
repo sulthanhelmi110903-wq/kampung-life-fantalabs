@@ -7,6 +7,8 @@ import {resep,bahan,bisa} from './resep';
 import {nodes} from './nodes';
 import {toko} from './gaya';
 import {close} from './ui';
+import {semuaIkan,semuaUmpan,semuaJoran,joranAktif,undi,TIER,joranBaru,umpanBaru} from './pancing';
+import type {Joran} from './pancing';
 import {tex,dab} from './art';
 import {riverX} from './world';
 import {Save,storeSave} from './save';
@@ -26,9 +28,9 @@ export const shops:Record<string,{name:string;sell:string[];buys:string[];bonus?
   bumbu:{name:'Lapak Bumbu Bu Endang',sell:['cabai','tomat'],buys:['cabai','tomat']},
   gorengan:{name:'Gorengan Mpok Lela',sell:['gorengan','teh'],buys:[]},
   pasar:{name:'Pasar Desa',sell:['cabai','tomat','singkong'],buys:['padi','cabai','tomat','jagung','singkong','telur','susu',...fish,'batu','besi','emas','pisang','mangga','nasgor','pepes','kolak','rujak']},
-  tani:{name:'Toko Tani',sell:['b_padi','b_cabai','b_tomat','b_jagung','b_singkong','pupuk','pakan','cangkul','sekop','penyiram','keranjang','karung'],buys:[]},
-  bengkel:{name:'Bengkel Desa',sell:['cangkul','sekop','pancing'],buys:[]},
-  ikan:{name:'Toko Ikan',sell:['pancing','cacing','pelet','udang','lumut'],buys:fish,bonus:1.15}};
+  tani:{name:'Toko Tani',sell:['b_padi','b_cabai','b_tomat','b_jagung','b_singkong','pupuk','pakan','cangkul','sekop','penyiram','keranjang','karung','payung'],buys:[]},
+  bengkel:{name:'Bengkel Desa',sell:['cangkul','sekop','pancing',...joranBaru.map(j=>j.k)],buys:[]},
+  ikan:{name:'Toko Ikan',sell:['pancing',...joranBaru.map(j=>j.k),'cacing','pelet','udang','lumut',...umpanBaru.map(u=>u.k)],buys:fish,bonus:1.15}};
 const places:[string,number,number][]=[['warung',1360,470],['pasar',1290,790],['tani',1665,470],['bengkel',1280,2265],['ikan',3060,1030]];
 export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>void){
   const has=(k:string)=>s.inv[k]??0;
@@ -39,18 +41,24 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
   function shop(id:string){
     const h=shops[id];
     if(s.stockDay!==s.day){s.stockDay=s.day;s.stock={}}
-    const cells:Cell[]=h.sell.map(k=>{const left=s.stock[id+k]??(['cangkul','sekop','penyiram','pancing','keranjang','karung'].includes(k)?1:!rainy(s.day)&&(k==='cabai'||k==='tomat')?4:10),price=items[k].buy??Math.round((items[k].sell??0)*1.6);
-      return{k,label:`${items[k].n}<br>Beli ${rp(price)}<br>Stok ${left}`,off:!left||s.money<price,fn:()=>{money(-price,'Beli '+items[k].n);add(k);s.stock[id+k]=left-1;if(k==='cangkul'||k==='pancing')s.dur[k]=100;save();shop(id)}}});
+    const cells:Cell[]=h.sell.map(k=>{const sekali=k==='payung'||joranBaru.some(j=>j.k===k),punya=sekali&&has(k)>0,left=punya?0:s.stock[id+k]??(sekali||['cangkul','sekop','penyiram','pancing','keranjang','karung'].includes(k)?1:!rainy(s.day)&&(k==='cabai'||k==='tomat')?4:10),price=items[k].buy??Math.round((items[k].sell??0)*1.6);
+      return{k,label:`${items[k].n}<br>Beli ${rp(price)}<br>Stok ${left}`,off:!left||s.money<price,fn:()=>{money(-price,'Beli '+items[k].n);add(k);s.stock[id+k]=left-1;if(k==='cangkul'||semuaJoran.some(j=>j.k===k))s.dur[k]=100;save();shop(id)}}});
     for(const k of h.buys)if(has(k)){const price=Math.round(items[k].sell!*(h.bonus??1)*(has('karung')?1.1:1)*priceRate(k,s.day)*marketBonus(s));
       cells.push({k,label:`${items[k].n} x${has(k)}<br>Jual ${rp(price)}`,fn:()=>{add(k,-1);money(price,'Jual '+items[k].n);sold(s);s.xp+=2;save();shop(id)}})}
     sheet(h.name,`Uang ${rp(s.money)} · Modal ${rp(s.spent)} · Pendapatan ${rp(s.earned)} · Selisih ${rp(s.earned-s.spent)}`,cells,
-      id==='pasar'?[['Toko Pakaian',()=>toko(sc,s)]]:id==='bengkel'?[['Perbaiki alat Rp5.000',()=>{if(s.money<5000)return say('Uang kurang.');money(-5000,'Servis alat');s.dur={cangkul:100,pancing:100};save();say('Alat seperti baru.')}]]:[]);
+      id==='pasar'?[['Toko Pakaian',()=>toko(sc,s)]]:id==='bengkel'?[['Perbaiki alat Rp5.000',()=>{if(s.money<5000)return say('Uang kurang.');money(-5000,'Servis alat');s.dur={...s.dur,cangkul:100,pancing:100};for(const j of joranBaru)s.dur[j.k]=100;save();say('Alat seperti baru.')}]]:[]);
   }
   function bag(){
     const cells:Cell[]=Object.keys(s.inv).filter(k=>items[k]&&s.inv[k]>0).map(k=>{const t=items[k];return{k,label:`${t.n} x${s.inv[k]}${s.dur[k]!==undefined?`<br>Awet ${s.dur[k]}%`:''}`,fn:()=>sheet(t.n,`Jumlah ${has(k)}`,[],[
       ...(t.food||t.water?[[t.water?'Minum':'Makan',()=>{add(k,-1);s.food=Math.min(100,s.food+(t.food??0));s.water=Math.min(100,s.water+(t.water??0));if(t.buff)s.buff={k:t.buff,end:s.day*1440+s.minutes+240};save();say(t.n+(t.buff==='kuat'?': stamina awet 4 jam.':t.buff==='hoki'?': hoki mancing 4 jam.':' memulihkan tenaga.'))}] as [string,()=>void]]:[]),
+      ...(k==='payung'?[[s.payungPakai?'Simpan payung':'Pakai payung',()=>{s.payungPakai=s.payungPakai?0:1;save();bag()}] as [string,()=>void]]:[]),
+      ...(semuaJoran.some(j=>j.k===k)?[['Pakai joran ini',()=>{s.joran=k;save();say(t.n+' dipakai.')}] as [string,()=>void]]:[]),
       ['Buang 1',()=>{add(k,-1);save();bag()}],['Kembali',bag]])}});
-    sheet('Tas',`${rp(s.money)} · Tabungan ${rp(s.bank)}<br>Level ${lvl(s.xp)} · Tani ${lvl(s.farmXp)} · Pancing ${lvl(s.fishXp)} · Air siram ${s.can}/10<br>Misi Panen Padi: ${['belum','berjalan','selesai'][s.quest]}`,cells,[['Koleksi ikan',()=>sheet('Koleksi ikan',fish.map(k=>`${items[k].n}: ${s.koleksi[k]?s.koleksi[k]+' ekor':'belum'}`).join('<br>'),[],[['Kembali',bag]])],['Riwayat uang',()=>sheet('Riwayat',s.log.join('<br>')||'Belum ada transaksi.',[],[['Kembali',bag]])]]);
+    sheet('Tas',`${rp(s.money)} · Tabungan ${rp(s.bank)}<br>Level ${lvl(s.xp)} · Tani ${lvl(s.farmXp)} · Pancing ${lvl(s.fishXp)} · Air siram ${s.can}/10<br>Misi Panen Padi: ${['belum','berjalan','selesai'][s.quest]}`,cells,[['Koleksi ikan',()=>koleksi()],['Riwayat uang',()=>sheet('Riwayat',s.log.join('<br>')||'Belum ada transaksi.',[],[['Kembali',bag]])]]);
+  }
+  function koleksi(){
+    const dapat=semuaIkan.filter(i=>s.koleksi[i.k]).length;
+    sheet('Koleksi ikan',`${dapat}/${semuaIkan.length} jenis · S sungai, D dermaga`,semuaIkan.map(i=>({k:i.k,label:`${s.koleksi[i.k]?items[i.k].n:'???'}<br><small>${TIER[i.tier]} · ${i.air==='B'?'S/D':i.air}</small>${s.koleksi[i.k]?`<br>${s.koleksi[i.k]} ekor`:''}`,off:!s.koleksi[i.k],fn:koleksi})),[['Kembali',bag]]);
   }
   const bank=()=>sheet('Koperasi Desa',`Uang ${rp(s.money)} · Tabungan ${rp(s.bank)}`,[],[['Tabung Rp10.000',()=>{if(s.money>=10000){s.money-=10000;s.bank+=10000;s.log=[`H${s.day} Menabung Rp10.000`,...s.log].slice(0,12);save()}bank()}],['Tarik Rp10.000',()=>{if(s.bank>=10000){s.bank-=10000;s.money+=10000;save()}bank()}]]);
   // lahan
@@ -94,28 +102,68 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
   function recipes(){
     sheet('Resep dapur','Makan hasilnya dari Tas. Efek berlaku 4 jam.',Object.keys(resep).map(r=>({k:r,label:`${items[r].n}<br>${bahan(r)}`,off:!bisa(s.inv,r),fn:()=>{if(!bisa(s.inv,r))return;for(const[k,n]of resep[r])add(k,-n);add(r);save();say(items[r].n+' matang.');recipes()}})),[['Kembali',cook]]);
   }
+  // ---- mancing ----
+  let autoStop:(()=>void)|undefined;
+  const hentikanAuto=(pesan?:string)=>{if(!autoStop)return;autoStop();autoStop=undefined;if(pesan)say(pesan)};
+  sc.events.once('shutdown',()=>hentikanAuto());
+  const siap=():Joran|undefined=>{const j=joranAktif(s.inv,s.dur,s.joran);if(!j)say('Butuh joran yang layak (toko ikan atau bengkel).');return j};
+  function lempar(px:number,py:number,dock:boolean){
+    const bx=dock?px+110:riverX(py),by=py-(dock?10:0),line=sc.add.graphics().setDepth(4000),bob=sc.add.circle(px,py-60,6,0xd2453a).setStrokeStyle(2,0xffffff).setDepth(4001);
+    sc.tweens.add({targets:bob,x:bx,y:by,duration:600,ease:'Sine.out',onUpdate:()=>{line.clear().lineStyle(1.5,0xffffff,.8).lineBetween(px,py-60,bob.x,bob.y)}});
+    return{bob,by,end:()=>{sc.tweens.killTweensOf(bob);bob.destroy();line.destroy();save()}};
+  }
+  const pakai=(b:string,j:Joran)=>{if(!work(4))return false;add(b,-1);s.dur[j.k]=Math.max(0,s.dur[j.k]-2);return true};
+  function tangkap(b:string,j:Joran,dock:boolean){
+    const i=undi(dock,b,j,buffOn('hoki'));add(i.k);const baru=!s.koleksi[i.k];s.koleksi[i.k]=(s.koleksi[i.k]??0)+1;
+    if(i.tier>=2)s.p4.rare++;s.fishXp+=15;s.xp+=8;save();
+    say(`Dapat ${items[i.k].n} (${TIER[i.tier]})${baru?', jenis baru!':'.'}`);
+  }
   function cast(px:number,py:number,dock:boolean){
-    if(!has('pancing')||!(s.dur.pancing>0))return say('Butuh pancing yang layak (toko ikan atau bengkel).');
-    const baits=['cacing','pelet','udang','lumut'].filter(has);if(!baits.length)return say('Beli umpan di Toko Ikan.');
-    sheet('Memancing',dock?'Kolam dermaga':'Sungai desa',baits.map(b=>({k:b,label:`${items[b].n} x${has(b)}`,fn:()=>{
-      if(!work(4))return;add(b,-1);s.dur.pancing-=2;
-      const bx=dock?px+110:riverX(py),by=py-(dock?10:0),line=sc.add.graphics().setDepth(4000),bob=sc.add.circle(px,py-60,6,0xd2453a).setStrokeStyle(2,0xffffff).setDepth(4001);
-      sc.tweens.add({targets:bob,x:bx,y:by,duration:600,ease:'Sine.out',onUpdate:()=>{line.clear().lineStyle(1.5,0xffffff,.8).lineBetween(px,py-60,bob.x,bob.y)}});
-      const end=()=>{bob.destroy();line.destroy();save()};
-      sheet('Memancing','Tunggu sampai ikan menggigit...',[],[['Gulung',end]]);const wait=document.getElementById('dlg')!;
-      sc.time.delayedCall(2000+Math.random()*3500,()=>{if(!wait.isConnected)return end();
-        sc.tweens.add({targets:bob,y:by+9,duration:150,yoyo:true,repeat:8});
-        const zone=Math.min(42,18+lvl(s.fishXp)*4),at=Math.random()*(100-zone);let x=0;const t0=performance.now();
-        sheet('Ikan menggigit!',`<div class="reel"><i style="left:${at}%;width:${zone}%"></i><b></b></div>Tarik saat penanda di zona hijau.`,[],[['Tarik',()=>{
-          if(x<at||x>at+zone){end();return say('Lepas. Ikan kabur.')}
-          const r=Math.random(),rare=(b==='lumut'?.22:b==='udang'?.14:.05)*(buffOn('hoki')?1.5:1),got=r<rare*.2?'arwana':r<rare?(dock?'gurame':'sidat'):dock?(b==='pelet'&&r<.6?'nila':r<.65?'lele':'mujair'):(r<.25?'gabus':b==='pelet'||r<.6?'nila':'mujair');
-          add(got);s.koleksi[got]=(s.koleksi[got]??0)+1;if(r<rare)s.p4.rare++;s.fishXp+=15;s.xp+=8;end();say(`Dapat ${items[got].n}!`)}]]);
-        const d=document.getElementById('dlg')!,mark=d.querySelector('b')!;
-        // tarik dihitung saat jari menyentuh, bukan saat diangkat
-        const tarik=d.querySelector<HTMLButtonElement>('button.btn')!,pull=tarik.onclick!;tarik.onpointerdown=e=>pull.call(tarik,e);
-        const move=()=>{if(!d.isConnected)return;const q=((performance.now()-t0)/1300)%2;x=(q>1?2-q:q)*100;mark.style.left=x+'%';requestAnimationFrame(move)};move();
-        sc.time.delayedCall(6000,()=>{const open=d.isConnected;d.remove();end();if(open)say('Terlambat ditarik.')})});
-    }})));
+    hentikanAuto();
+    const j=siap();if(!j)return;
+    const baits=semuaUmpan.map(u=>u.k).filter(has);if(!baits.length)return say('Beli umpan di Toko Ikan.');
+    sheet('Memancing',`${dock?'Kolam dermaga':'Sungai desa'} · ${j.n} (awet ${s.dur[j.k]}%) · pilih umpan`,baits.map(b=>({k:b,label:`${items[b].n} x${has(b)}`,fn:()=>
+      sheet(items[b].n,'Manual: tarik sendiri. Auto: jalan terus, tetapi ikan kadang lepas. Bergerak menghentikan auto.',[],[['Manual',()=>manual(b,px,py,dock)],['Auto-mancing',()=>auto(b,px,py,dock)],['Kembali',()=>cast(px,py,dock)]])})));
+  }
+  function manual(b:string,px:number,py:number,dock:boolean){
+    const j=siap();if(!j||!has(b)||!pakai(b,j))return;
+    const{bob,by,end}=lempar(px,py,dock);
+    sheet('Memancing','Tunggu sampai ikan menggigit...',[],[['Gulung',end]]);const wait=document.getElementById('dlg')!;
+    sc.time.delayedCall((2000+Math.random()*3500)*j.cepat,()=>{if(!wait.isConnected)return end();
+      sc.tweens.add({targets:bob,y:by+9,duration:150,yoyo:true,repeat:8});
+      const zone=Math.min(55,18+lvl(s.fishXp)*4+j.zona),at=Math.random()*(100-zone);let x=0;const t0=performance.now();
+      sheet('Ikan menggigit!',`<div class="reel"><i style="left:${at}%;width:${zone}%"></i><b></b></div>Tarik saat penanda di zona hijau.`,[],[['Tarik',()=>{
+        if(x<at||x>at+zone){end();return say('Lepas. Ikan kabur.')}
+        end();tangkap(b,j,dock)}]]);
+      const d=document.getElementById('dlg')!,mark=d.querySelector('b')!;
+      // tarik dihitung saat jari menyentuh, bukan saat diangkat
+      const tarik=d.querySelector<HTMLButtonElement>('button.btn')!,pull=tarik.onclick!;tarik.onpointerdown=e=>pull.call(tarik,e);
+      const move=()=>{if(!d.isConnected)return;const q=((performance.now()-t0)/1300)%2;x=(q>1?2-q:q)*100;mark.style.left=x+'%';requestAnimationFrame(move)};move();
+      sc.time.delayedCall(6000,()=>{const open=d.isConnected;if(open){d.remove();end();say('Terlambat ditarik.')}else if(bob.active)end()})});
+  }
+  function auto(b:string,px:number,py:number,dock:boolean){
+    hentikanAuto();
+    const tombol=document.createElement('button');tombol.id='auto';tombol.className='btn';tombol.onclick=()=>hentikanAuto('Auto-mancing berhenti.');
+    document.getElementById('ui')!.append(tombol);
+    let alat:ReturnType<typeof lempar>|undefined,timer:Phaser.Time.TimerEvent|undefined;
+    // awasi gerak: pemain pindah berarti berhenti
+    const jaga=sc.time.addEvent({delay:100,loop:true,callback:()=>{if(Math.hypot(s.x-px,s.y-py)>6)hentikanAuto('Auto-mancing berhenti karena bergerak.')}});
+    autoStop=()=>{jaga.remove();timer?.remove();alat?.end();alat=undefined;tombol.remove()};
+    const putaran=()=>{
+      const j=joranAktif(s.inv,s.dur,s.joran);
+      if(!j)return hentikanAuto('Auto berhenti: joran perlu diservis.');
+      if(!has(b))return hentikanAuto('Auto berhenti: umpan habis.');
+      if(!pakai(b,j))return hentikanAuto();
+      tombol.textContent=`Stop auto · ${items[b].n} x${has(b)}`;
+      alat=lempar(px,py,dock);
+      timer=sc.time.delayedCall((3500+Math.random()*3500)*j.cepat,()=>{
+        alat?.end();alat=undefined;
+        // peluang berhasil lebih rendah daripada tarik manual yang tepat
+        if(Math.random()<Math.min(.85,.55+lvl(s.fishXp)*.03+j.zona*.01))tangkap(b,j,dock);else say('Lepas. Ikan kabur.');
+        timer=sc.time.delayedCall(900,putaran);
+      });
+    };
+    putaran();
   }
   const buffOn=(k:string)=>s.buff.k===k&&s.day*1440+s.minutes<s.buff.end;
   function find(x:number,y:number):{label:string;run:()=>void}|undefined{

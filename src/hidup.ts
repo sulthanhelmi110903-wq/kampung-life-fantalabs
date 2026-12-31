@@ -60,7 +60,10 @@ export function makeHidup(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,
     lamps.forEach((l,i)=>l.setAlpha(Phaser.Math.Clamp((dark-.15-(i%6)*.1)*4,0,1)));
     if(hour>=5&&hour<7&&h.cock!==s.day){h.cock=s.day;crow()}
     g.clear();
-    if(weather===2&&!indoor)for(const o of[me,...folk.list.flatMap(n=>n.img?.visible?[n.img]:[])]){const x=o.x,y=o.y-62;g.setDepth(4978).fillStyle(0xc62f2f).slice(x,y,22,Math.PI,0).fillPath();g.lineStyle(2,0x4b2f19).lineBetween(x,y,x,y+24)}
+    const payung=(s.inv.payung??0)>0&&!!s.payungPakai;
+    // tanpa payung, hujan menguras stamina (berhenti di 20)
+    if(weather===2&&!indoor&&!payung&&s.stamina>20)s.stamina=Math.max(20,s.stamina-4*dt);
+    if(weather===2&&!indoor)for(const o of[...(payung?[me]:[]),...folk.list.flatMap(n=>n.img?.visible?[n.img]:[])]){const x=o.x,y=o.y-62;g.setDepth(4978).fillStyle(0xc62f2f).slice(x,y,22,Math.PI,0).fillPath();g.lineStyle(2,0x4b2f19).lineBetween(x,y,x,y+24)}
     floodT=weather===2&&rainy(s.day)?floodT+dt:Math.max(0,floodT-dt*2);
     const wet=floodT>15;flood.setVisible(wet&&!indoor);foam.setVisible(wet&&!indoor);alarm.hidden=!wet||!!indoor;if(wet&&!indoor)drawFlood();
     if((warnT-=dt)<0&&wet&&!indoor&&Math.abs(s.x-riverX(s.y))<150){warnT=8;s.stamina=Math.max(0,s.stamina-8);say('Sungai banjir! Menjauh dari tepi.')}

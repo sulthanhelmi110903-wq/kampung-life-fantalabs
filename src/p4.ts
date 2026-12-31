@@ -27,7 +27,7 @@ const mains:[string,string,number,(s:Save)=>[number,number]][]=[
  ['Panen Besar','Panen 5 petak lahan sendiri',50000,s=>[s.p4.harvest,5]],
  ['Festival Desa','Akrab dengan 3 warga',100000,s=>[Object.values(s.rel).filter(r=>r>=30).length,3]]];
 const achs:[string,number,(s:Save)=>boolean][]=[['Panen Pertama',5000,s=>s.p4.harvest>0],['Ikan Langka',20000,s=>s.p4.rare>0],['Warga Kaya',25000,s=>s.money+s.bank>=500000],['Sahabat Warga',30000,s=>Object.values(s.rel).some(r=>r>=70)]];
-const achHint:Record<string,string>={'Panen Pertama':'Panen 1 petak lahan sendiri.','Ikan Langka':'Pancing ikan langka (sidat, gurame, atau arwana).','Warga Kaya':'Uang dan tabungan Rp500.000.','Sahabat Warga':'Keakraban 70 dengan satu warga.'};
+const achHint:Record<string,string>={'Panen Pertama':'Panen 1 petak lahan sendiri.','Ikan Langka':'Pancing ikan langka (tingkat Langka atau Legenda).','Warga Kaya':'Uang dan tabungan Rp500.000.','Sahabat Warga':'Keakraban 70 dengan satu warga.'};
 export function makeP4(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void){
   const q:P4=s.p4,save=()=>storeSave(s),has=(k:string)=>s.inv[k]??0;
   const add=(k:string,n=1)=>{s.inv[k]=has(k)+n;if(s.inv[k]<=0)delete s.inv[k]};
