@@ -37,8 +37,13 @@ export function makeP9(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,at:
       ['Ajak pasangan',set('pasangan')],['Ajak anak',set('anak')],['Turunkan',set('')],
       ...(near&&v.k!=='sepeda'?[[`Servis ${rp(price)}`,()=>{if(cost(price)){q.wear[v.k]=0;save();sfx('menang');say('Servis selesai.')}}] as [string,()=>void]]:[]),ok('Tutup')]);
   }
-  // ---- acara: mini-game
+  // ---- acara: mini-game. Tiap lomba/wahana festival maksimal 1x sehari
+  // (dihitung sejak mulai, keluar di tengah tetap terhitung) agar hadiah dan
+  // pemulihan stamina bianglala tidak bisa diulang-ulang di hari yang sama.
+  const sudahIkut=(name:string)=>q.fest[name]===s.day;
   function game(name:string,mode:'gantian'|'pas'|'cepat',prize:number){
+    if(sudahIkut(name))return say(`${name} sudah diikuti hari ini. Coba lagi festival berikutnya.`);
+    q.fest[name]=s.day;save();
     close();const d=document.createElement('div');d.className='panel';d.id='dlg';
     d.innerHTML=`<h3>${name}</h3><p>${{gantian:'Ketuk Kiri dan Kanan bergantian.',pas:'Ketuk saat penanda di zona hijau, 3 kali.',cepat:'Ketuk secepatnya.'}[mode]}</p><div style="position:relative;height:18px;background:#3a2410"><b style="position:absolute;height:100%;background:#4f9a4a;left:40%;width:${mode==='pas'?20:0}%"></b><i style="position:absolute;height:100%;width:6px;background:#ffd23f;left:0"></i></div><p class="t"></p>`;
     ui.append(d);const bar=d.querySelector('i')!,info=d.querySelector('.t')!,goal={gantian:30,pas:3,cepat:35}[mode];
@@ -50,15 +55,17 @@ export function makeP9(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,at:
     const loop=()=>{if(done||!d.isConnected)return;const t=(performance.now()-t0)/1000;x=mode==='pas'?50-50*Math.cos(t*3):Math.min(100,n/goal*100);bar.style.left=x+'%';info.textContent=`${n}/${goal} · sisa ${Math.max(0,Math.ceil(15-t))} detik`;if(t>15)return end(false);requestAnimationFrame(loop)};loop();
   }
   function wheel(){
-    if(!cost(5000))return;save();
+    if(sudahIkut('Bianglala'))return say('Bianglala sudah dinaiki hari ini. Coba lagi festival berikutnya.');
+    if(!cost(5000))return;q.fest['Bianglala']=s.day;save();
     dialog('Bianglala',`<svg viewBox="-60 -60 120 120" width="150" height="150"><g><circle r="45" fill="none" stroke="#ffd23f" stroke-width="3"/>${[0,1,2,3,4,5].map(i=>`<path d="M0 0L${45*Math.cos(i*1.047)} ${45*Math.sin(i*1.047)}" stroke="#c99a58"/><circle cx="${45*Math.cos(i*1.047)}" cy="${45*Math.sin(i*1.047)}" r="8" fill="${['#d4503c','#5aa7c9','#4f9a4a'][i%3]}"/>`).join('')}<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="8s" repeatCount="indefinite"/></g></svg><br>Lampu desa terlihat dari atas.`,[['Turun',()=>{s.stamina=100;save()}]]);
   }
   function events(){
     const f=festival(s.day),m=s.day%30,next=(d:number)=>(d-m+30)%30;
-    dialog('Festival',f?`Hari ini: ${f}`:`Panen Raya ${next(10)} hari lagi · 17an ${next(17)} hari lagi · Pasar Malam ${next(25)} hari lagi`,[
-      ...(m===17?[['Balap karung',()=>game('Balap karung','gantian',40000)],['Makan kerupuk',()=>game('Makan kerupuk','pas',30000)]] as [string,()=>void][]:[]),
-      ...(m===25?[['Bianglala Rp5.000',wheel],['Lempar gelang',()=>game('Lempar gelang','pas',25000)]] as [string,()=>void][]:[]),
-      ...(m===10?[['Lomba panen',()=>game('Lomba panen','cepat',50000)]] as [string,()=>void][]:[]),ok('Tutup')]);
+    const ikut=(n:string)=>sudahIkut(n)?' · sudah ikut hari ini':'';
+    dialog('Festival',(f?`Hari ini: ${f}`:`Panen Raya ${next(10)} hari lagi · 17an ${next(17)} hari lagi · Pasar Malam ${next(25)} hari lagi`)+'<br>Tiap lomba dan wahana maksimal 1x sehari.',[
+      ...(m===17?[[`Balap karung${ikut('Balap karung')}`,()=>game('Balap karung','gantian',40000)],[`Makan kerupuk${ikut('Makan kerupuk')}`,()=>game('Makan kerupuk','pas',30000)]] as [string,()=>void][]:[]),
+      ...(m===25?[[`Bianglala Rp5.000${ikut('Bianglala')}`,wheel],[`Lempar gelang${ikut('Lempar gelang')}`,()=>game('Lempar gelang','pas',25000)]] as [string,()=>void][]:[]),
+      ...(m===10?[[`Lomba panen${ikut('Lomba panen')}`,()=>game('Lomba panen','cepat',50000)]] as [string,()=>void][]:[]),ok('Tutup')]);
   }
   // ---- sumur tua
   const pieces=()=>PIECES.filter((_,i)=>q.map&1<<i).length;
@@ -70,11 +77,25 @@ export function makeP9(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,at:
   function house(){
     const fishes=Object.keys(s.inv).filter(k=>ikanLangka.includes(k)&&s.inv[k]>0);
     const buy=(k:string,price:number)=>()=>{const p=spot();if(!p||!cost(price))return;q.deco.push(k);q.pos['d'+(q.deco.length-1)]=p;save();sfx('taruh');rebuild()};
+    // hapus dekor: konfirmasi dulu (tanpa pengembalian uang); posisi d<i> digeser
+    // mengikuti indeks baru agar dekor lain tidak berpindah, ikan akuarium balik ke Tas.
+    const del=(i:number)=>()=>{
+      const k=q.deco[i];if(!k)return;
+      const back=k==='akuarium'&&q.fish.length?` ${q.fish.length} ikan di dalamnya kembali ke Tas.`:'';
+      dialog('Hapus dekor?',`Hapus ${k} ${i+1} dari rumah? Uang pembelian tidak kembali.${back}`,[
+        ['Ya, hapus',()=>{
+          if(k==='akuarium'){for(const f of q.fish)s.inv[f]=(s.inv[f]??0)+1;q.fish=[]}
+          q.deco.splice(i,1);
+          for(let j=i;j<q.deco.length;j++){const p=q.pos['d'+(j+1)];if(p)q.pos['d'+j]=p;else delete q.pos['d'+j]}
+          delete q.pos['d'+q.deco.length];
+          save();sfx('ketuk');rebuild();say(`${k} ${i+1} dihapus dari rumah.`);
+        }],['Batal',house]]);
+    };
     dialog('Rumahku',`Barang ditaruh di atas posisimu. Akuarium: ${q.fish.map(k=>items[k].n).join(', ')||'kosong'}`,[
       ['Pindah kasur',()=>put('1')],['Pindah meja',()=>put('2')],['Pindah lemari',()=>put('5')],
       ...(q.deco.length<6?[['Tanaman Rp15.000',buy('pot',15000)]] as [string,()=>void][]:[]),
       ...(q.deco.includes('akuarium')?fishes.map((k):[string,()=>void]=>[`Masukkan ${items[k].n}`,()=>{if(q.fish.length>=4)return say('Akuarium penuh.');if(!--s.inv[k])delete s.inv[k];q.fish.push(k);save();sfx('air');rebuild()}]):[['Akuarium Rp120.000',buy('akuarium',120000)] as [string,()=>void]]),
-      ...q.deco.map((k,i):[string,()=>void]=>[`Pindah ${k} ${i+1}`,()=>put('d'+i)]),ok('Tutup')]);
+      ...q.deco.flatMap((k,i):[string,()=>void][]=>[[`Pindah ${k} ${i+1}`,()=>put('d'+i)],[`Hapus ${k} ${i+1}`,del(i)]]),ok('Tutup')]);
   }
   // ---- tombol
   const nav=document.createElement('button');nav.className='btn';nav.textContent='Jelajah';

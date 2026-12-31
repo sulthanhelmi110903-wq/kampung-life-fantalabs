@@ -15,7 +15,9 @@ export const priceRate=(k:string,day:number)=>{let h=day*31;for(const c of k)h=(
 
 export function makeU3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   const box=s as Save&{u3?:Partial<U3>};
-  const u:U3={kids:box.u3?.kids??[],done:box.u3?.done??[]};box.u3=u;
+  const u:U3={kids:(Array.isArray(box.u3?.kids)?box.u3.kids:[]).filter(k=>k&&typeof k.name==='string'&&Number.isFinite(k.born)).slice(0,2)
+    .map(k=>({name:k.name.slice(0,16),born:k.born,love:Number.isFinite(k.love)?k.love:0,smart:Number.isFinite(k.smart)?k.smart:0,did:k.did&&typeof k.did==='object'?k.did:{}})),
+    done:(Array.isArray(box.u3?.done)?box.u3.done:[]).filter(x=>typeof x==='string')};box.u3=u;
   const imgs:Phaser.GameObjects.Image[]=[];
   const age=(k:Kid)=>s.day-k.born;
   const stage=(k:Kid)=>age(k)<6?'Bayi':age(k)<14?'Balita':'Anak sekolah';

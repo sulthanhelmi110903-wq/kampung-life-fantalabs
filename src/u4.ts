@@ -15,8 +15,12 @@ const events=[
   {n:'Warga sakit',t:'Antar 1 nasi ke Permukiman.',at:[300,420]},
   {n:'Hewan lepas',t:'Ayam Pak Made lepas di dekat jalan Peternakan.',at:[1470,1960]},
 ] as const;
-export const u4of=(s:Save):U4=>{const b=s as Box;if(b.u4&&'log' in b.u4)return b.u4 as U4;
-  const u:U4={rep:0,tier:0,quests:b.u3?.done.length??0,sell:0,sells:0,day:0,done:false,seen:false,pet:null,log:[],...b.u4};b.u4=u;return u};
+export const u4of=(s:Save):U4=>{const b=s as Box;
+  const u:U4={rep:0,tier:0,quests:Array.isArray(b.u3?.done)?b.u3.done.length:0,sell:0,sells:0,day:0,done:false,seen:false,pet:null,log:[],...(b.u4&&typeof b.u4==='object'?b.u4:{})};
+  u.rep=Number.isFinite(u.rep)?Math.max(0,u.rep):0;u.tier=[0,1,2,3].includes(u.tier)?u.tier:0;
+  if(!Array.isArray(u.log))u.log=[];u.log=u.log.filter(x=>typeof x==='string').slice(0,6);
+  if(u.pet&&(!['kucing','anjing'].includes(u.pet.k)||!Number.isFinite(u.pet.x)||!Number.isFinite(u.pet.y)))u.pet=null;
+  b.u4=u;return u};
 export const repName=(s:Save)=>tiers[u4of(s).tier][1];
 export const marketBonus=(s:Save)=>s.day%4===1?1.2:1;
 export function addRep(s:Save,n:number,why:string,say?:(t:string)=>void){
@@ -43,7 +47,7 @@ export function makeU4(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
       ...(can?[[i===2?'Serahkan nasi':'Tangkap',()=>{if(i===2){if(!s.inv.nasi)return say('Perlu 1 nasi.');if(!--s.inv.nasi)delete s.inv.nasi;finish(10,15000)}else finish(8,12000)}] as [string,()=>void]]:[]),
       ['Tutup',()=>{}]])};
   const adopt=()=>dialog('Adopsi Peliharaan','Pilih teman yang akan mengikutimu.',[
-    ...([['kucing',30000],['anjing',45000]] as const).map(([k,c]):[string,()=>void]=>[`${k} Rp${c.toLocaleString('id-ID')}`,()=>{if(s.money<c)return say('Uang belum cukup.');s.money-=c;u.pet={k,x:s.x-40,y:s.y,love:0,fed:0,hug:0};storeSave(s);say('Selamat, '+k+' ikut denganmu.')}]),['Nanti',()=>{}]]);
+    ...([['kucing',30000],['anjing',45000]] as const).map(([k,c]):[string,()=>void]=>[`${k} Rp${c.toLocaleString('id-ID')}`,()=>{if(s.money<c)return say('Uang belum cukup.');s.money-=c;s.spent+=c;u.pet={k,x:s.x-40,y:s.y,love:0,fed:0,hug:0};storeSave(s);say('Selamat, '+k+' ikut denganmu.')}]),['Nanti',()=>{}]]);
   const care=(p:Pet)=>dialog(p.k,`Sayang ${p.love}.`,[
     ['Beri makan',()=>{if(p.fed===s.day)return say('Sudah makan hari ini.');if(!s.inv.nasi)return say('Perlu 1 nasi.');if(!--s.inv.nasi)delete s.inv.nasi;p.fed=s.day;p.love+=5;storeSave(s)}],
     ['Elus',()=>{if(p.hug===s.day)return say('Sudah dielus hari ini.');p.hug=s.day;p.love++;storeSave(s)}],['Tutup',()=>{}]]);

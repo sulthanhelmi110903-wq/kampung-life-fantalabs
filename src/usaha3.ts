@@ -87,15 +87,15 @@ export function makeUsaha3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
        ['Kembali',panel]]);
   }
   function lombaPanel(){
-    const minggu=Math.floor((s.day-1)/7)+1,hariLomba=s.day%7===0,terdaftar=u.pmcLombaMinggu===minggu;
+    const minggu=Math.floor((s.day-1)/7)+1,hariLomba=s.day%7===0,terdaftar=u.pmcLombaMinggu===minggu,sudahKlaim=u.pmcLombaMinggu===-minggu||u.lombaMinggu===-minggu,lombaLain=u.lombaMinggu===minggu&&!terdaftar;
     const klaim=terdaftar&&u.lombaSkor>0&&(!hariLomba||s.minutes>=1080);
     sheet('Lomba pemancingan mingguan',
       `${hariLomba?'HARI INI lomba di kolammu! Pengunjung membludak. Mancing sendiri di danau/sungai, tiap ikan jadi poin.':'Lomba berikutnya hari ke-'+(s.day+(7-(s.day%7||7)))+'.'}<br>`+
       `Pendaftaran ${rp(50000)} · Juara 1 (150+ poin) ${rp(750000)}+trofi · Juara 2 (80+) ${rp(400000)}+trofi · Juara 3 (30+) ${rp(200000)}<br>`+
-      `${terdaftar?`Terdaftar · poinmu ${u.lombaSkor}`:'Belum terdaftar minggu ini.'} · Trofi ${u.trofi}`,[],
-      [...(!terdaftar?[[`Daftar lomba ${rp(50000)}`,()=>{if(s.money<50000)return say('Uang kurang.');s.money-=50000;s.spent+=50000;u.pmcLombaMinggu=minggu;u.lombaMinggu=minggu;u.lombaSkor=0;u.lombaBest=0;log(`Daftar lomba pemancingan -${rp(50000)}`);save();say('Terdaftar! Mancing sebanyaknya di hari lomba.');lombaPanel()}] as [string,()=>void]]:[]),
+      `${terdaftar?`Terdaftar · poinmu ${u.lombaSkor}`:sudahKlaim?'Hadiah lomba minggu ini sudah diambil. Daftar lagi minggu depan.':lombaLain?'Kamu sudah terdaftar di lomba mancing dermaga minggu ini. Satu lomba per minggu.':'Belum terdaftar minggu ini.'} · Trofi ${u.trofi}`,[],
+      [...(!terdaftar&&!sudahKlaim&&!lombaLain?[[`Daftar lomba ${rp(50000)}`,()=>{if(s.money<50000)return say('Uang kurang.');s.money-=50000;s.spent+=50000;u.pmcLombaMinggu=minggu;u.lombaMinggu=minggu;u.lombaSkor=0;u.lombaBest=0;log(`Daftar lomba pemancingan -${rp(50000)}`);save();say('Terdaftar! Mancing sebanyaknya di hari lomba.');lombaPanel()}] as [string,()=>void]]:[]),
        ...(klaim?[['Ambil hadiah lomba',()=>{const p=u.lombaSkor,hadiah=p>=150?750000:p>=80?400000:p>=30?200000:50000,juara=p>=150?1:p>=80?2:p>=30?3:0;
-         if(juara>0&&juara<=2)u.trofi++;u.lombaSkor=0;u.lombaBest=0;u.pmcLombaMinggu=0;s.money+=hadiah;s.earned+=hadiah;s.xp+=50;if(juara)s.p5.rep+=8;
+         if(juara>0&&juara<=2)u.trofi++;u.lombaSkor=0;u.lombaBest=0;u.pmcLombaMinggu=-minggu;u.lombaMinggu=-minggu;s.money+=hadiah;s.earned+=hadiah;s.xp+=50;if(juara)s.p5.rep+=8;
          log(`Hadiah lomba pemancingan +${rp(hadiah)}`);save();say(juara?`Juara ${juara} lomba pemancingan! +${rp(hadiah)}${juara<=2?' dan trofi':''}.`:`Hadiah hiburan +${rp(hadiah)}.`);lombaPanel()}] as [string,()=>void]]:[]),
        ['Kembali',panel]]);
   }
@@ -129,6 +129,7 @@ export function makeUsaha3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     if((clock+=dt)<1)return;clock=0;
     if(!u.pmc)return;
     if(!u.pmcHari){u.pmcHari=s.day;u.pmcLast=now();return}
+    if(s.day-u.pmcHari>60)u.pmcHari=s.day-60;
     while(u.pmcHari<s.day){u.pmcHari++;u.pmcTamuHari=0;
       if(u.pmcKaryawan>0){const total=GAJI*u.pmcKaryawan;
         if(s.money>=total){s.money-=total;s.spent+=total;u.pmcGajiTotal+=total;log(`Gaji penjaga kolam -${rp(total)}`);say(`Gaji ${u.pmcKaryawan} penjaga pemancingan: -${rp(total)}.`)}

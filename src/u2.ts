@@ -62,7 +62,7 @@ export function makeU2(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void){
   function newDay(){
     if(u.day&&s.day>u.day){
       // relasi turun bila lebih dari 3 hari tidak disapa
-      for(let d=u.day+1;d<=s.day;d++)for(const n in s.rel)if(d-(s.talked[n]??0)>3)s.rel[n]=Math.max(0,s.rel[n]-2);
+      for(let d=Math.max(u.day+1,s.day-60);d<=s.day;d++)for(const n in s.rel)if(d-(s.talked[n]??0)>3)s.rel[n]=Math.max(0,s.rel[n]-2);
       let omzet=0,gaji=0;for(const[id,,,inc,wage]of branches){const w=u.biz[id]??0;omzet+=w*inc;gaji+=w*wage}
       const days=Math.min(7,s.day-u.day),laba=(omzet-gaji)*days;
       if(omzet){pay(laba);u.report=`Laporan ${days} hari: omzet ${rp(omzet*days)}, gaji ${rp(gaji*days)}, laba ${rp(laba)}.`}
@@ -79,7 +79,7 @@ export function makeU2(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void){
     info:()=>` · ${festival(s.day)||'Musim '+season(s.day)}`,
     talk(n:Npc):[string,()=>void][]{
       const r=s.rel[n.name]??0,out:[string,()=>void][]=[];
-      if((s.day+n.i)%20===0&&u.bday[n.name]!==s.day)out.push(['Hadiah ulang tahun (Rp15.000)',()=>{if(s.money<15000)return say('Uang belum cukup.');s.money-=15000;u.bday[n.name]=s.day;s.rel[n.name]=Math.min(100,r+15);save();say('Terima kasih sudah ingat ulang tahunku!')}]);
+      if((s.day+n.i)%20===0&&u.bday[n.name]!==s.day)out.push(['Hadiah ulang tahun (Rp15.000)',()=>{if(s.money<15000)return say('Uang belum cukup.');s.money-=15000;s.spent+=15000;u.bday[n.name]=s.day;s.rel[n.name]=Math.min(100,r+15);save();say('Terima kasih sudah ingat ulang tahunku!')}]);
       if(single.includes(n.name)){
         if(!u.love&&r>=80)out.push(['Ajak pacaran',()=>{u.love=n.name;save();say('Aku senang. Kita jalani pelan-pelan, ya.')}]);
         if(u.love===n.name&&!u.wed&&r>=100)out.push(['Lamar (Rp500.000)',()=>{if(!s.p5.house||s.money<500000)return say('Siapkan rumah dan Rp500.000 dulu.');s.money-=500000;s.spent+=500000;u.wed=s.day;home();save();say('Selamat menikah!')}]);

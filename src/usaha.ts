@@ -79,14 +79,25 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
         save();menuSendiri()}}});
     sheet('Menu sendiri',`Menu aktif ${u.menu.length}/6 · harga ${u.harga}% dari harga dasar. Hidangan menu terjual lebih cepat di warung & cabang.`,cells,
       [[`Harga: ${u.harga}% (ketuk ganti)`,()=>{u.harga=u.harga>=150?90:u.harga===90?100:u.harga===100?120:150;save();menuSendiri()}],
-       ['Masak menu x5 ke stok warung',masakMenu],['Kembali',warungPanel]]);
+       ['Masak menu ke stok warung',masakMenu],['Kembali',warungPanel]]);
   }
+  const maksMasak=(k:string)=>Math.min(...resep[k].map(([b,n])=>Math.floor(has(b)/n)));
   function masakMenu(){
     const bisaMasak=u.menu.filter(k=>resep[k]&&bisa(s.inv,k));
     if(!bisaMasak.length)return say('Belum ada bahan untuk hidangan menu. Kumpulkan bahan resep dulu.');
-    sheet('Masak menu','Hasil masuk stok warung, siap dijual.',bisaMasak.map(k=>({k,label:`Masak ${items[k].n} x5<br><small>${bahan(k)} x5</small>`,off:!resep[k].every(([b,n])=>has(b)>=n*5),fn:()=>{
-      for(const[b,n]of resep[k]){s.inv[b]-=n*5;if(s.inv[b]<=0)delete s.inv[b]}
-      q.shop[k]=(q.shop[k]??0)+5;s.xp+=10;save();say(`${items[k].n} x5 masuk stok warung.`);masakMenu()}})),[['Kembali',menuSendiri]]);
+    sheet('Masak menu','Pilih hidangan, lalu jumlahnya. Hasil masuk stok warung, siap dijual.',
+      bisaMasak.map(k=>({k,label:`${items[k].n}<br><small>${bahan(k)} / porsi · bisa masak maks ${maksMasak(k)}</small>`,fn:()=>jumlahMasak(k)})),
+      [['Kembali',menuSendiri]]);
+  }
+  function jumlahMasak(k:string){
+    const maks=maksMasak(k),pilihan=[...new Set([1,5,10,maks])].filter(n=>n>0&&n<=maks);
+    if(!pilihan.length)return masakMenu();
+    sheet(`Masak ${items[k].n}`,`Bahan per porsi: ${bahan(k)}<br>Maksimal ${maks} porsi dari bahan di Tas.`,
+      pilihan.map(n=>({k,label:`Masak x${n}<br><small>pakai ${resep[k].map(([b,m])=>items[b].n+' '+(m*n)).join(', ')}</small>`,fn:()=>{
+        if(maksMasak(k)<n)return say('Bahan tidak cukup untuk jumlah itu.');
+        for(const[b,m]of resep[k]){s.inv[b]-=m*n;if(s.inv[b]<=0)delete s.inv[b]}
+        q.shop[k]=(q.shop[k]??0)+n;s.xp+=2*n;save();say(`${items[k].n} x${n} masuk stok warung.`);masakMenu()}})),
+      [['Kembali',masakMenu]]);
   }
   function karyawanPanel(){
     sheet('Karyawan',`${u.karyawan}/${kapasitas()} orang · gaji ${rp(GAJI)}/orang/hari, dibayar tiap pagi.<br>Karyawan mempercepat penjualan cabang & menu. 2+ karyawan: paket online terkirim otomatis.`,[],
@@ -108,10 +119,16 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
     say(`${n} paket terkirim: +${rp(total)}. Rating toko ${u.rating.toFixed(1)}.`);
     internetPanel();
   }
+  function pasangOnline(k:string){
+    const tas=has(k),pilihan=[...new Set([1,5,10,tas])].filter(n=>n>0&&n<=tas);
+    sheet(`Pasang ${items[k].n}`,`Di Tas ${tas} · harga online ${rp((items[k].sell??items[k].buy!)*1.5)}<br>Pilih jumlah yang dipasang sekaligus.`,
+      pilihan.map(n=>({k,label:`Pasang x${n}${n===tas&&n>1?' (semua)':''}`,fn:()=>{const m=Math.min(n,has(k));if(!m)return internetPanel();
+        s.inv[k]-=m;if(s.inv[k]<=0)delete s.inv[k];u.online[k]=(u.online[k]??0)+m;save();say(`${items[k].n} x${m} dipasang di toko online.`);internetPanel()}})),
+      [['Kembali',internetPanel]]);
+  }
   function internetPanel(){
     const stok=Object.entries(u.online).filter(([,n])=>n>0);
-    const cells=Object.keys(s.inv).filter(k=>items[k]&&(items[k].sell||items[k].food)).map(k=>({k,label:`${items[k].n} x${has(k)}<br>Pasang online ${rp((items[k].sell??items[k].buy!)*1.5)}`,fn:()=>{
-      if(--s.inv[k]<=0)delete s.inv[k];u.online[k]=(u.online[k]??0)+1;save();internetPanel()}}));
+    const cells=Object.keys(s.inv).filter(k=>items[k]&&(items[k].sell||items[k].food)).map(k=>({k,label:`${items[k].n} x${has(k)}<br>Pasang online ${rp((items[k].sell??items[k].buy!)*1.5)}<br><small>ketuk pilih jumlah</small>`,fn:()=>pasangOnline(k)}));
     sheet('Internet desa',`${sinyal()}${u.tower?` · level ${u.tower}/3`:''} · rating toko ${u.rating.toFixed(1)}/5 · paket menunggu ${u.paket.length}<br>${u.tower?'Ketuk barang Tas untuk memasang di toko online. Pesanan datang sendiri, kirim paket untuk dibayar + ongkir.':'Bangun tower sinyal dulu agar toko online bisa menerima pesanan.'}<br>Online: ${stok.map(([k,n])=>items[k].n+' x'+n).join(', ')||'kosong'}`,cells,
       [...(u.tower<3?[[`${u.tower?'Naikkan':'Bangun'} tower level ${u.tower+1} ${rp(TOWER_HARGA[u.tower])}`,()=>{if(spend(TOWER_HARGA[u.tower],'Tower sinyal')){u.tower++;q.rep+=5;redo()}}] as [string,()=>void]]:[]),
        ...(u.paket.length?[['Kirim semua paket ('+u.paket.length+')',kirimPaket] as [string,()=>void]]:[]),

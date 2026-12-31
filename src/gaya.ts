@@ -15,7 +15,7 @@ export function toko(sc:Phaser.Scene,s:Save,tab:K='shirt',note=''){
     hero(c.getContext('2d')!,0,0,tab==='shirt'?v:s.shirt,tab==='pants'?v:s.pants,'',tab==='hair'?+v:s.hair);return c.toDataURL()};
   const cells=list.map(([v,n])=>{const punya=v===now||!!s.punya[tab+v]||(tab==='hair'&&v==='0');
     return{img:foto(v),label:`${n}<br>${v===now?'Dipakai':punya?'Pakai':'Rp'+harga.toLocaleString('id-ID')}`,off:v===now||(!punya&&s.money<harga),fn:()=>{
-      if(!punya){s.money-=harga;s.spent+=harga}
+      if(!punya){if(s.money<harga)return;s.money-=harga;s.spent+=harga}
       s.punya[tab+now]=1;s.punya[tab+v]=1;
       if(tab==='hair')s.hair=+v;else s[tab]=v;
       storeSave(s);sc.scene.restart(s);setTimeout(()=>toko(sc,s,tab,n+' dipakai.'),300);

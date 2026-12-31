@@ -40,12 +40,12 @@ export class Game extends Phaser.Scene{
   private actors:Actor[]=[];private gold:Phaser.GameObjects.Image[]=[];private rain!:Phaser.GameObjects.Particles.ParticleEmitter;private cloud!:Phaser.GameObjects.Rectangle;private weather=0;private weatherT=45;private map!:CanvasRenderingContext2D;private dot=0;
   private mist:Phaser.GameObjects.Image[]=[];private dust!:Phaser.GameObjects.Particles.ParticleEmitter;
   private folk!:Folk;private u2!:ReturnType<typeof makeU2>;private p3!:ReturnType<typeof makeP3>;private p4!:ReturnType<typeof makeP4>;private p5!:ReturnType<typeof makeP5>;private fx?:ReturnType<typeof makeFx>;private sky!:(dt:number,h:number,w:number)=>number;private statics:Phaser.GameObjects.Image[]=[];private cullT=0;
-  private rooms!:ReturnType<typeof makeRooms>;private room?:Room;private rp={x:0,y:0};private fit=()=>{};private guests=new Map<Npc,Phaser.GameObjects.Image>();private amb?:ReturnType<typeof ambient>;private horizon!:ReturnType<typeof makeHorizon>;private water?:ReturnType<typeof makeWater>;private debug?:()=>void;private hidup!:ReturnType<typeof makeHidup>;private usaha!:ReturnType<typeof makeUsaha>;private usaha2!:ReturnType<typeof makeUsaha2>;private usaha3!:ReturnType<typeof makeUsaha3>;private d4?:ReturnType<typeof makeD4>;private feet:Foot[]=[];
+  private rooms!:ReturnType<typeof makeRooms>;private room?:Room;private rp={x:0,y:0};private fit=()=>{};private guests=new Map<Npc,Phaser.GameObjects.Image>();private guestAt=new Map<Npc,{x:number;y:number;tx:number;ty:number;wait:number;t:number;dir:number}>();private amb?:ReturnType<typeof ambient>;private horizon!:ReturnType<typeof makeHorizon>;private water?:ReturnType<typeof makeWater>;private debug?:()=>void;private hidup!:ReturnType<typeof makeHidup>;private usaha!:ReturnType<typeof makeUsaha>;private usaha2!:ReturnType<typeof makeUsaha2>;private usaha3!:ReturnType<typeof makeUsaha3>;private d4?:ReturnType<typeof makeD4>;private feet:Foot[]=[];
   private sitting?:{x:number;y:number};private bangunBtn?:HTMLElement;private miniZoom=1;private sleepDay=0;private sleepGuide=false;private work=0;private dir=0;private t=0;private saveT=0;private birdT=3;private tired=false;private foot=0;private toastT=0;
   private hudText='';private topText='';private cfg=loadSettings();private hud!:HTMLElement;private toast!:HTMLElement;
   constructor(){super('game')}
   create(data:Save){
-    this.s=data;this.sitting=undefined;this.dir=this.t=this.saveT=this.toastT=0;this.tired=false;this.lamps=[];this.fx=undefined;this.room=undefined;this.guests.clear();this.cfg=loadSettings();
+    this.s=data;this.sitting=undefined;this.dir=this.t=this.saveT=this.toastT=0;this.tired=false;this.lamps=[];this.fx=undefined;this.room=undefined;this.guests.clear();this.guestAt.clear();this.cfg=loadSettings();
     this.solids=[...buildWorld(this),...lotSolids(data)];
     // bangunan usaha punya tabrakan; pohon di dalam lahan milik dibersihkan
     const u=data.usaha;
@@ -136,7 +136,7 @@ export class Game extends Phaser.Scene{
     document.getElementById('ui')!.dataset.room=d.room;this.map.canvas.style.display='none';document.querySelectorAll<HTMLElement>('.mz').forEach(e=>e.style.display='none');
   }
   private leave(){
-    this.room=undefined;delete document.getElementById('ui')!.dataset.room;this.rooms.clear();this.guests.forEach(g=>g.destroy());this.guests.clear();this.dir=0;
+    this.room=undefined;delete document.getElementById('ui')!.dataset.room;this.rooms.clear();this.guests.forEach(g=>g.destroy());this.guests.clear();this.guestAt.clear();this.dir=0;
     this.p.setPosition(this.s.x,this.s.y);this.fit();this.cameras.main.startFollow(this.p,false,.12,.12).fadeIn(220);
     this.map.canvas.style.display='';document.querySelectorAll<HTMLElement>('.mz').forEach(e=>e.style.display='');
   }
@@ -145,12 +145,38 @@ export class Game extends Phaser.Scene{
       tulis:()=>this.say('Hari ini: gotong royong menjaga sungai tetap bersih.')};t[a]();
   }
   /** Warga yang sedang berada di ruangan ini, yang dekat pemain urut jarak. */
-  private drawGuests(){
+  private drawGuests(dt:number){
     const here=this.folk.list.filter(n=>n.room===this.room!.id);const near:{n:Npc;d:number}[]=[];
-    this.guests.forEach((g,n)=>{if(!here.includes(n)){g.destroy();this.guests.delete(n)}});
-    here.forEach((n,i)=>{const[x,y0]=stand[i%stand.length],y=RY+y0,d=Math.hypot(x-this.rp.x,y-this.rp.y);if(d<55)near.push({n,d});
-      let g=this.guests.get(n);if(!g){g=this.add.image(x,y,this.folk.key(n,0,0)).setOrigin(.5,.9);this.guests.set(n,g)}
-      g.setTexture(this.folk.key(n,0,idleFrame(this.time.now,n.i))).setScale(this.folk.scale(n)).setDepth(y)});
+    this.guests.forEach((g,n)=>{if(!here.includes(n)){g.destroy();this.guests.delete(n);this.guestAt.delete(n)}});
+    // tamu interior berjalan santai antar titik bebas perabot, berhenti & menghadap pemain bila dekat/dialog terbuka
+    const pick=(st:{x:number;y:number})=>{
+      for(let k=0;k<14;k++){const[x,y]=k<6?(()=>{const[a,b]=stand[Math.floor(Math.random()*stand.length)];return[a,RY+b] as [number,number]})():[56+Math.random()*528,RY+150+Math.random()*242] as [number,number];
+        if(this.roomBlocked(x,y)||Math.hypot(x-st.x,y-st.y)<70||Math.hypot(x-this.rp.x,y-this.rp.y)<64||Math.hypot(x-this.room!.exit.x,y-this.room!.exit.y)<72)continue;
+        if([...this.guestAt.values()].some(o=>o!==st&&Math.hypot(x-o.x,y-o.y)<52))continue;
+        return[x,y] as [number,number]}
+      return[st.x,st.y] as [number,number]};
+    here.forEach((n,i)=>{
+      let st=this.guestAt.get(n);
+      if(!st){let[x,y]=(()=>{const[a,b]=stand[i%stand.length];return[a,RY+b] as [number,number]})();
+        // titik stand bisa di dalam perabot ruangan tertentu (mis. meja balai): geser ke titik bebas terdekat
+        if(this.roomBlocked(x,y))outer:for(let r=16;r<220;r+=16)for(let a=0;a<6.3;a+=.5){const px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(!this.roomBlocked(px,py)){x=px;y=py;break outer}}
+        st={x,y,tx:x,ty:y,wait:1+((n.i*37)%30)/10,t:0,dir:0};this.guestAt.set(n,st)}
+      const dp=Math.hypot(st.x-this.rp.x,st.y-this.rp.y);let f=idleFrame(this.time.now,n.i);
+      if(isOpen()||dp<48){st.dir=Math.abs(this.rp.x-st.x)>Math.abs(this.rp.y-st.y)?(this.rp.x<st.x?1:2):(this.rp.y<st.y?3:0);st.t=0}
+      else if(st.wait>0){st.wait-=dt;st.t=0}
+      else{
+        const dx=st.tx-st.x,dy=st.ty-st.y,d=Math.hypot(dx,dy),v=52*dt;
+        if(d<6){st.wait=1.6+Math.random()*3.2;[st.tx,st.ty]=pick(st)}
+        else{const mx=dx/d*Math.min(v,d),my=dy/d*Math.min(v,d);let moved=false;
+          const terjebak=this.roomBlocked(st.x,st.y);
+          if(terjebak||!this.roomBlocked(st.x+mx,st.y)){st.x+=mx;moved=true}
+          if(terjebak||!this.roomBlocked(st.x,st.y+my)){st.y+=my;moved=true}
+          if(!moved){st.wait=.5;[st.tx,st.ty]=pick(st)}
+          st.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);st.t+=dt*7;f=1+2*(Math.floor(st.t)%2)}
+      }
+      if(dp<55)near.push({n,d:dp});
+      let g=this.guests.get(n);if(!g){g=this.add.image(st.x,st.y,this.folk.key(n,0,0)).setOrigin(.5,.9);this.guests.set(n,g)}
+      g.setTexture(this.folk.key(n,st.dir,f)).setPosition(st.x,st.y).setScale(this.folk.scale(n)).setDepth(st.y)});
     return near.sort((a,b)=>a.d-b.d).map(o=>o.n);
   }
   /** Satu warga langsung diajak bicara; lebih dari satu: popup pilihan dulu. */
@@ -167,7 +193,7 @@ export class Game extends Phaser.Scene{
     }else this.t=0;
     s.stamina=Phaser.Math.Clamp(s.stamina+(moving?1:3)*dt,0,100);
     this.p.setTexture(`p${this.dir}${moving?1+Math.floor(this.t)%WALK:idleFrame(this.time.now,0)}`).setPosition(p.x,p.y).setDepth(p.y).setAngle(0).setVisible(true).setScale(1/DPR);
-    const who=this.drawGuests(),hot=r.hots.find(h=>Math.hypot(h.x-p.x,h.y-p.y)<52),out=Math.hypot(r.exit.x-p.x,r.exit.y-p.y)<44;
+    const who=this.drawGuests(dt),hot=r.hots.find(h=>Math.hypot(h.x-p.x,h.y-p.y)<52),out=Math.hypot(r.exit.x-p.x,r.exit.y-p.y)<44;
     if(isOpen())input.act=false;
     if(input.act){input.act=false;if(out)this.leave();else if(who.length)this.talkNear(who,hot);else if(hot)this.use(hot.act)}
     if((this.toastT-=dt)<0)this.toast.textContent=out?'Keluar: tekan Aksi / E':who.length>1?`${who.length} warga dekat: tekan Aksi / E untuk memilih`:who.length?`${who[0].name}: tekan Aksi / E`:hot?`${hot.label}: tekan Aksi / E`:'';
@@ -191,7 +217,7 @@ export class Game extends Phaser.Scene{
     this.cameras.main.setFollowOffset(0,this.room?0:Math.max(0,360-s.y)*.75);
     const dark=this.sky(dt,h,this.room?0:this.weather);
     this.amb?.(dt,h,dark,this.weather===2,!!this.room);this.horizon(dt,h,this.weather);this.debug?.();
-    this.fx!.update(dt);this.p5.tick(dt);this.usaha.tick(dt);this.usaha2.tick(dt);this.usaha3.tick(dt);this.p4.tick(dt);this.p3.tick(dt,this.weather===2);this.u2.tick();this.mark();
+    this.fx!.update(dt);this.p5.tick(dt);this.usaha.tick(dt);this.usaha2.tick(dt);this.usaha3.tick(dt);this.p4.tick(dt);this.p3.tick(gm,this.weather===2); // gm = menit game, satuan yang sama dengan tidurthis.u2.tick();this.mark();
     if(this.cfg.sound&&(this.birdT-=dt)<0){if(dark<.5&&!this.room)chirp();this.birdT=4+Math.random()*6}
     this.life(dt);
     if(this.room)this.indoor(dt,a);else this.outdoor(dt,a,dark);

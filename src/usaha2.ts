@@ -101,16 +101,16 @@ export function makeUsaha2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   segarTrofi();
   const mingguIni=()=>Math.floor((s.day-1)/7)+1;
   function lombaPanel(){
-    const hariLomba=s.day%7===0,terdaftar=u.lombaMinggu===mingguIni();
+    const hariLomba=s.day%7===0,terdaftar=u.lombaMinggu===mingguIni(),sudahKlaim=u.lombaMinggu===-mingguIni()||u.pmcLombaMinggu===-mingguIni(),lombaLain=u.pmcLombaMinggu===mingguIni();
     const sisa=7-(s.day%7||7);
     const klaim=terdaftar&&u.lombaSkor>0&&(!hariLomba||s.minutes>=1080);
     sheet('Lomba mancing mingguan',
       `${hariLomba?'HARI INI lomba! Mancing di sungai/dermaga, tiap ikan jadi poin (langka = poin besar).':'Lomba berikutnya hari ke-'+(s.day+sisa)+' ('+sisa+' hari lagi), daftar sekarang juga bisa.'}<br>`+
       `Pendaftaran ${rp(25000)} · Juara 1 (150+ poin) ${rp(500000)}+trofi · Juara 2 (80+) ${rp(250000)}+trofi · Juara 3 (30+) ${rp(100000)}<br>`+
-      `${terdaftar?`Terdaftar minggu ini · poinmu ${u.lombaSkor} · ikan terbaik ${u.lombaBest} poin`:'Belum terdaftar minggu ini.'} · Trofi terkumpul ${u.trofi}`,[],
-      [...(!terdaftar?[[`Daftar lomba ${rp(25000)}`,()=>{if(s.money<25000)return say('Uang kurang.');s.money-=25000;s.spent+=25000;u.lombaMinggu=mingguIni();u.lombaSkor=0;u.lombaBest=0;log(`Daftar lomba mancing -${rp(25000)}`);save();say('Terdaftar! Mancing sebanyaknya di hari lomba.');lombaPanel()}] as [string,()=>void]]:[]),
+      `${terdaftar?`Terdaftar minggu ini · poinmu ${u.lombaSkor} · ikan terbaik ${u.lombaBest} poin`:sudahKlaim?'Hadiah lomba minggu ini sudah diambil. Daftar lagi minggu depan.':lombaLain?'Kamu sudah terdaftar di lomba pemancingan minggu ini. Satu lomba per minggu.':'Belum terdaftar minggu ini.'} · Trofi terkumpul ${u.trofi}`,[],
+      [...(!terdaftar&&!sudahKlaim&&!lombaLain?[[`Daftar lomba ${rp(25000)}`,()=>{if(s.money<25000)return say('Uang kurang.');s.money-=25000;s.spent+=25000;u.lombaMinggu=mingguIni();u.lombaSkor=0;u.lombaBest=0;log(`Daftar lomba mancing -${rp(25000)}`);save();say('Terdaftar! Mancing sebanyaknya di hari lomba.');lombaPanel()}] as [string,()=>void]]:[]),
        ...(klaim?[['Ambil hadiah lomba',()=>{const p=u.lombaSkor,hadiah=p>=150?500000:p>=80?250000:p>=30?100000:25000,juara=p>=150?1:p>=80?2:p>=30?3:0;
-         if(juara<=2&&juara>0)u.trofi++;u.lombaSkor=0;u.lombaBest=0;s.money+=hadiah;s.earned+=hadiah;s.xp+=40;if(juara)s.p5.rep+=6;
+         if(juara<=2&&juara>0)u.trofi++;u.lombaSkor=0;u.lombaBest=0;u.lombaMinggu=-mingguIni();u.pmcLombaMinggu=-mingguIni();s.money+=hadiah;s.earned+=hadiah;s.xp+=40;if(juara)s.p5.rep+=6;
          log(`Hadiah lomba mancing +${rp(hadiah)}`);save();segarTrofi();say(juara?`Juara ${juara} lomba mancing! +${rp(hadiah)}${juara<=2?' dan trofi':''}.`:`Hadiah hiburan +${rp(hadiah)}.`);lombaPanel()}] as [string,()=>void]]:[]),
        ['Kembali',panel]]);
   }
@@ -126,7 +126,7 @@ export function makeUsaha2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     const kamar=KOS_KAMAR[u.kos];
     sheet('Sewa kos',`Level ${u.kos} · penghuni ${u.penghuni}/${kamar} kamar · sewa ${rp(sewaPer())}/penghuni/hari dibayar tiap pagi${u.kosAc?' · AC':''}${u.kosWifi?' · WiFi':''}<br>Perkiraan pemasukan ${rp(u.penghuni*sewaPer())}/hari. Fasilitas menaikkan sewa dan penghuni lebih betah. Penghuni baru datang sendiri bila ada kamar kosong.`,[],
       [...(u.kos<3?[[`Tambah kamar jadi ${KOS_KAMAR[u.kos+1]} ${rp(KOS_HARGA[u.kos])}`,()=>{if(spend(KOS_HARGA[u.kos],'Tambah kamar kos')){u.kos++;s.p5.rep+=4;redo()}}] as [string,()=>void]]:[]),
-       ...(u.penghuni<kamar?[[`Promosi kos ${rp(50000)} (penghuni cepat datang)`,()=>{if(s.money<50000)return say('Uang kurang.');s.money-=50000;s.spent+=50000;u.penghuni=Math.min(kamar,u.penghuni+2);log(`Promosi kos -${rp(50000)}`);save();segarKos();say('Dua penghuni baru masuk kos.');kosPanel()}] as [string,()=>void]]:[]),
+       ...(u.penghuni<kamar?[[`Promosi kos ${rp(50000)} (penghuni cepat datang)`,()=>{if(s.money<50000)return say('Uang kurang.');s.money-=50000;s.spent+=50000;const masuk=Math.min(2,kamar-u.penghuni);u.penghuni+=masuk;log(`Promosi kos -${rp(50000)}`);save();segarKos();say(masuk>1?'Dua penghuni baru masuk kos.':'Satu penghuni baru masuk kos.');kosPanel()}] as [string,()=>void]]:[]),
        ...(!u.kosAc?[[`Pasang AC semua kamar ${rp(600000)} (sewa +${rp(10000)})`,()=>{if(spend(600000,'AC kos')){u.kosAc=1;s.p5.rep+=3;redo()}}] as [string,()=>void]]:[]),
        ...(!u.kosWifi?[[`Pasang WiFi kos ${rp(400000)} (sewa +${rp(5000)}, cepat penuh)`,()=>{if(spend(400000,'WiFi kos')){u.kosWifi=1;s.p5.rep+=2;redo()}}] as [string,()=>void]]:[]),
        ['Kembali',panel]]);
@@ -174,6 +174,7 @@ export function makeUsaha2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     asap.forEach((a,i)=>{const t=((sc.time.now/2600)+i/3)%1;a.setPosition(PABRIK.x+96+t*26,PABRIK.y-196-t*64).setRadius(8+t*16).setAlpha(.5*(1-t))});
     if((clock+=dt)<1)return;clock=0;
     if(!u.hari2){u.hari2=s.day;return}
+    if(s.day-u.hari2>60)u.hari2=s.day-60;
     while(u.hari2<s.day){u.hari2++;
       if(u.kos){const kamar=KOS_KAMAR[u.kos],sebelum=u.penghuni;
         if(u.penghuni>0){const sewa=u.penghuni*sewaPer();earn(sewa,'Sewa kos');say(`Sewa kos ${u.penghuni} penghuni: +${rp(sewa)}.`)}

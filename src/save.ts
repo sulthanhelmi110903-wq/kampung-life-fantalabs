@@ -6,6 +6,7 @@ import {newHidup} from './hidupstate';
 import {newU2,U2} from './u2state';
 import {newP9,P9} from './p9state';
 import {newUsaha,Usaha} from './usahastate';
+import {items} from './items';
 export interface Save { usaha:Usaha; joran:string; payungPakai:number; p9:P9; hidup:ReturnType<typeof newHidup>; misi:Record<string,import('./misi').M>; koleksi:Record<string,number>; node:Record<string,number>; buff:{k:string;end:number}; hair:number; punya:Record<string,number>; misiSelesai:number; u2:U2; guide:number; p5:P5; p4:P4; name:string; shirt:string; pants:string; x:number; y:number; money:number; stamina:number; minutes:number; hp:number; food:number; water:number; padi:number; quest:number; teh:number; nasi:number; day:number; rel:Record<string,number>; talked:Record<string,number>; inv:Record<string,number>; dur:Record<string,number>; bank:number; log:string[]; spent:number; earned:number; stock:Record<string,number>; stockDay:number; plots:{t:number;c:string;g:number;w:number;p:number}[]; xp:number; farmXp:number; fishXp:number; can:number; tut:number }
 export interface Settings { particles:boolean; sound:boolean; zoom:number; vm:number; va:number; vs:number; vu:number; eco:boolean; fps:boolean; quality?:number; gl?:boolean; mini?:number }
 const read=<T>(k:string):T|null=>{try{return JSON.parse(localStorage.getItem(k)??'null')}catch{return null}};
@@ -32,11 +33,40 @@ export const parseSave=(raw:unknown):Save|null=>{
   o.usaha.pmc=clamp(o.usaha.pmc,0,2);o.usaha.pmcStok=clamp(o.usaha.pmcStok,0,[0,200,450][o.usaha.pmc]);o.usaha.pmcKaryawan=clamp(o.usaha.pmcKaryawan,0,3);
   for(const k of['pmcSaung','pmcKopi','pmcToilet','pmcParkir'] as const)o.usaha[k]=clamp(o.usaha[k],0,1);
   o.p5.v=o.p5.v.filter(v=>v&&['sepeda','motor','matic','mobil'].includes(v.k)&&Number.isFinite(v.x)&&Number.isFinite(v.y));
+  for(const v of o.p5.v)v.fuel=Number.isFinite(v.fuel)?Math.max(0,v.fuel):0;
   if(!o.p5.v[o.p5.ride])o.p5.ride=-1;
-  for(const p of o.plots){if(!['padi','cabai','tomat','jagung','singkong'].includes(p.c))p.c='';p.t=p.t?1:0;p.g=Math.max(0,p.g||0);p.w=Math.max(0,p.w||0)}
+  // record angka & array dari berkas korup/impor: buang yang bukan angka hingga agar tidak NaN/crash
+  const rec=(r:any,zero=false)=>{const out:Record<string,number>={};if(r&&typeof r==='object'&&!Array.isArray(r))for(const k in r)if(Number.isFinite(r[k])&&(zero?r[k]>=0:r[k]>0))out[k]=r[k];return out};
+  // inv jangan diisi bawaan clean(): barang yang dibuang/habis tidak boleh bangkit lagi saat dimuat
+  o.inv=rec(s.inv&&typeof s.inv==='object'?s.inv:o.inv);o.rel=rec(o.rel);o.talked=rec(o.talked);o.dur=rec(o.dur);o.stock=rec(o.stock);o.koleksi=rec(o.koleksi);o.node=rec(o.node);o.punya=rec(o.punya);
+  o.p5.shop=rec(o.p5.shop);o.usaha.online=rec(o.usaha.online);
+  for(const r of[o.inv,o.p5.shop,o.usaha.online])for(const k in r)if(!items[k])delete r[k];o.p4.worked=rec(o.p4.worked);o.p4.gift=rec(o.p4.gift);o.p4.got=rec(o.p4.got);
+  o.u2.play=rec(o.u2.play);o.u2.biz=rec(o.u2.biz,true);o.u2.bday=rec(o.u2.bday);
+  for(const k in o.rel)o.rel[k]=Math.min(100,o.rel[k]);
+  const strs=(a:any)=>Array.isArray(a)?a.filter(x=>typeof x==='string'):[];
+  o.log=strs(o.log).slice(0,12);o.p4.side=strs(o.p4.side);o.p4.ach=strs(o.p4.ach);o.p5.b=strs(o.p5.b);o.p5.up=strs(o.p5.up);
+  o.usaha.menu=strs(o.usaha.menu).filter(k=>items[k]).slice(0,6);
+  o.usaha.paket=(Array.isArray(o.usaha.paket)?o.usaha.paket:[]).filter((x:any)=>x&&typeof x.k==='string'&&items[x.k]&&Number.isFinite(x.bayar)&&x.bayar>0);
+  o.misi={};if(s.misi&&typeof s.misi==='object')for(const k in s.misi){const m=(s.misi as any)[k];if(m&&Number.isFinite(m.d)&&(m.st===1||m.st===2)&&Number.isFinite(m.v))o.misi[k]={d:m.d,st:m.st,v:m.v,...(m.sent?{sent:1}:{})}}
+  if(o.p4.job){o.p4.job.step=clamp(o.p4.job.step,0,9);if(!Number.isFinite(o.p4.job.end))o.p4.job=null}
+  o.plots=o.plots.filter((p:any)=>p&&typeof p==='object');
+  for(const p of o.plots){if(!['padi','cabai','tomat','jagung','singkong'].includes(p.c))p.c='';p.t=p.t?1:0;p.g=Math.max(0,Number.isFinite(p.g)?p.g:0);p.w=Math.max(0,Number.isFinite(p.w)?p.w:0);p.p=p.p?1:0}
   o.p4.animals=o.p4.animals.filter(a=>a&&['ayam','bebek','kambing','sapi'].includes(a.k));
+  for(const a of o.p4.animals){a.fed=Number.isFinite(a.fed)?a.fed:0;a.happy=Math.max(0,Math.min(100,Number.isFinite(a.happy)?a.happy:70));a.health=Math.max(0,Math.min(100,Number.isFinite(a.health)?a.health:100));a.ready=a.ready?1:0}
   if(!['lele','nila','mujair','gurame','koi_hias','cupang_hias','louhan_hias',''].includes(o.usaha.ikanJenis)){o.usaha.ikanJenis='';o.usaha.ikanJumlah=0}
-  o.money=Math.max(0,o.money);o.bank=Math.max(0,o.bank);o.day=Math.max(1,Math.floor(o.day)||1);
+  o.money=Math.max(0,o.money);o.bank=Math.max(0,o.bank);o.day=clamp(o.day,1,9999);
+  o.name=o.name.replace(/[<>&]/g,'').trim().slice(0,16)||'Budi';o.x=Math.max(16,Math.min(3384,o.x));o.y=Math.max(30,Math.min(3292,o.y));
+  o.hair=clamp(o.hair,0,3);o.quest=clamp(o.quest,0,2);o.padi=clamp(o.padi,0,99);o.can=clamp(o.can,0,10);
+  for(const k of['xp','farmXp','fishXp','spent','earned','misiSelesai','stockDay','teh','nasi','payungPakai'] as const)o[k]=Math.max(0,o[k]);
+  o.usaha.harga=[90,100,120,150].includes(o.usaha.harga)?o.usaha.harga:100;
+  o.usaha.rating=Math.max(0,Math.min(5,o.usaha.rating));
+  o.usaha.ikanJumlah=clamp(o.usaha.ikanJumlah,0,[0,30,60][o.usaha.kolam]);o.usaha.ikanTumbuh=Math.max(0,Math.min(100,o.usaha.ikanTumbuh));
+  if(!o.usaha.ikanJumlah)o.usaha.ikanJenis='';if(!o.usaha.ikanJenis)o.usaha.ikanJumlah=0;
+  o.usaha.produksi=clamp(o.usaha.produksi,0,99);o.usaha.lombaSkor=Math.max(0,o.usaha.lombaSkor);o.usaha.lombaBest=Math.max(0,o.usaha.lombaBest);
+  o.usaha.pmcTamuHari=clamp(o.usaha.pmcTamuHari,0,999);
+  if(!['','kucing','anjing'].includes(o.hidup.pet))o.hidup.pet='';
+  o.p4.main=clamp(o.p4.main,0,4);o.p4.done=Math.max(0,o.p4.done);o.p4.harvest=Math.max(0,o.p4.harvest);o.p4.rare=Math.max(0,o.p4.rare);
+  o.u2.story=clamp(o.u2.story,0,10);o.u2.fest=Math.max(0,o.u2.fest);
   o.minutes=((o.minutes%1440)+1440)%1440;
   for(const k of['hp','stamina','food','water'] as const)o[k]=Math.max(0,Math.min(100,o[k]));
   return o;
@@ -52,6 +82,8 @@ export const loadSettings=():Settings=>{const d:Settings={particles:true,sound:t
   o.zoom=Number.isFinite(o.zoom)?Math.max(.6,Math.min(1.6,o.zoom)):1;
   for(const k of['vm','va','vs','vu'] as const)o[k]=Number.isFinite(o[k])?Math.max(0,Math.min(1,o[k])):d[k];
   if(o.mini!==undefined)o.mini=[0,1,2,3].includes(o.mini)?o.mini:1;
+  if(o.quality!==undefined)o.quality=[0,1,2].includes(o.quality)?o.quality:2;
+  if(o.gl!==undefined&&typeof o.gl!=='boolean')o.gl=false;
   return o};
 export const storeSettings=(s:Settings)=>write('kl.set',s);
 export const newSave=(name:string,shirt:string,pants:string):Save=>({name,shirt,pants,x:520,y:760,joran:'',payungPakai:1,money:50000,stamina:100,minutes:6*60,hp:100,food:80,water:80,padi:0,quest:0,teh:0,nasi:0,day:1,rel:{},talked:{},inv:{cangkul:1,penyiram:1,cacing:3,b_padi:3},dur:{cangkul:100,pancing:100},bank:0,log:[],spent:0,earned:0,stock:{},stockDay:0,plots:[],xp:0,farmXp:0,fishXp:0,can:5,tut:0,p4:newP4(),p5:newP5(),u2:newU2(),guide:0,hair:0,punya:{},misiSelesai:0,misi:{},koleksi:{},node:{},buff:{k:'',end:0},hidup:newHidup(),p9:newP9(),usaha:newUsaha()});

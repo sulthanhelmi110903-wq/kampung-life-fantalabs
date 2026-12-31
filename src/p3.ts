@@ -83,7 +83,12 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
   const stage=(i:number)=>{const p=s.plots[i];return p.c?Math.min(3,Math.floor(p.g/crops[p.c][0]*3)):0};
   const draw=()=>s.plots.forEach((p,i)=>{soil[i].setTexture(`soil${p.t?(p.w>0?2:1):0}`);plant[i].setVisible(!!p.c);if(p.c)plant[i].setTexture(p.c+stage(i))});
   draw();
-  const tick=(min:number,rain:boolean)=>{hujan=rain;for(const p of s.plots){if(rain&&p.t)p.w=360;if(p.c&&p.w>0)p.g+=Math.min(min,p.w)*(p.p?1.5:1);p.w=Math.max(0,p.w-min)}draw()};
+  // menit = menit game, sama siang (gm per frame) dan tidur (selisih sampai 06.00):
+  // lama yang sama selalu memberi tumbuh dan sisa basah yang sama, berapa pun
+  // potongan tick-nya. Hujan: tanah tetap basah penuh selama hujan.
+  const tick=(menit:number,rain:boolean)=>{hujan=rain;for(const p of s.plots){const laju=p.p?1.5:1;
+    if(rain&&p.t){p.w=360;if(p.c)p.g+=menit*laju}
+    else{if(p.c&&p.w>0)p.g+=Math.min(menit,p.w)*laju;p.w=Math.max(0,p.w-menit)}}draw()};
   const work=(cost:number)=>{if(s.stamina<cost){say('Stamina kurang. Makan atau istirahat.');return false}s.stamina-=cost;return true};
   function farm(i:number){
     const p=s.plots[i];
@@ -110,7 +115,16 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
     sheet('Dapur',fish.some(has)?'Bakar ikan hasil tangkapan':'Belum ada ikan mentah. Pancing dulu atau beli makanan di warung.',fish.filter(has).map(k=>({k,label:`Bakar ${items[k].n} x${has(k)}`,fn:()=>{add(k,-1);add('ikanbakar');save();cook()}})),[['Resep',recipes]]);
   }
   function recipes(){
-    sheet('Resep dapur','Makan hasilnya dari Tas. Efek berlaku 4 jam.',Object.keys(resep).map(r=>({k:r,label:`${items[r].n}<br>${bahan(r)}`,off:!bisa(s.inv,r),fn:()=>{if(!bisa(s.inv,r))return;for(const[k,n]of resep[r])add(k,-n);add(r);save();say(items[r].n+' matang.');recipes()}})),[['Kembali',cook]]);
+    sheet('Resep dapur','Pilih resep, lalu jumlahnya. Makan hasilnya dari Tas, efek berlaku 4 jam.',Object.keys(resep).map(r=>({k:r,label:`${items[r].n}<br>${bahan(r)} / porsi`,off:!bisa(s.inv,r),fn:()=>jumlahResep(r)})),[['Kembali',cook]]);
+  }
+  function jumlahResep(r:string){
+    const maks=Math.min(...resep[r].map(([k,n])=>Math.floor(has(k)/n))),pilihan=[...new Set([1,5,10,maks])].filter(n=>n>0&&n<=maks);
+    if(!pilihan.length)return recipes();
+    sheet(`Masak ${items[r].n}`,`Bahan per porsi: ${bahan(r)}<br>Maksimal ${maks} porsi dari bahan di Tas.`,
+      pilihan.map(n=>({k:r,label:`Masak x${n}<br><small>pakai ${resep[r].map(([k,m])=>items[k].n+' '+(m*n)).join(', ')}</small>`,fn:()=>{
+        if(Math.min(...resep[r].map(([k,m])=>Math.floor(has(k)/m)))<n)return say('Bahan tidak cukup untuk jumlah itu.');
+        for(const[k,m]of resep[r])add(k,-m*n);add(r,n);save();say(`${items[r].n} x${n} matang, masuk Tas.`);recipes()}})),
+      [['Kembali',recipes]]);
   }
   // ---- mancing ----
   let autoStop:(()=>void)|undefined;
@@ -156,8 +170,13 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
     hentikanAuto();
     const j=siap();if(!j)return;
     const baits=semuaUmpan.map(u=>u.k).filter(has);if(!baits.length)return say('Beli umpan di Toko Ikan.');
-    sheet('Memancing',`${dock?'Kolam dermaga':'Sungai desa'} · ${j.n} (awet ${s.dur[j.k]}%) · pilih umpan`,baits.map(b=>({k:b,label:`${items[b].n} x${has(b)}`,fn:()=>
-      sheet(items[b].n,'Manual: tarik sendiri. Auto: jalan terus, tetapi ikan kadang lepas. Bergerak menghentikan auto.',[],[['Manual',()=>manual(b,px,py,dock)],['Auto-mancing',()=>auto(b,px,py,dock)],['Kembali',()=>cast(px,py,dock)]])})));
+    const total=baits.reduce((a,b)=>a+has(b),0);
+    sheet('Memancing',`${dock?'Kolam dermaga':'Sungai desa'} · ${j.n} (awet ${s.dur[j.k]}%) · pilih umpan, atau auto pakai semua umpan (ganti otomatis saat satu jenis habis)`,
+      baits.map(b=>({k:b,label:`${items[b].n} x${has(b)}`,fn:()=>
+        sheet(items[b].n,'Manual: tarik sendiri. Auto: jalan terus, tetapi ikan kadang lepas. Bergerak menghentikan auto.',[],
+          [['Manual',()=>manual(b,px,py,dock)],['Auto umpan ini saja',()=>auto(b,px,py,dock)],
+           [`Auto semua umpan (total x${total})`,()=>auto(b,px,py,dock,true)],['Kembali',()=>cast(px,py,dock)]])})),
+      [[`Auto semua umpan (total x${total})`,()=>auto(baits[0],px,py,dock,true)]]);
   }
   function manual(b:string,px:number,py:number,dock:boolean){
     const j=siap();if(!j||!has(b)||!pakai(b,j))return;
@@ -166,7 +185,9 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
     sc.time.delayedCall((2000+Math.random()*3500)*j.cepat,()=>{if(!wait.isConnected)return end();
       sc.tweens.add({targets:bob,y:by+9,duration:150,yoyo:true,repeat:8});
       const zone=Math.min(55,18+lvl(s.fishXp)*4+j.zona),at=Math.random()*(100-zone);let x=0;const t0=performance.now();
+      let pulled=false;
       sheet('Ikan menggigit!',`<div class="reel"><i style="left:${at}%;width:${zone}%"></i><b></b></div>Tarik saat penanda di zona hijau.`,[],[['Tarik',()=>{
+        if(pulled)return;pulled=true;
         if(x<at||x>at+zone){end();return say('Lepas. Ikan kabur.')}
         end();tangkap(b,j,dock)}]]);
       const d=document.getElementById('dlg')!,mark=d.querySelector('b')!;d.querySelectorAll('button').forEach(b=>{if(b.textContent==='Tutup')b.onclick=()=>{d.remove();end();say('Joran digulung, ikan lepas.')}});
@@ -175,8 +196,12 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
       const move=()=>{if(!d.isConnected)return;const q=((performance.now()-t0)/1300)%2;x=(q>1?2-q:q)*100;mark.style.left=x+'%';requestAnimationFrame(move)};move();
       sc.time.delayedCall(6000,()=>{const open=d.isConnected;if(open){d.remove();end();say('Terlambat ditarik.')}else if(bob.active)end()})});
   }
-  function auto(b:string,px:number,py:number,dock:boolean){
-    hentikanAuto();
+  // semua=true: pakai semua jenis umpan yang ada; satu jenis habis langsung
+  // ganti otomatis ke jenis berikutnya, berhenti hanya bila semua umpan habis
+  // (atau joran rusak, stamina habis, bergerak, panel dibuka).
+  function auto(awal:string,px:number,py:number,dock:boolean,semua=false){
+    hentikanAuto();let b=awal;
+    const totalUmpan=()=>semuaUmpan.reduce((a,u)=>a+has(u.k),0);
     const tombol=document.createElement('button');tombol.id='auto';tombol.className='btn';tombol.onclick=()=>hentikanAuto('Auto-mancing berhenti.');
     document.getElementById('ui')!.append(tombol);
     let alat:ReturnType<typeof lempar>|undefined,timer:Phaser.Time.TimerEvent|undefined;
@@ -186,14 +211,20 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
     const putaran=()=>{
       const j=joranAktif(s.inv,s.dur,s.joran);
       if(!j)return hentikanAuto('Auto berhenti: joran perlu diservis.');
-      if(!has(b))return hentikanAuto('Auto berhenti: umpan habis.');
+      if(!has(b)){
+        if(!semua)return hentikanAuto('Auto berhenti: umpan habis.');
+        const next=semuaUmpan.map(u=>u.k).find(has);
+        if(!next)return hentikanAuto('Auto berhenti: semua umpan habis.');
+        b=next;say(`Umpan ganti otomatis: ${items[b].n} x${has(b)} (total sisa ${totalUmpan()}).`);
+      }
       if(!pakai(b,j))return hentikanAuto();
-      tombol.textContent=`Stop auto · ${items[b].n} x${has(b)}`;
+      const umpan=b;
+      tombol.textContent=semua?`Stop auto · ${items[b].n} x${has(b)} · total umpan ${totalUmpan()}`:`Stop auto · ${items[b].n} x${has(b)}`;
       alat=lempar(px,py,dock);
       timer=sc.time.delayedCall((3500+Math.random()*3500)*j.cepat,()=>{
         alat?.end();alat=undefined;
         // peluang berhasil lebih rendah daripada tarik manual yang tepat
-        if(Math.random()<Math.min(.85,.55+lvl(s.fishXp)*.03+j.zona*.01))tangkap(b,j,dock);else say('Lepas. Ikan kabur.');
+        if(Math.random()<Math.min(.85,.55+lvl(s.fishXp)*.03+j.zona*.01))tangkap(umpan,j,dock);else say('Lepas. Ikan kabur.');
         timer=sc.time.delayedCall(900,putaran);
       });
     };

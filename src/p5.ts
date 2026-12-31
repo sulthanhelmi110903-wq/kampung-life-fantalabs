@@ -29,9 +29,115 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
   const spend=(n:number,why:string)=>{if(s.money<n){say('Uang kurang.');return false}s.money-=n;s.spent+=n;log(`${why} -${rp(n)}`);return true};
   const redo=()=>{save();sc.scene.restart(s)};
   const rep=()=>q.rep+s.p4.main*10+s.p4.done;
-  // bangunan
-  const box=(x:number,y:number,w:number,h:number,c:number)=>sc.add.rectangle(x,y,w,h,c).setStrokeStyle(4,0x4d2f17).setDepth(y+h/2);
+  // bangunan: bentuk digambar berlapis (tanah/dek di bawah, badan, pagar depan),
+  // bukan kotak polos; posisi & kunci save lama tidak berubah.
   const text=(x:number,y:number,t:string)=>sc.add.text(x,y,t,{fontFamily:'Verdana',fontSize:'13px',color:'#ffedb8',backgroundColor:'#5b381c',padding:{x:6,y:3},align:'center'}).setOrigin(.5).setDepth(y+40);
+  type G=Phaser.GameObjects.Graphics;
+  const col=(h:string)=>parseInt(h.slice(1),16);
+  const poly=(g:G,pts:[number,number][],c:number,a=1)=>{g.fillStyle(c,a);g.fillPoints(pts.map(([x,y])=>({x,y})),true)};
+  const seg=(g:G,x1:number,y1:number,x2:number,y2:number,c:number,w=3,a=1)=>{g.lineStyle(w,c,a);g.lineBetween(x1,y1,x2,y2)};
+  const rect=(g:G,x:number,y:number,w:number,h:number,c:number,a=1)=>{g.fillStyle(c,a);g.fillRect(x,y,w,h)};
+  // atap miring bergenteng: trapesium + garis baris genteng + lisplang bawah
+  const roof=(g:G,cx:number,top:number,bot:number,halfTop:number,halfBot:number,c:number)=>{
+    poly(g,[[cx-halfBot,bot],[cx-halfTop,top],[cx+halfTop,top],[cx+halfBot,bot]],c);
+    for(let y=top+8;y<bot-2;y+=9){const t=(y-top)/(bot-top),hw=halfTop+(halfBot-halfTop)*t;
+      seg(g,cx-hw+3,y,cx+hw-3,y,0x3a1208,2,.45);
+      for(let x=cx-hw+10;x<cx+hw-6;x+=13)seg(g,x,y-5,x-2,y+2,0xffffff,1.5,.22)}
+    rect(g,cx-halfBot,bot-3,halfBot*2,6,0x4d2f17);rect(g,cx-halfTop-3,top-4,halfTop*2+6,7,0x5a2716)};
+  // sayap rumah: dapur (cerobong+asap, jendela hangat, kayu bakar) / kamar (tirai+bunga)
+  const annex=(cx:number,kind:'dapur'|'kamar')=>{
+    const g=sc.add.graphics().setDepth(2248),bot=2258,top=2198;
+    g.fillStyle(0x000000,.22);g.fillEllipse(cx,bot+3,98,14);
+    rect(g,cx-39,top,78,bot-top,col(WALL[q.wall]));
+    if(q.house===1)for(let x=cx-30;x<cx+36;x+=11)seg(g,x,top+3,x,bot-4,0x4a2c14,1.5,.35);
+    else for(let y=top+12;y<bot-6;y+=12)seg(g,cx-36,y,cx+36,y,0x8a6238,1.5,.3);
+    for(const x of[cx-39,cx+33])rect(g,x,top,6,bot-top,0x6a4526);
+    for(let x=cx-38;x<cx+30;x+=17){g.fillStyle(x%34?0x8f8878:0xaaa391,1);g.fillRoundedRect(x,bot-11,16,10,4)}
+    if(kind==='dapur'){
+      rect(g,cx-32,2138,15,34,0xa8543a);rect(g,cx-35,2132,21,8,0x7a3a28);
+      for(const y of[2148,2158,2168])seg(g,cx-32,y,cx-17,y,0x5f2c1e,1.5,.6);
+      g.fillStyle(0xf4f1e8,.55);g.fillEllipse(cx-22,2122,20,11);g.fillEllipse(cx-14,2108,26,13);g.fillEllipse(cx-4,2092,32,15);
+      rect(g,cx-31,2210,27,28,0x5b3b22);rect(g,cx-28,2213,21,22,0xffc46b);
+      seg(g,cx-17,2213,cx-17,2235,0x5b3b22,3);seg(g,cx-28,2224,cx-7,2224,0x5b3b22,3);
+      rect(g,cx+9,2212,22,bot-2212,0x8b5d33);seg(g,cx+20,2214,cx+20,bot-3,0x5b3b22,2);
+      g.fillStyle(0xe6c26a,1);g.fillCircle(cx+14,2236,2.5);
+      for(let i=0;i<3;i++){rect(g,cx-46,2240+i*6,17,5,i%2?0x8a5a30:0xa57440);g.fillStyle(0xd8b078,1);g.fillCircle(cx-45,2242+i*6,2.4)}
+    }else{
+      rect(g,cx-25,2208,50,36,0x5b3b22);rect(g,cx-22,2211,44,30,0xbfe3ee);
+      poly(g,[[cx-22,2211],[cx-9,2211],[cx-15,2241],[cx-22,2241]],0xc95a6a);
+      poly(g,[[cx+22,2211],[cx+9,2211],[cx+15,2241],[cx+22,2241]],0xc95a6a);
+      seg(g,cx,2211,cx,2241,0x5b3b22,3);seg(g,cx-22,2226,cx+22,2226,0x5b3b22,2);
+      rect(g,cx-24,2244,48,8,0x7a4e28);
+      for(let x=cx-19;x<=cx+19;x+=9){g.fillStyle(0x3f7a2e,1);g.fillCircle(x,2243,4.5);
+        g.fillStyle([0xf26a6a,0xffd65c,0xffffff][(x-cx+19)/9%3],1);g.fillCircle(x+2,2240,2.6)}
+    }
+    roof(g,cx,2162,2204,29,48,col(ROOF[q.roof]));
+  };
+  // teras: dek papan + tangga di lapisan tanah, tiang/pagar/atap miring di depan rumah
+  const teras=()=>{
+    const d=sc.add.graphics().setDepth(2);
+    poly(d,[[2188,2246],[2392,2246],[2410,2274],[2170,2274]],0xa57440);
+    for(const y of[2255,2263,2271]){const t=(y-2246)/28;seg(d,2188-18*t,y,2392+18*t,y,0x6a4526,2,.55)}
+    for(let x=2210;x<2380;x+=28)seg(d,x,2248,x-6,2272,0x6a4526,1.5,.4);
+    rect(d,2256,2274,68,7,0x8a5f30);rect(d,2246,2281,88,7,0x9a8a72);
+    const g=sc.add.graphics().setDepth(2266);
+    for(const x of[2196,2376]){rect(g,x,2176,8,76,0x5d3d1e);rect(g,x-2,2172,12,8,0x7a4e28)}
+    for(const[x1,x2]of[[2204,2252],[2328,2376]]){seg(g,x1,2232,x2,2232,0x7a4e28,5);
+      for(let x=x1+7;x<x2;x+=12)seg(g,x,2234,x,2252,0x8a5a30,3)}
+    rect(g,2210,2238,46,7,0x8a5f30);for(const x of[2214,2244])rect(g,x,2245,6,9,0x5d3d1e);
+    poly(g,[[2346,2252],[2368,2252],[2364,2268],[2350,2268]],0xa8543a);
+    for(const[dx,dy]of[[-6,-6],[0,-11],[7,-6],[-2,-3],[4,-2]]){g.fillStyle(0x3f7a2e,1);g.fillCircle(2357+dx,2252+dy,6)}
+    roof(g,2290,2156,2182,112,126,col(ROOF[q.roof]));
+    seg(g,2290,2182,2290,2194,0x3a2410,2);g.fillStyle(0xffd98a,1);g.fillCircle(2290,2200,6);
+    g.lineStyle(2,0x5b3b22,1);g.strokeCircle(2290,2200,7);
+  };
+  // kandang di lahan: halaman tanah, pondok/gudang belakang, pagar depan terpisah
+  const kandang=(cx:number,cy:number,kind:'ayam'|'sapi')=>{
+    const y0=sc.add.graphics().setDepth(2);
+    y0.fillStyle(kind==='ayam'?0xb08a52:0x9a7444,1);y0.fillRoundedRect(cx-60,cy-40,120,80,14);
+    y0.lineStyle(3,0x6a4a26,1);y0.strokeRoundedRect(cx-60,cy-40,120,80,14);
+    for(let i=0;i<26;i++){const x=cx-52+(i*37)%104,y=cy-30+(i*23)%62;
+      y0.fillStyle(i%3?0x8a6a3a:0xd8b96a,.5);y0.fillEllipse(x,y,15,5)}
+    // pagar belakang + samping (di belakang hewan/pemain di dalam)
+    const post=(g:G,x:number,y:number,h=22)=>{rect(g,x-3,y-h,7,h,0x5d3d1e);rect(g,x-3,y-h,7,5,0x8a5a30)};
+    for(const yy of[cy-34,cy-24])seg(y0,cx-58,yy,cx+58,yy,0x8a5a30,4);
+    for(let x=cx-56;x<=cx+56;x+=28)post(y0,x,cy-18,24);
+    for(const x of[cx-58,cx+58])for(const yy of[cy-16,cy+8])seg(y0,x,cy-34,x,cy+38,0x8a5a30,4);
+    const g=sc.add.graphics().setDepth(kind==='ayam'?cy+14:cy+30);
+    if(kind==='ayam'){
+      for(const x of[cx-44,cx+32])rect(g,x,cy-4,7,18,0x5d3d1e);
+      rect(g,cx-48,cy-34,88,34,0xc59a5c);
+      for(let y=cy-26;y<cy-2;y+=8)seg(g,cx-46,y,cx+38,y,0x8a6238,2,.55);
+      roof(g,cx-4,cy-50,cy-30,32,52,0x8a5a30);
+      g.fillStyle(0x2a1a0c,1);g.fillCircle(cx-20,cy-16,10);
+      g.lineStyle(3,0x5d3d1e,1);g.strokeCircle(cx-20,cy-16,11);
+      rect(g,cx+6,cy-28,28,20,0xa57440);seg(g,cx+20,cy-28,cx+20,cy-8,0x5d3d1e,3);
+      poly(g,[[cx-28,cy-5],[cx-12,cy-5],[cx+1,cy+24],[cx-14,cy+24]],0xb98a55);
+      for(let i=0;i<4;i++)seg(g,cx-25+i*3,cy+2+i*6,cx-10+i*3,cy+2+i*6,0x6a4526,2.5);
+      seg(g,cx-50,cy+22,cx-22,cy+22,0x7a4e28,4);
+      for(const x of[cx-48,cx-24])seg(g,x,cy+22,x,cy+34,0x5d3d1e,4);
+      poly(g,[[cx+18,cy+24],[cx+50,cy+24],[cx+46,cy+34],[cx+22,cy+34]],0x7a4e28);
+      for(let x=cx+24;x<cx+46;x+=6){g.fillStyle(0xf2d06b,1);g.fillCircle(x,cy+25,2.4)}
+    }else{
+      rect(g,cx-50,cy-20,100,48,0x3a2817);
+      for(let x=cx-48;x<cx+48;x+=12)seg(g,x,cy-18,x,cy+26,0x6a4a26,2,.5);
+      g.fillStyle(0xd8b96a,1);g.fillEllipse(cx-8,cy+22,64,13);g.fillEllipse(cx+24,cy+18,36,10);
+      for(const x of[cx-54,cx+47])rect(g,x,cy-18,8,48,0x5d3d1e);
+      rect(g,cx-56,cy-23,112,7,0x6a4526);
+      roof(g,cx,cy-46,cy-20,38,62,0x8a6f35);
+      poly(g,[[cx-52,cy+26],[cx-14,cy+26],[cx-18,cy+37],[cx-48,cy+37]],0x6a4526);
+      g.fillStyle(0x5fb4d0,1);g.fillEllipse(cx-33,cy+27,32,6);
+      g.fillStyle(0xe0c26a,1);g.fillCircle(cx+38,cy+27,13);
+      g.lineStyle(2,0xa8842e,1);g.strokeCircle(cx+38,cy+27,9);g.strokeCircle(cx+38,cy+27,5);
+    }
+    // pagar depan: pemain/hewan di dalam tertutup pagar, di selatan pagar terlihat di depan
+    const f=sc.add.graphics().setDepth(cy+42);
+    for(const yy of[cy+26,cy+36]){seg(f,cx-58,yy,cx+14,yy,0x8a5a30,4);seg(f,cx+44,yy,cx+58,yy,0x8a5a30,4)}
+    seg(f,cx+14,cy+24,cx+44,cy+32,0xa57440,4);seg(f,cx+14,cy+38,cx+44,cy+42,0xa57440,4);
+    seg(f,cx+16,cy+38,cx+42,cy+25,0x7a4e28,3);
+    for(let x=cx-56;x<=cx+56;x+=28)post(f,x,cy+42,24);
+    text(cx,cy+40,kind==='ayam'?'Kandang ayam':'Kandang sapi');
+  };
   const who=s.name.replace(/[<&]/g,'');
   if(q.land){const r=lotRect(q.land),g=sc.add.graphics().setDepth(1);
     // tanah yang sudah dibersihkan, lebih terang dari rumput liar di luar lahan
@@ -54,11 +160,11 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
       g.lineBetween(r.x,r.y+r.h,2352,r.y+r.h);g.lineBetween(2408,r.y+r.h,r.x+r.w,r.y+r.h)}}
   if(!q.land)text(2380,2110,'TANAH DIJUAL\n'+rp(500000));else text(2380,2095,`Tanah milik ${who} · tingkat ${q.land}`);
   if(q.house){tex(sc,'myhouse',330,276,c=>house(c,WALL[q.wall],ROOF[q.roof],'RUMAH '+who.toUpperCase()));sc.add.image(2290,2240,'myhouse').setOrigin(.5,.94).setScale(.7+q.house*.12).setDepth(2240);
-    if(q.up.includes('teras'))box(2290,2252,150,22,0xa57440);
-    if(q.up.includes('dapur'))box(2170,2215,50,55,0xb9a067);
-    if(q.up.includes('kamar'))box(2415,2215,55,60,0xc9d4d8)}
-  if(q.b.includes('ayam')){box(2545,2340,120,80,0xc59a5c);text(2545,2340,'Kandang ayam')}
-  if(q.b.includes('sapi')){box(2545,2450,120,80,0x9a7444);text(2545,2450,'Kandang sapi')}
+    if(q.up.includes('dapur'))annex(2174,'dapur');
+    if(q.up.includes('kamar'))annex(2406,'kamar');
+    if(q.up.includes('teras'))teras()}
+  if(q.b.includes('ayam'))kandang(2545,2340,'ayam');
+  if(q.b.includes('sapi'))kandang(2545,2450,'sapi');
   if(q.b.includes('saung')){sc.add.image(2220,2662,'saung').setOrigin(.5,.94).setDepth(2662);text(2220,2686,'Saungku')}
   if(q.b.includes('sumur')){sc.add.circle(2330,2630,26,0x264a52).setStrokeStyle(10,0x8d8779).setDepth(2600);text(2330,2675,'Sumur')}
   if(q.b.includes('warung')){tex(sc,'mywarung',385,322,c=>house(c,WALL[q.wall],ROOF[q.roof],'WARUNG '+who.toUpperCase()));sc.add.image(2495,2665,'mywarung').setOrigin(.5,.94).setScale(.55).setDepth(2660)}
@@ -75,10 +181,21 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
   }
   const build=()=>q.land?sheet('Bangun',`Uang ${rp(s.money)} · lahan tingkat ${q.land} (${lotRect(q.land).w}x${lotRect(q.land).h}), ada jalan tanah dan gerbang selatan`,Object.entries(BUILD).map(([k,[n,p]])=>({label:`${n}<br>${q.b.includes(k)?'sudah ada':rp(p)}`,off:q.b.includes(k),fn:()=>{if(spend(p,'Bangun '+n)){q.b.push(k);s.xp+=30;q.rep+=3;redo()}}}))):sheet('Bangun','Beli tanah dulu lewat panel Properti.',[],[['Buka Properti',property]]);
   const price=(k:string)=>Math.round((items[k].sell??items[k].buy!)*1.3);
+  // titip/ambil stok sekaligus banyak: 1, 5, 10, atau semua
+  function titipStok(k:string){
+    const tas=has(k),stok=q.shop[k]??0;
+    const pilihan=(n:number)=>[...new Set([1,5,10,n])].filter(m=>m>0&&m<=n);
+    sheet(items[k].n,`Tas ${tas} · stok warung ${stok} · harga jual ${rp(price(k))}<br>Pilih jumlah titip atau ambil kembali.`,
+      [...pilihan(tas).map(n=>({k,label:`Titip x${n}${n===tas&&n>1?' (semua)':''}`,fn:()=>{const m=Math.min(n,has(k));if(!m)return business();
+        s.inv[k]-=m;if(s.inv[k]<=0)delete s.inv[k];q.shop[k]=(q.shop[k]??0)+m;save();say(`${items[k].n} x${m} dititip ke warung.`);business()}})),
+       ...pilihan(stok).map(n=>({k,label:`Ambil x${n}${n===stok&&n>1?' (semua)':''}`,fn:()=>{const m=Math.min(n,q.shop[k]??0);if(!m)return business();
+        q.shop[k]-=m;if(q.shop[k]<=0)delete q.shop[k];s.inv[k]=has(k)+m;save();say(`${items[k].n} x${m} diambil kembali ke Tas.`);business()}}))],
+      [['Kembali',business]]);
+  }
   function business(){
     if(!q.b.includes('warung'))return sheet('Bisnis','Bangun warung sendiri dulu.',[],[['Buka Bangun',build],['Keuangan',money]]);
     const keys=new Set([...Object.keys(s.inv),...Object.keys(q.shop)].filter(k=>items[k]&&(items[k].sell||items[k].food||items[k].water)));
-    sheet('Warungku',`${q.open?'BUKA':'TUTUP'} · terjual ${q.sold} · pemasukan ${rp(q.income)} · reputasi ${rep()}<br>Ketuk barang untuk menitip 1 dari Tas. Buka 07.00-20.00.`,[...keys].map(k=>({k,label:`${items[k].n}<br>Tas ${has(k)} · warung ${q.shop[k]??0}<br>${rp(price(k))}`,off:!has(k),fn:()=>{if(--s.inv[k]<=0)delete s.inv[k];q.shop[k]=(q.shop[k]??0)+1;save();business()}})),
+    sheet('Warungku',`${q.open?'BUKA':'TUTUP'} · terjual ${q.sold} · pemasukan ${rp(q.income)} · reputasi ${rep()}<br>Ketuk barang untuk titip/ambil sekaligus banyak (1/5/10/semua). Buka 07.00-20.00.`,[...keys].map(k=>({k,label:`${items[k].n}<br>Tas ${has(k)} · warung ${q.shop[k]??0}<br>${rp(price(k))}`,off:!has(k)&&!(q.shop[k]>0),fn:()=>titipStok(k)})),
       [[q.open?'Tutup warung':'Buka warung',()=>{q.open=q.open?0:1;q.last=now();save();business()}],['Ambil semua stok',()=>{for(const[k,n]of Object.entries(q.shop))s.inv[k]=has(k)+n;q.shop={};save();business()}],['Keuangan',money]]);
   }
   const money=()=>sheet('Keuangan',`Uang ${rp(s.money)} · Tabungan ${rp(s.bank)}<br>Modal/pengeluaran ${rp(s.spent)} · Pemasukan ${rp(s.earned)} · Selisih ${rp(s.earned-s.spent)}<br>Level ${1+Math.floor(Math.sqrt(s.xp/50))} · XP ${s.xp} · Reputasi ${rep()}<br><small>${s.log.join('<br>')}</small>`,[]);
