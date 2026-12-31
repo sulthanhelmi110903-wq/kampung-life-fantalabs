@@ -1,0 +1,418 @@
+import Phaser from 'phaser';
+import {sheet} from './p3';
+import {items} from './items';
+import {Save,storeSave} from './save';
+import {tex,dab,soft,hero,WALK,BLINK} from './art';
+import {dialog} from './ui';
+const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
+// Bagian desa perluasan 5x (1.23.0): kebun teh, tambang, pantai, gunung camping,
+// puskesmas, homestay, ojek, bank desa, bengkel modif, hajatan, ronda,
+// masjid besar, balai baru, sekolah, danau besar, NPC+misi+festival baru.
+const NPCD:[string,string,string,string,number,number,number][]=[
+ ['Bu Sari (pemilik homestay)','#d84a7a','#5a3a2a','Homestayku menerima tamu wisata. Bantu promosi, dapat komisi.',960,380,700],
+ ['Pak Dedi (ojek desa)','#4a9a3a','#2b2b33','Ojek desa antar ke mana saja, tarif tetap tidak capek.',2920,760,1250],
+ ['Bidan Rina (puskesmas)','#e8f4ee','#3a7a8a','Puskesmas buka tiap hari. Jaga kesehatan, imunisasi gratis.',2480,480,760],
+ ['Pak Haji Salim (takmir masjid)','#e8e0c8','#5a4a2a','Masjid besar baru selesai. Pengajian tiap malam Jumat.',880,560,840],
+ ['Mbak Wulan (pemandu wisata)','#2a8ac0','#3a3f6a','Wisatawan suka pantai dan kebun teh. Homestay pasti ramai.',3050,2900,3300],
+ ['Pak Karman (penambang)','#6a5a4a','#3a322a','Tambang baru lebih dalam. Permata langka harganya mahal.',720,2750,3150],
+ ['Bu Tuti (petik teh)','#3a9a6a','#4a3a26','Daun teh segar dipetik pagi. Jual ke pasar, untung bagus.',540,2120,2520],
+ ['Mas Rizki (pendaki)','#e86a2a','#2b2b33','Camping di gunung, api unggun dan bintang. Madu hutan juga ada.',430,2950,3300],
+ ['Pak Lurah Muda (balai)','#2f5a8a','#2b2b33','Balai baru melayani KTP, misi desa, dan festival warga.',2420,800,1080],
+ ['Mbak Nia (guru sekolah)','#c6458a','#3a2c4a','Sekolah ada lomba dan kursus anak. Anakmu bisa ikut.',2880,180,460]];
+export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
+  const u=s.usaha,save=()=>storeSave(s),has=(k:string)=>s.inv[k]??0;
+  const log=(t:string)=>{s.log=[`H${s.day} ${t}`,...s.log].slice(0,12)};
+  const bayar=(n:number,why:string)=>{if(s.money<n){say('Uang kurang.');return false}s.money-=n;s.spent+=n;log(`${why} -${rp(n)}`);return true};
+  const earn=(n:number,why:string,bisnis=false)=>{s.money+=n;s.earned+=n;if(bisnis)u.desaPendapatan+=n;log(`${why} +${rp(n)}`)};
+  const advance=(min:number)=>{s.minutes+=min;while(s.minutes>=1440){s.minutes-=1440;s.day++}};
+  const jam=()=>s.minutes/60;
+  const sekali=(id:string)=>s.stock['d2'+id]===s.day;
+  const tandai=(id:string)=>{s.stock['d2'+id]=s.day};
+  const beri=(k:string,n=1)=>{s.inv[k]=has(k)+n};
+  const ambil=(k:string,n=1)=>{s.inv[k]=has(k)-n;if(s.inv[k]<=0)delete s.inv[k]};
+  // sembunyikan pohon/semak yang menimpa zona baru agar tidak kehalang
+  const zona:[number,number,number,number][]=[[2050,180,560,520],[2680,120,700,760],[3000,2920,400,380],[380,850,320,180],[480,2320,320,220],[940,2300,300,220]];
+  for(const o of sc.children.list)if(o instanceof Phaser.GameObjects.Image&&/^(tree|bush|palm|bamboo|pisang)$/.test(o.texture.key)){
+    const l=o.x-o.displayWidth*o.originX,t=o.y-o.displayHeight*o.originY;
+    if(zona.some(([x,y,w,h])=>l<x+w&&l+o.displayWidth>x&&t<y+h&&t+o.displayHeight>y))o.setAlpha(0)}
+  // ---- tanah & bentuk objek berlapis (texture mapping, AO alas, soft shadow) ----
+  const ground=sc.add.graphics().setDepth(-6);
+  // kebun teh berundak
+  for(let i=0;i<7;i++){ground.fillStyle(i%2?0x4f9a3a:0x3f8a30).fillEllipse(2320,300+i*58,560-i*30,64);
+    ground.fillStyle(0x2f6a26).fillEllipse(2320,318+i*58,560-i*30,26)}
+  ground.fillStyle(0xc9a86a).fillRect(2288,240,64,470);
+  const tehRows=sc.add.graphics().setDepth(2);
+  for(let i=0;i<7;i++){tehRows.fillStyle(i%2?0x55a83e:0x478f32,.92).fillEllipse(2320,300+i*58,560-i*30,52);
+    tehRows.fillStyle(0x9ccc4a,.8);for(let x=2080;x<2560;x+=36)tehRows.fillCircle(x+((i*17)%20),292+i*58,7)}
+  // gunung + lereng
+  ground.fillStyle(0x6a7a5a).fillTriangle(2920,430,3120,90,3340,430);
+  ground.fillStyle(0x7d8f6a).fillTriangle(3000,430,3120,90,3340,430);
+  ground.fillStyle(0xf4f7f2).fillTriangle(3062,190,3120,90,3184,196);
+  ground.fillStyle(0x8a6a42).fillRect(3096,300,48,150);
+  // pantai tenggara: pasir, laut, buih
+  ground.fillStyle(0xeed9a4).fillRect(2980,2960,420,340);
+  ground.fillStyle(0x2f8ac0).fillRect(3260,2960,140,340);
+  ground.fillStyle(0x6cc8f5).fillRect(3236,2960,30,340);
+  for(let i=0;i<40;i++)ground.fillStyle(0xffffff,.5).fillEllipse(3010+(i*53)%360,2990+(i*71)%290,16,5);
+  // lapangan hajatan + jalan pos ronda
+  ground.fillStyle(0xd8c8a0).fillEllipse(360,2330,430,190);
+  const bld=(key:string,w:number,h:number,wall:string,roof:string,sign:string,signCol:string,extra?:(c:CanvasRenderingContext2D)=>void)=>{
+    tex(sc,key,w,h,c=>{
+      soft(c,w/2,h-6,w*.52,12);
+      c.fillStyle=wall;c.fillRect(14,h*.42,w-28,h*.52);
+      for(let i=0;i<w*h/900;i++)dab(c,18+Math.random()*(w-36),h*.45+Math.random()*h*.45,4,2,'#ffffff',.09);
+      c.fillStyle='#8f8878';c.fillRect(10,h-16,w-20,10);
+      for(const x of[w*.18,w*.72]){c.fillStyle='#5b3b22';c.fillRect(x,h*.52,w*.16,h*.24);
+        c.fillStyle='#a9dcea';c.fillRect(x+3,h*.52+3,w*.16-6,h*.24-6);
+        c.fillStyle='#ffffff88';c.beginPath();c.moveTo(x+6,h*.76);c.lineTo(x+w*.1,h*.52);c.lineTo(x+w*.13,h*.52);c.lineTo(x+12,h*.76);c.fill()}
+      c.fillStyle='#6a4526';c.fillRect(w/2-20,h*.58,40,h*.36);
+      c.fillStyle='#8b5d33';c.fillRect(w/2-16,h*.58+3,14,h*.36-6);c.fillRect(w/2+2,h*.58+3,14,h*.36-6);
+      dab(c,w/2+10,h*.76,2.5,2.5,'#e6c26a');
+      // atap genteng berlapis + bubungan
+      c.fillStyle=roof;c.beginPath();c.moveTo(0,h*.46);c.lineTo(w*.22,h*.14);c.lineTo(w*.78,h*.14);c.lineTo(w,h*.46);c.lineTo(w-14,h*.5);c.lineTo(14,h*.5);c.closePath();c.fill();
+      c.strokeStyle='#00000033';c.lineWidth=2;
+      for(let y=h*.2;y<h*.46;y+=12){c.beginPath();c.moveTo(w*.2-(y-h*.14),y);c.lineTo(w*.8+(y-h*.14),y);c.stroke()}
+      for(let x=w*.24;x<w*.8;x+=16){c.beginPath();c.moveTo(x,h*.16);c.lineTo(x-18,h*.48);c.stroke()}
+      c.fillStyle='#5a2716';c.beginPath();c.roundRect(w*.2,h*.1,w*.6,12,6);c.fill();
+      c.fillStyle=signCol;c.beginPath();c.roundRect(w/2-Math.min(140,w/2-8),h*.3,Math.min(280,w-16),34,8);c.fill();
+      c.fillStyle='#fff7e0';c.font='bold 18px Verdana';c.textAlign='center';c.fillText(sign,w/2,h*.3+23,Math.min(270,w-24));
+      extra?.(c);
+    });};
+  bld('d2_puskesmas',300,240,'#eef4ee','#2f8a6a','PUSKESMAS SUKAMAJU','#2f8a6a',c=>{
+    c.fillStyle='#c03a3a';c.fillRect(132,52,36,12);c.fillRect(144,40,12,36)});
+  bld('d2_homestay',300,250,'#f0e2c0','#b4452f','HOMESTAY SUKAMAJU','#a05a2a',c=>{
+    for(const x of[36,236]){dab(c,x,196,20,14,'#3f7a2e');dab(c,x,182,14,10,'#e86a9a')}});
+  bld('d2_bank',280,240,'#d8e4ee','#1d5a8a','BANK DESA','#1d5a8a');
+  bld('d2_balai',340,260,'#e9e1c8','#a4472f','BALAI DESA BARU','#7a3a22',c=>{
+    c.fillStyle='#c6452e';c.fillRect(28,44,284,10);c.fillStyle='#fff7e0';c.font='bold 14px Verdana';c.fillText('MELAYANI WARGA · MISI · FESTIVAL',170,40,280)});
+  bld('d2_sekolah',320,240,'#f2e2bd','#c4432c','SD SUKAMAJU BARU','#2f7a4a',c=>{
+    c.fillStyle='#5a4230';c.fillRect(286,30,6,90);c.fillStyle='#c6452e';c.beginPath();c.moveTo(292,32);c.lineTo(326,42);c.lineTo(292,54);c.fill()});
+  bld('d2_modif',280,230,'#d8d0c0','#5a5f6a','BENGKEL MODIF','#3a3f46',c=>{
+    c.fillStyle='#2b2b33';c.beginPath();c.arc(52,204,17,0,7);c.arc(228,204,17,0,7);c.fill();
+    c.fillStyle='#8d9298';c.beginPath();c.arc(52,204,7,0,7);c.arc(228,204,7,0,7);c.fill()});
+  // masjid besar: kubah berlapis, menara, bulan sabit
+  tex(sc,'d2_masjid',340,330,c=>{
+    soft(c,170,318,150,14);
+    c.fillStyle='#eef2e4';c.fillRect(50,190,240,120);
+    for(let i=0;i<5;i++){c.fillStyle='#3a7a6a';c.beginPath();c.roundRect(66+i*46,226,30,58,14);c.fill();
+      c.fillStyle='#a9dcea';c.beginPath();c.roundRect(70+i*46,230,22,50,11);c.fill()}
+    c.fillStyle='#2f8a6a';c.beginPath();c.moveTo(40,196);c.lineTo(170,96);c.lineTo(300,196);c.closePath();c.fill();
+    const g=c.createRadialGradient(150,120,10,170,170,120);g.addColorStop(0,'#5ac08a');g.addColorStop(1,'#1d6a4a');
+    c.fillStyle=g;c.beginPath();c.ellipse(170,168,86,72,0,3.14,6.28);c.fill();
+    c.strokeStyle='#ffffff55';c.lineWidth=3;for(let i=-3;i<=3;i++){c.beginPath();c.ellipse(170,168,Math.abs(i)*24+8,70,0,3.14,6.28);c.stroke()}
+    c.fillStyle='#e8c53a';c.fillRect(166,58,8,42);
+    c.beginPath();c.arc(170,48,15,.7,5.6);c.arc(178,44,12,5.4,.9,true);c.fill();
+    for(const x of[22,296]){c.fillStyle='#eef2e4';c.fillRect(x,120,22,190);
+      c.fillStyle='#2f8a6a';c.beginPath();c.moveTo(x-6,126);c.lineTo(x+11,72);c.lineTo(x+28,126);c.closePath();c.fill();
+      c.fillStyle='#e8c53a';dab(c,x+11,66,5,5,'#e8c53a');
+      c.fillStyle='#3a7a6a';c.fillRect(x+5,150,12,26);c.fillRect(x+5,210,12,26)}
+    c.fillStyle='#1d6a4a';c.beginPath();c.roundRect(86,286,168,30,8);c.fill();
+    c.fillStyle='#fff7e0';c.font='bold 17px Verdana';c.textAlign='center';c.fillText('MASJID BESAR',170,307);
+  });
+  // tambang: mulut gua, rel, gerobak, lampu
+  tex(sc,'d2_tambang',320,260,c=>{
+    soft(c,160,248,145,13);
+    c.fillStyle='#6a625a';c.beginPath();c.moveTo(10,250);c.lineTo(60,80);c.lineTo(160,30);c.lineTo(270,80);c.lineTo(312,250);c.closePath();c.fill();
+    c.fillStyle='#7d746a';c.beginPath();c.moveTo(60,80);c.lineTo(160,30);c.lineTo(200,250);c.lineTo(90,250);c.closePath();c.fill();
+    for(let i=0;i<70;i++)dab(c,30+Math.random()*260,60+Math.random()*180,7,4,i%3?'#5a524a':'#8d847a',.7);
+    c.fillStyle='#171310';c.beginPath();c.ellipse(160,196,62,58,0,3.14,6.28);c.fillRect(98,196,124,54);c.fill();
+    c.strokeStyle='#5a4230';c.lineWidth=12;c.beginPath();c.ellipse(160,196,66,62,0,3.14,6.28);c.stroke();
+    c.fillStyle='#5a4230';c.fillRect(88,120,144,14);
+    c.fillStyle='#f6e3b0';c.font='bold 17px Verdana';c.textAlign='center';c.fillText('TAMBANG SUKAMAJU',160,112);
+    c.strokeStyle='#3c4046';c.lineWidth=5;c.beginPath();c.moveTo(112,252);c.lineTo(146,206);c.moveTo(208,252);c.lineTo(174,206);c.stroke();
+    c.fillStyle='#8a6a42';for(let i=0;i<5;i++)c.fillRect(112+i*4,244-i*9,96-i*8,6);
+    c.fillStyle='#4a3a2a';c.beginPath();c.roundRect(126,196,68,34,6);c.fill();
+    dab(c,146,194,17,10,'#b9bcc0');dab(c,176,192,15,9,'#f0c430');
+    c.fillStyle='#1d1b19';for(const x of[140,182]){c.beginPath();c.arc(x,234,10,0,7);c.fill()}
+    dab(c,92,150,9,9,'#ffd27a');dab(c,228,150,9,9,'#ffd27a');
+  });
+  // pos ronda + hajatan tenda + payung pantai + tenda camping (objek berbentuk, bukan plat)
+  tex(sc,'d2_ronda',190,190,c=>{
+    soft(c,95,180,80,11);
+    c.fillStyle='#6a4526';for(const x of[30,148])c.fillRect(x,84,10,88);
+    c.fillStyle='#a57440';c.fillRect(24,140,142,12);c.fillRect(24,104,142,8);
+    for(let x=30;x<160;x+=16)c.fillRect(x,112,6,30);
+    c.fillStyle='#7a4a2a';c.beginPath();c.moveTo(4,92);c.lineTo(95,26);c.lineTo(186,92);c.lineTo(172,100);c.lineTo(95,44);c.lineTo(18,100);c.closePath();c.fill();
+    c.strokeStyle='#00000033';for(let i=0;i<6;i++){c.beginPath();c.moveTo(20+i*26,92);c.lineTo(80+i*7,36);c.stroke()}
+    c.fillStyle='#4d2f17';c.beginPath();c.roundRect(42,58,106,28,6);c.fill();
+    c.fillStyle='#ffedb8';c.font='bold 16px Verdana';c.textAlign='center';c.fillText('POS RONDA',95,77);
+    dab(c,95,122,10,12,'#ffd27a');c.fillStyle='#5a4230';c.fillRect(88,104,14,8);
+  });
+  tex(sc,'d2_hajatan',360,240,c=>{
+    soft(c,180,228,165,12);
+    for(let i=0;i<8;i++){c.fillStyle=i%2?'#fbf6e4':'#c6452e';
+      c.beginPath();c.moveTo(10+i*44,96);c.lineTo(54+i*44,96);c.lineTo(180,34);c.closePath();c.fill()}
+    c.fillStyle='#6a4526';for(const x of[26,326])c.fillRect(x,96,10,120);
+    c.fillStyle='#8a5a30';c.fillRect(60,176,240,40);
+    for(let i=0;i<7;i++){dab(c,86+i*32,172,13,9,['#e8b63a','#c6452e','#3a9a6a'][i%3])}
+    c.fillStyle='#7a2a1d';c.beginPath();c.roundRect(96,118,168,32,8);c.fill();
+    c.fillStyle='#fff7e0';c.font='bold 17px Verdana';c.textAlign='center';c.fillText('HAJATAN WARGA',180,140);
+    for(let i=0;i<9;i++){c.fillStyle=['#e8b63a','#3ac05a','#d84a7a'][i%3];c.beginPath();c.moveTo(30+i*38,100);c.lineTo(48+i*38,100);c.lineTo(39+i*38,122);c.fill()}
+  });
+  tex(sc,'d2_pantai',300,220,c=>{
+    soft(c,150,208,130,11);
+    c.fillStyle='#8a6a42';c.fillRect(146,86,8,112);
+    for(let i=0;i<8;i++){c.fillStyle=i%2?'#fbf6e4':'#2a8ac0';
+      c.beginPath();c.moveTo(150,80);c.lineTo(30+i*34,128);c.lineTo(64+i*34,128);c.closePath();c.fill()}
+    c.fillStyle='#c6452e';c.beginPath();c.roundRect(84,176,132,20,10);c.fill();
+    c.fillStyle='#fbf6e4';c.fillRect(84,184,132,5);
+    c.fillStyle='#6a4526';c.beginPath();c.moveTo(226,196);c.lineTo(292,196);c.lineTo(276,216);c.lineTo(240,216);c.closePath();c.fill();
+    c.fillStyle='#fbf6e4';c.beginPath();c.moveTo(258,196);c.lineTo(258,142);c.lineTo(288,190);c.closePath();c.fill();
+    c.fillStyle='#1d6a8a';c.beginPath();c.roundRect(62,132,176,30,8);c.fill();
+    c.fillStyle='#fff7e0';c.font='bold 17px Verdana';c.textAlign='center';c.fillText('PANTAI SUKAMAJU',150,153);
+  });
+  tex(sc,'d2_camping',300,230,c=>{
+    soft(c,150,218,135,11);
+    c.fillStyle='#e86a2a';c.beginPath();c.moveTo(40,210);c.lineTo(120,96);c.lineTo(200,210);c.closePath();c.fill();
+    c.fillStyle='#c6531d';c.beginPath();c.moveTo(120,96);c.lineTo(200,210);c.lineTo(150,210);c.closePath();c.fill();
+    c.fillStyle='#3a2410';c.beginPath();c.moveTo(96,210);c.lineTo(120,150);c.lineTo(144,210);c.closePath();c.fill();
+    c.strokeStyle='#5a4230';c.lineWidth=4;c.beginPath();c.moveTo(120,96);c.lineTo(120,72);c.stroke();
+    c.fillStyle='#c6452e';c.beginPath();c.moveTo(120,72);c.lineTo(152,80);c.lineTo(120,90);c.fill();
+    for(const[x,y]of[[228,204],[252,210],[240,192]]){c.fillStyle='#6a4526';c.beginPath();c.roundRect(x-22,y,44,10,5);c.fill()}
+    c.fillStyle='#4d6a2a';c.beginPath();c.roundRect(62,44,176,30,8);c.fill();
+    c.fillStyle='#fff7e0';c.font='bold 16px Verdana';c.textAlign='center';c.fillText('CAMPING GUNUNG',150,65);
+  });
+  const place:(string|[string,number,number])[]=[
+    ['d2_puskesmas',620,2450],['d2_homestay',350,950],['d2_bank',1080,2420],['d2_balai',900,2400],
+    ['d2_sekolah',300,2620],['d2_modif',1420,2400],['d2_masjid',690,800],['d2_tambang',2920,700],
+    ['d2_ronda',880,920],['d2_hajatan',360,2340],['d2_pantai',3120,3120],['d2_camping',3120,470]];
+  for(const[k,x,y]of place as [string,number,number][])sc.add.image(x,y,k).setOrigin(.5,1).setDepth(y);
+  // keranjang teh + papan zona berbentuk
+  const sign=(x:number,y:number,t:string)=>{const g=sc.add.graphics().setDepth(y);
+    g.fillStyle(0x5b381c).fillRect(x-70,y-44,8,44).fillRect(x+62,y-44,8,44);
+    g.fillStyle(0xa8743f).fillRoundedRect(x-92,y-78,184,38,8);
+    sc.add.text(x,y-59,t,{fontFamily:'Verdana',fontSize:'16px',fontStyle:'bold',color:'#ffedb8'}).setOrigin(.5).setDepth(y+1)};
+  sign(2320,760,'KEBUN TEH');sign(3120,540,'GUNUNG CAMPING');sign(3000,2960,'PANTAI');
+  // animasi: ombak, api unggun, bendera, kabut teh, gerobak tambang
+  const fx=sc.add.graphics().setDepth(3300);
+  interface DN{img:Phaser.GameObjects.Image;x:number;y:number;dir:number;t:number;wait:number;tx:number;i:number;lo:number;hi:number}
+  const dnpcs:DN[]=[];
+  NPCD.forEach(([name,shirt,pants,,laneY,lo,hi],i)=>{
+    for(let d=0;d<4;d++)for(let f=0;f<=WALK;f++)tex(sc,`dn${i}${d}${f}`,96,126,c=>hero(c,d,f,shirt,pants,'',i%4));
+    tex(sc,`dn${i}0${BLINK}`,96,126,c=>hero(c,0,BLINK,shirt,pants,'',i%4));
+    const x=lo+((i*149)%Math.max(60,hi-lo));
+    dnpcs.push({img:sc.add.image(x,laneY,`dn${i}00`).setOrigin(.5,.91).setDepth(laneY),x,y:laneY,dir:i%2?1:2,t:Math.random()*9,wait:0,tx:x,i,lo,hi});
+    void name;
+  });
+  // ---- panel fitur ----
+  function tehPanel(){
+    sheet('Kebun Teh Sukamaju',`Petik daun teh segar, jual di Pasar Desa. Daun teh di Tas: ${has('daunteh')}.`,[],[
+      ['Petik teh 1 jam (stamina 10)',()=>{if(s.stamina<10)return say('Stamina kurang.');
+        s.stamina-=10;advance(60);const n=3+(s.day%3);beri('daunteh',n);s.farmXp+=6;save();say(`Dapat ${n} daun teh segar.`);tehPanel()}],
+      ['Seduh teh kebun Rp5.000',()=>{if(bayar(5000,'Teh kebun')){s.water=100;s.stamina=Math.min(100,s.stamina+15);save();say('Teh kebun hangat, segar.')}}],
+      ['Bantu pemetik teh (gaji harian)',()=>{if(sekali('tehkerja'))return say('Sudah bantu hari ini.');
+        if(s.stamina<20)return say('Stamina kurang.');tandai('tehkerja');s.stamina-=20;advance(180);
+        earn(70000,'Gaji petik teh');s.farmXp+=10;save();say('Gaji petik teh +Rp70.000.')}]]);
+  }
+  function tambangPanel(){
+    sheet('Tambang Sukamaju',`Gali batu, besi, emas, dan permata langka. Sekop membuat hasil lebih banyak.`,[],[
+      ['Menggali 1 jam (stamina 15)',()=>{if(s.stamina<15)return say('Stamina kurang.');
+        s.stamina-=15;advance(60);const r=(s.day*17+Math.floor(s.minutes/60)*7)%10;
+        const k=r<4?'batu':r<7?'besi':r<9?'emas':'permata';const n=has('sekop')?2:1;
+        beri(k,n);s.xp+=8;save();say(`Dapat ${n} ${items[k].n}!`);tambangPanel()}],
+      ['Kerja tambang harian (gaji)',()=>{if(sekali('tambangkerja'))return say('Sudah kerja tambang hari ini.');
+        if(s.stamina<30)return say('Stamina kurang.');tandai('tambangkerja');s.stamina-=30;advance(240);
+        earn(120000,'Gaji tambang');beri('besi',2);save();say('Gaji tambang +Rp120.000 dan 2 bijih besi.')}],
+      ['Sewa alat tambang Rp20.000 (hasil dobel sekali gali)',()=>{if(bayar(20000,'Sewa alat tambang')){beri('permata',1);save();say('Alat bagus! Dapat 1 permata dari galian dalam.')}}]]);
+  }
+  function pantaiPanel(){
+    sheet('Pantai Sukamaju','Berenang, cari kerang, mancing laut, naik perahu wisata.',[],[
+      ['Berenang 1 jam: stamina+HP pulih',()=>{advance(60);s.stamina=100;s.hp=Math.min(100,s.hp+20);save();say('Segar habis berenang di pantai.')}],
+      ['Cari kerang 45 menit',()=>{advance(45);const n=2+(s.day%3);beri('kerang',n);save();say(`Dapat ${n} kerang pantai.`);pantaiPanel()}],
+      ['Mancing laut (umpan cacing)',()=>{if(!has('cacing'))return say('Butuh umpan cacing.');
+        ambil('cacing');advance(45);beri('ikanlaut');s.fishXp+=10;save();say('Dapat ikan laut segar!')}],
+      ['Perahu wisata Rp30.000',()=>{if(bayar(30000,'Perahu wisata')){advance(60);s.xp+=15;s.stamina=100;save();say('Keliling pantai naik perahu. XP +15.')}}],
+      ['Jualan es kelapa Rp10.000 modal',()=>{if(sekali('eskelapa'))return say('Sudah jualan hari ini.');
+        if(!bayar(10000,'Modal es kelapa'))return;tandai('eskelapa');advance(120);
+        const hasil=45000+(s.day%4)*10000;earn(hasil,'Jualan es kelapa pantai',true);save();say(`Es kelapa laris! +${rp(hasil)}.`)}]]);
+  }
+  function gunungPanel(){
+    sheet('Gunung & Camping','Mendaki, camping api unggun, cari madu hutan, lihat matahari terbit.',[],[
+      ['Mendaki ke puncak (2 jam, stamina 25)',()=>{if(s.stamina<25)return say('Stamina kurang untuk mendaki.');
+        s.stamina-=25;advance(120);s.xp+=30;save();say('Sampai puncak! Pemandangan desa luar biasa. XP +30.')}],
+      ['Camping semalam Rp15.000 (tidur tenda)',()=>{if(!bayar(15000,'Camping gunung'))return;
+        const min=(1440-s.minutes+360)%1440||1440;if(s.minutes+min>=1440)s.day++;s.minutes=360;
+        s.hp=s.stamina=100;save();say('Bangun di tenda, matahari terbit di gunung.')}],
+      ['Cari madu hutan 1 jam',()=>{advance(60);beri('madu');s.xp+=8;save();say('Dapat 1 madu hutan gunung.');gunungPanel()}],
+      ['Api unggun + bakar ikan',()=>{const ikan=['lele','nila','mujair','ikanlaut'].find(k=>has(k));
+        if(!ikan)return say('Bawa ikan dulu untuk dibakar.');ambil(ikan);beri('ikanbakar');advance(30);save();say('Ikan bakar api unggun siap di Tas.')}]]);
+  }
+  function puskesmasPanel(){
+    sheet('Puskesmas Sukamaju',`Kesehatan ${Math.round(s.hp)}/100 · stamina ${Math.round(s.stamina)}/100. Berobat murah untuk warga.`,[],[
+      ['Berobat Rp20.000: pulih penuh',()=>{if(bayar(20000,'Berobat puskesmas')){advance(45);s.hp=100;s.stamina=100;save();say('Badan pulih. Jaga kesehatan ya.')}}],
+      ['Imunisasi gratis (HP +15)',()=>{if(sekali('imun'))return say('Sudah imunisasi hari ini.');
+        tandai('imun');advance(30);s.hp=Math.min(100,s.hp+15);save();say('Imunisasi selesai. HP +15.')}],
+      ['Beli jamu sehat Rp8.000',()=>{if(bayar(8000,'Jamu puskesmas')){beri('jamu');save();say('Jamu sehat masuk Tas.')}}],
+      ['Donor darah (hadiah warga)',()=>{if(sekali('donor'))return say('Sudah donor hari ini.');
+        tandai('donor');advance(60);s.hp=Math.max(50,s.hp-10);earn(50000,'Hadiah donor darah');save();say('Terima kasih! Hadiah +Rp50.000.')}]]);
+  }
+  function homestayPanel(){
+    const perHari=u.homestay*90000,sudah=sekali('homestayklaim');
+    sheet('Homestay Sukamaju',u.homestay?`Homestay tingkat ${u.homestay}/3 · pendapatan ${rp(perHari)}/hari${sudah?' · sudah diklaim hari ini':''} · modal desa ${rp(u.desaModal)} · pendapatan desa ${rp(u.desaPendapatan)}`
+      :'Bangun homestay untuk wisatawan pantai & kebun teh. Pendapatan harian bisa diklaim.',[],[
+      ...(u.homestay<3?[[`Bangun/naik homestay tingkat ${u.homestay+1} ${rp([1200000,2000000,3200000][u.homestay])}`,()=>{
+        const n=[1200000,2000000,3200000][u.homestay];if(!bayar(n,'Homestay'))return;u.desaModal+=n;u.homestay++;save();
+        say('Homestaymu buka menerima wisatawan!');homestayPanel()}] as [string,()=>void]]:[]),
+      ...(perHari>0&&!sudah?[[`Klaim pendapatan tamu ${rp(perHari)}`,()=>{tandai('homestayklaim');
+        earn(perHari,'Pendapatan homestay',true);save();say(`Tamu homestay membayar +${rp(perHari)}.`);homestayPanel()}] as [string,()=>void]]:[]),
+      ['Menginap Rp40.000 (tidur)',()=>{if(!bayar(40000,'Menginap homestay'))return;
+        const min=(1440-s.minutes+360)%1440||1440;if(s.minutes+min>=1440)s.day++;s.minutes=360;
+        s.hp=s.stamina=100;save();say('Tidur nyenyak di homestay.')}],
+      ['Promosi homestay Rp25.000 (tamu ramai)',()=>{if(sekali('promosi'))return say('Sudah promosi hari ini.');
+        if(!bayar(25000,'Promosi homestay'))return;tandai('promosi');const hasil=80000+(s.day%3)*30000;
+        earn(hasil,'Komisi promosi homestay',true);save();say(`Wisatawan berdatangan! Komisi +${rp(hasil)}.`)}]]);
+  }
+  function ojekPanel(){
+    const tujuan:[string,number,number,number][]=[['Pasar Desa',1290,840,12000],['Kebun Teh',2320,800,20000],['Pantai Sukamaju',3120,3000,25000],['Gunung Camping',3120,540,25000],['Lahanmu',2400,2320,18000],['Terminal',1060,2900,10000]];
+    sheet('Ojek Desa',`Antar ke mana saja tarif tetap. Atau jadi tukang ojek harian.${jam()<6||jam()>=21?' Ojek tutup malam.':''}`,[],[
+      ...tujuan.map(([nama,x,y,tarif])=>[`Ojek ke ${nama} ${rp(tarif)}`,()=>{
+        if(jam()<6||jam()>=21)return say('Ojek tutup, buka 06.00–21.00.');
+        if(!bayar(tarif,'Ojek desa'))return;advance(15);s.x=x;s.y=y;save();say(`Sampai di ${nama}.`)}] as [string,()=>void]),
+      ['Jadi tukang ojek harian (gaji)',()=>{if(sekali('ojekkerja'))return say('Sudah ngojek hari ini.');
+        if(s.stamina<20)return say('Stamina kurang.');tandai('ojekkerja');s.stamina-=20;advance(180);
+        earn(90000,'Gaji ojek desa');save();say('Ngojek selesai. Gaji +Rp90.000.')}]]);
+  }
+  function bankDesaPanel(){
+    const bunga=Math.min(30000,Math.floor(s.bank*.008)),sudah=sekali('bungadesa');
+    sheet('Bank Desa',`Uang ${rp(s.money)} · Tabungan ${rp(s.bank)} · Pinjaman ${rp(u.pinjam)}<br>Bunga tabungan 0,8%/hari maks Rp30.000.`,[],[
+      ['Tabung Rp50.000',()=>{if(s.money<50000)return say('Uang kurang.');s.money-=50000;s.bank+=50000;log('Tabung bank desa -Rp50.000');save();bankDesaPanel()}],
+      ['Tarik Rp50.000',()=>{if(s.bank<50000)return say('Tabungan kurang.');s.bank-=50000;s.money+=50000;save();bankDesaPanel()}],
+      ...(bunga>0&&!sudah?[[`Klaim bunga ${rp(bunga)}`,()=>{tandai('bungadesa');s.bank+=bunga;log(`Bunga bank desa +${rp(bunga)}`);save();say(`Bunga masuk +${rp(bunga)}.`);bankDesaPanel()}] as [string,()=>void]]:[]),
+      ['Pinjam modal usaha Rp500.000 (bunga 4%)',()=>{u.pinjam+=520000;s.money+=500000;log('Pinjaman bank desa +Rp500.000');save();say('Modal cair Rp500.000.');bankDesaPanel()}],
+      ...(u.pinjam>0?[[`Cicil pinjaman ${rp(Math.min(250000,u.pinjam))}`,()=>{const n=Math.min(250000,u.pinjam);
+        if(!bayar(n,'Cicilan bank desa'))return;u.pinjam-=n;save();say(u.pinjam?`Sisa pinjaman ${rp(u.pinjam)}.`:'Pinjaman lunas!');bankDesaPanel()}] as [string,()=>void]]:[])]);
+  }
+  function modifPanel(){
+    sheet('Bengkel Modif','Cat kendaraan, knalpot, stiker, servis alat sampai seperti baru.',[],[
+      ['Servis semua alat+joran Rp10.000',()=>{if(bayar(10000,'Servis bengkel modif')){for(const k in s.dur)s.dur[k]=100;save();say('Semua alat seperti baru.')}}],
+      ['Cat kendaraan Rp150.000',()=>{if(!s.p5.v.length)return say('Belum punya kendaraan.');
+        if(bayar(150000,'Cat kendaraan')){s.xp+=15;save();say('Kendaraan tampil baru. XP +15.')}}],
+      ['Knalpot racing Rp200.000',()=>{if(!s.p5.v.some(v=>v.k!=='sepeda'))return say('Butuh motor/mobil dulu.');
+        if(bayar(200000,'Knalpot racing')){s.xp+=15;save();say('Suara knalpot mantap. XP +15.')}}],
+      ['Stiker + lampu hias Rp75.000',()=>{if(!s.p5.v.length)return say('Belum punya kendaraan.');
+        if(bayar(75000,'Stiker kendaraan')){s.xp+=10;save();say('Kendaraan makin gaya. XP +10.')}}],
+      ['Kerja bengkel harian (gaji)',()=>{if(sekali('modifkerja'))return say('Sudah kerja bengkel hari ini.');
+        if(s.stamina<20)return say('Stamina kurang.');tandai('modifkerja');s.stamina-=20;advance(180);
+        earn(85000,'Gaji bengkel modif');save();say('Gaji bengkel +Rp85.000.')}]]);
+  }
+  function hajatanPanel(){
+    const acara=['Kondangan pernikahan','Syukuran panen','Khitanan warga','Pengajian akbar'][s.day%4],sudah=sekali('hajatan');
+    sheet('Hajatan Warga',`Hari ini: <b>${acara}</b> di lapangan.${sudah?'<br>Sudah ikut hari ini.':''}`,[],[
+      ...(!sudah?[['Ikut hajatan: amplop Rp20.000, makan prasmanan',()=>{
+        if(!bayar(20000,'Amplop hajatan'))return;tandai('hajatan');advance(90);
+        s.food=100;s.water=100;s.stamina=Math.min(100,s.stamina+25);s.xp+=12;save();
+        say(`${acara} meriah! Kenyang prasmanan, XP +12.`)}] as [string,()=>void]]:[]),
+      ['Bantu masak hajatan (upah)',()=>{if(sekali('masakhajatan'))return say('Sudah bantu masak hari ini.');
+        if(s.stamina<15)return say('Stamina kurang.');tandai('masakhajatan');s.stamina-=15;advance(150);
+        earn(60000,'Upah bantu hajatan');s.food=100;save();say('Upah +Rp60.000 dan ikut makan.')}],
+      ['Sewa tenda hajatanmu Rp100.000 modal',()=>{if(sekali('tendahajatan'))return say('Tenda sudah disewa hari ini.');
+        if(!bayar(100000,'Modal tenda hajatan'))return;tandai('tendahajatan');advance(60);
+        earn(220000,'Sewa tenda hajatan',true);save();say('Tenda hajatan laris disewa! +Rp220.000.')}]]);
+  }
+  function rondaPanel(){
+    const malam=jam()>=19||jam()<5;
+    sheet('Pos Ronda',malam?'Ronda malam menjaga desa. Tangkap maling ayam, dapat hadiah warga.':'Pos ronda sepi siang hari. Ronda mulai malam.',[],[
+      ...(malam&&!sekali('ronda')?[['Ikut ronda malam (3 jam)',()=>{tandai('ronda');advance(180);
+        if(s.stamina<15)return say('Terlalu capek untuk ronda.');s.stamina-=15;
+        if((s.day*11)%3===0){earn(100000,'Hadiah tangkap maling ayam');say('Maling ayam tertangkap! Hadiah warga +Rp100.000.')}
+        else{s.xp+=15;say('Desa aman malam ini. XP +15.')}save()}] as [string,()=>void]]:[]),
+      ['Ngopi di pos ronda Rp5.000',()=>{if(bayar(5000,'Kopi pos ronda')){s.water=100;s.stamina=Math.min(100,s.stamina+20);save();say('Kopi ronda hangat.')}}],
+      ['Lapor keamanan desa',()=>{s.xp+=5;save();say('Laporan diterima Pak RT. XP +5.')}]]);
+  }
+  function masjidPanel(){
+    sheet('Masjid Besar Sukamaju','Ibadah, pengajian, sedekah, dan buka puasa bersama saat festival.',[],[
+      ['Ibadah & istirahat (stamina pulih)',()=>{advance(30);s.stamina=Math.min(100,s.stamina+30);s.hp=Math.min(100,s.hp+10);save();say('Hati tenang, badan segar.')}],
+      ['Ikut pengajian (1 jam, XP+15)',()=>{if(sekali('pengajian'))return say('Sudah pengajian hari ini.');
+        tandai('pengajian');advance(60);s.xp+=15;save();say('Pengajian selesai. XP +15.')}],
+      ['Sedekah Rp10.000',()=>{if(bayar(10000,'Sedekah masjid')){s.xp+=10;save();say('Sedekah diterima. XP +10.')}}],
+      ['Bantu bersih masjid (upah warga)',()=>{if(sekali('bersihmasjid'))return say('Sudah bantu hari ini.');
+        tandai('bersihmasjid');advance(90);earn(40000,'Upah bersih masjid');save();say('Masjid bersih. Upah +Rp40.000.')}]]);
+  }
+  const MISI:[string,string,number,number][]=[
+    ['daunteh','Antar 3 daun teh ke balai',3,60000],['kerang','Antar 3 kerang pantai ke balai',3,55000],
+    ['besi','Antar 2 bijih besi ke balai',2,70000],['padi','Antar 5 padi ke balai',5,65000],
+    ['ikanlaut','Antar 2 ikan laut ke balai',2,80000],['madu','Antar 1 madu hutan ke balai',1,75000]];
+  function balaiPanel(){
+    const m=MISI[s.day%MISI.length],sudah=sekali('misidesa');
+    const fest=['Festival Panen Raya','Pasar Malam Desa','Lomba Dayung Sungai','Festival Layang-layang'][s.day%4],festSudah=sekali('festdesa');
+    sheet('Balai Desa Baru',`Layanan warga, misi desa harian, dan festival.<br>Misi hari ini: <b>${m[1]}</b> hadiah ${rp(m[3])}${sudah?' · selesai':` · di Tas ${has(m[0])}/${m[2]}`}<br>Festival hari ini: <b>${fest}</b> 15.00–21.00${festSudah?' · sudah ikut':''}`,[],[
+      ...(!sudah&&has(m[0])>=m[2]?[[`Serahkan misi: ${m[1]}`,()=>{ambil(m[0],m[2]);tandai('misidesa');
+        earn(m[3],'Hadiah misi desa');s.xp+=20;save();say(`Misi desa selesai! +${rp(m[3])}`);balaiPanel()}] as [string,()=>void]]:[]),
+      ...(!festSudah&&jam()>=15&&jam()<21?[[`Ikut ${fest} Rp15.000`,()=>{if(!bayar(15000,fest))return;
+        tandai('festdesa');advance(120);s.xp+=25;s.stamina=Math.min(100,s.stamina+20);
+        if(s.day%4===1){earn(90000,'Hasil pasar malam desa',true);say('Pasar malam ramai! Hasil jualan +Rp90.000, XP +25.')}
+        else say(`${fest} seru sekali! XP +25.`);save()}] as [string,()=>void]]:[]),
+      ['Urus KTP/surat Rp10.000 (XP+10)',()=>{if(bayar(10000,'Urus surat balai')){advance(45);s.xp+=10;save();say('Surat selesai. XP +10.')}}],
+      ['Gotong royong desa (upah)',()=>{if(sekali('gotong'))return say('Sudah gotong royong hari ini.');
+        if(s.stamina<20)return say('Stamina kurang.');tandai('gotong');s.stamina-=20;advance(180);
+        earn(75000,'Upah gotong royong');save();say('Desa makin bersih. Upah +Rp75.000.')}]]);
+  }
+  function sekolahPanel(){
+    sheet('SD Sukamaju Baru','Kursus anak, lomba cerdas cermat, perpustakaan desa, antar jemput anak.',[],[
+      ['Kursus keterampilan Rp25.000 (XP+25)',()=>{if(bayar(25000,'Kursus sekolah desa')){advance(120);s.xp+=25;save();say('Keterampilan naik. XP +25.')}}],
+      ['Lomba cerdas cermat Rp10.000',()=>{if(sekali('cerdas'))return say('Sudah lomba hari ini.');
+        if(!bayar(10000,'Lomba cerdas cermat desa'))return;tandai('cerdas');advance(90);
+        if((s.day*13+s.xp)%3!==0){earn(100000,'Hadiah cerdas cermat desa');say('Juara! Hadiah +Rp100.000.')}
+        else say('Belum juara, coba lagi besok.');save()}],
+      ['Baca perpustakaan desa (XP+12)',()=>{advance(60);s.xp+=12;save();say('Wawasan bertambah. XP +12.')}],
+      ['Antar jemput anak sekolah (upah)',()=>{if(sekali('antarjemput'))return say('Sudah antar jemput hari ini.');
+        tandai('antarjemput');advance(90);earn(45000,'Upah antar jemput sekolah');save();say('Anak-anak sampai rumah. Upah +Rp45.000.')}]]);
+  }
+  function danauPanel(){
+    sheet('Danau Besar Sukamaju','Perahu wisata, mancing dermaga, piknik tepi danau.',[],[
+      ['Perahu keliling danau Rp25.000',()=>{if(bayar(25000,'Perahu danau')){advance(60);s.xp+=12;s.stamina=100;save();say('Keliling danau besar. XP +12.')}}],
+      ['Mancing dermaga (umpan cacing)',()=>{if(!has('cacing'))return say('Butuh umpan cacing.');
+        ambil('cacing');advance(45);const k=['nila','gurame','gabus'][(s.day*7+Math.floor(s.minutes/60))%3];
+        beri(k);s.fishXp+=8;save();say(`Dapat ${items[k].n} dari danau besar!`)}],
+      ['Piknik tepi danau (stamina pulih)',()=>{advance(45);s.stamina=100;s.food=Math.min(100,s.food+20);save();say('Piknik santai di tepi danau.')}]]);
+  }
+  function talkDesa(i:number){
+    const[name,,,line]=NPCD[i];
+    if(s.talked[name]!==s.day){s.talked[name]=s.day;s.rel[name]=Math.min(100,(s.rel[name]??0)+5)}
+    dialog(name,`${line}<br><small>Relasi ${s.rel[name]??0}/100</small>`,[['Sampai jumpa',()=>{}]]);
+  }
+  const hotspots:[number,number,string,()=>void][]=[
+    [2320,700,'Kebun Teh Sukamaju',tehPanel],[2920,760,'Tambang Sukamaju',tambangPanel],
+    [3120,3060,'Pantai Sukamaju',pantaiPanel],[3120,530,'Gunung & Camping',gunungPanel],
+    [620,2500,'Puskesmas Sukamaju',puskesmasPanel],[350,1000,'Homestay Sukamaju',homestayPanel],
+    [860,2920,'Ojek Desa',ojekPanel],[1080,2470,'Bank Desa',bankDesaPanel],
+    [1420,2450,'Bengkel Modif',modifPanel],[360,2400,'Hajatan Warga',hajatanPanel],
+    [880,970,'Pos Ronda',rondaPanel],[690,860,'Masjid Besar Sukamaju',masjidPanel],
+    [900,2460,'Balai Desa Baru: misi & festival',balaiPanel],[300,2680,'SD Sukamaju Baru',sekolahPanel],
+    [3000,1820,'Danau Besar: perahu & piknik',danauPanel]];
+  function find(x:number,y:number):{label:string;run:()=>void}|undefined{
+    if(u.kota)return;
+    for(const[hx,hy,label,run]of hotspots)if(Math.hypot(x-hx,y-hy)<105)return{label,run};
+    const near=dnpcs.filter(n=>Math.hypot(n.x-x,n.y-y)<70).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y));
+    if(near.length>1)return{label:`${near.length} warga dekat: pilih`,run:()=>dialog('Pilih warga','Mau bicara dengan siapa?',[...near.map(n=>[NPCD[n.i][0],()=>talkDesa(n.i)] as [string,()=>void]),['Batal',()=>{}]])};
+    if(near.length)return{label:NPCD[near[0].i][0],run:()=>talkDesa(near[0].i)};
+  }
+  function tick(dt:number){
+    fx.clear();const t=sc.time.now;
+    // ombak pantai bergerak
+    for(let i=0;i<16;i++){const y=2990+i*20+Math.sin(t/500+i)*6;
+      fx.fillStyle(0xffffff,.65).fillEllipse(3246+Math.sin(t/700+i*1.7)*10,y,44,7)}
+    // api unggun camping berkedip + asap
+    const fl=1+Math.sin(t/90)*.18;
+    fx.fillStyle(0xe86a2a,.9).fillTriangle(3198,444,3210,444-34*fl,3222,444);
+    fx.fillStyle(0xffc53a,.95).fillTriangle(3203,444,3210,444-22*fl,3217,444);
+    fx.fillStyle(0xffffff,.35).fillCircle(3210+Math.sin(t/600)*8,394-((t/30)%40),7);
+    // kabut kebun teh melayang
+    for(let i=0;i<6;i++)fx.fillStyle(0xffffff,.16).fillEllipse(2120+((t/60+i*130)%420),300+i*62,150,26);
+    // bendera hajatan + lampu tambang berkedip
+    for(let i=0;i<7;i++){const x=220+i*46,w=Math.sin(t/180+i)*5;
+      fx.fillStyle([0xe8b63a,0x3ac05a,0xd84a7a][i%3]).fillTriangle(x,2260,x+26,2260,x+13,2284+w)}
+    if(Math.floor(t/600)%2===0){fx.fillStyle(0xffd27a,.9).fillCircle(2852,590,7).fillCircle(2988,590,7)}
+    for(const n of dnpcs){
+      const dp=Math.hypot(n.x-s.x,n.y-s.y);
+      if(!u.kota&&dp<52){n.dir=Math.abs(s.x-n.x)>Math.abs(s.y-n.y)?(s.x<n.x?1:2):(s.y<n.y?3:0);
+        n.img.setTexture(`dn${n.i}${n.dir}${Math.floor(t/2600+n.i)%5===4?BLINK:0}`).setPosition(n.x,n.y).setDepth(n.y);continue}
+      if(n.wait>0){n.wait-=dt;n.img.setTexture(`dn${n.i}0${Math.floor(t/2600+n.i)%5===4?BLINK:0}`).setPosition(n.x,n.y).setDepth(n.y);continue}
+      const dx=n.tx-n.x;
+      if(Math.abs(dx)<8){n.wait=1.5+Math.random()*3.5;n.tx=n.lo+Math.random()*(n.hi-n.lo)}
+      else{n.dir=dx<0?1:2;n.x+=Math.sign(dx)*Math.min(60*dt,Math.abs(dx));n.t+=dt*8;
+        n.img.setTexture(`dn${n.i}${n.dir}${1+Math.floor(n.t)%WALK}`).setPosition(n.x,n.y).setDepth(n.y)}
+    }
+  }
+  return{find,tick};
+}

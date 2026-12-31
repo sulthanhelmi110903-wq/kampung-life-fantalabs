@@ -34,6 +34,7 @@ import {makeUsaha,CABANG,TOWER} from './usaha';
 import {makeUsaha2,KOS,KOLAM,PABRIK} from './usaha2';
 import {makeUsaha3,PMC} from './usaha3';
 import {makeKota,KOTA,BUS_DESA,BUS_KOTA} from './kota';
+import {makeDesa2} from './desa2';
 interface Actor{img:Phaser.GameObjects.Image;key:string;x:number;y:number;t:number;range:number;bx:number;name?:string}
 export class Game extends Phaser.Scene{
   private s!:Save;private p!:Phaser.GameObjects.Image;private solids:Rect[]=[];
@@ -41,7 +42,7 @@ export class Game extends Phaser.Scene{
   private actors:Actor[]=[];private gold:Phaser.GameObjects.Image[]=[];private rain!:Phaser.GameObjects.Particles.ParticleEmitter;private cloud!:Phaser.GameObjects.Rectangle;private weather=0;private weatherT=45;private map!:CanvasRenderingContext2D;private dot=0;
   private mist:Phaser.GameObjects.Image[]=[];private dust!:Phaser.GameObjects.Particles.ParticleEmitter;
   private folk!:Folk;private u2!:ReturnType<typeof makeU2>;private p3!:ReturnType<typeof makeP3>;private p4!:ReturnType<typeof makeP4>;private p5!:ReturnType<typeof makeP5>;private fx?:ReturnType<typeof makeFx>;private sky!:(dt:number,h:number,w:number)=>number;private statics:Phaser.GameObjects.Image[]=[];private cullT=0;
-  private rooms!:ReturnType<typeof makeRooms>;private room?:Room;private rp={x:0,y:0};private fit=()=>{};private guests=new Map<Npc,Phaser.GameObjects.Image>();private guestAt=new Map<Npc,{x:number;y:number;tx:number;ty:number;wait:number;t:number;dir:number}>();private amb?:ReturnType<typeof ambient>;private horizon!:ReturnType<typeof makeHorizon>;private water?:ReturnType<typeof makeWater>;private debug?:()=>void;private hidup!:ReturnType<typeof makeHidup>;private usaha!:ReturnType<typeof makeUsaha>;private usaha2!:ReturnType<typeof makeUsaha2>;private usaha3!:ReturnType<typeof makeUsaha3>;private kota!:ReturnType<typeof makeKota>;private d4?:ReturnType<typeof makeD4>;private feet:Foot[]=[];
+  private rooms!:ReturnType<typeof makeRooms>;private room?:Room;private rp={x:0,y:0};private fit=()=>{};private guests=new Map<Npc,Phaser.GameObjects.Image>();private guestAt=new Map<Npc,{x:number;y:number;tx:number;ty:number;wait:number;t:number;dir:number}>();private amb?:ReturnType<typeof ambient>;private horizon!:ReturnType<typeof makeHorizon>;private water?:ReturnType<typeof makeWater>;private debug?:()=>void;private hidup!:ReturnType<typeof makeHidup>;private usaha!:ReturnType<typeof makeUsaha>;private usaha2!:ReturnType<typeof makeUsaha2>;private usaha3!:ReturnType<typeof makeUsaha3>;private kota!:ReturnType<typeof makeKota>;private desa2!:ReturnType<typeof makeDesa2>;private d4?:ReturnType<typeof makeD4>;private feet:Foot[]=[];
   private sitting?:{x:number;y:number};private bangunBtn?:HTMLElement;private miniZoom=1;private sleepDay=0;private sleepGuide=false;private work=0;private dir=0;private t=0;private saveT=0;private birdT=3;private tired=false;private foot=0;private toastT=0;
   private hudText='';private topText='';private cfg=loadSettings();private hud!:HTMLElement;private toast!:HTMLElement;
   constructor(){super('game')}
@@ -119,6 +120,7 @@ export class Game extends Phaser.Scene{
       this.dir=0;this.p.setPosition(s.x,s.y);this.fit();this.cameras.main.startFollow(this.p,false,1,1).fadeIn(300);
       this.say(keKota?'Sampai di Kota Besar. Mal 2 lantai, bank, kampus, stasiun, dan taman danau menanti.':'Sampai kembali di Desa Sukamaju.');storeSave(s)});
     if(this.s.usaha.kota){this.unstick(this.s);this.p.setPosition(this.s.x,this.s.y)}
+    this.desa2=makeDesa2(this,this.s,t=>this.say(t));
     makeU3(this,this.s,t=>this.say(t));
     makeU4(this,this.s,t=>this.say(t));
     if(!this.s.guide){this.s.guide=1;dialog('Cara bermain','Joystick bergerak, Lari berlari, Aksi (atau E) berinteraksi sesuai tempat.<br>Cangkul, tanam, siram, panen di sawah. Belanja di warung dan toko. Tidur di rumah. Saung untuk duduk istirahat dan neduh hujan.<br>Balai Desa: papan kerja. Jurnal: quest. Relasi: warga. Milik: kendaraan, properti, bangun, bisnis.<br>Menu: jeda, pengaturan, simpan.',[['Mulai',()=>{}]])}
@@ -229,7 +231,7 @@ export class Game extends Phaser.Scene{
     this.cameras.main.setFollowOffset(0,this.room||s.usaha.kota?0:Math.max(0,360-s.y)*.75);
     const dark=this.sky(dt,h,this.room?0:this.weather);
     this.amb?.(dt,h,dark,this.weather===2,!!this.room);this.horizon(dt,h,this.weather);this.debug?.();
-    this.fx!.update(dt);this.p5.tick(dt);this.usaha.tick(dt);this.usaha2.tick(dt);this.usaha3.tick(dt);this.kota.tick(dt,dark);this.p4.tick(dt);this.p3.tick(gm,this.weather===2); // gm = menit game, satuan yang sama dengan tidurthis.u2.tick();this.mark();
+    this.fx!.update(dt);this.p5.tick(dt);this.usaha.tick(dt);this.usaha2.tick(dt);this.usaha3.tick(dt);this.kota.tick(dt,dark);this.desa2.tick(dt);this.p4.tick(dt);this.p3.tick(gm,this.weather===2); // gm = menit game, satuan yang sama dengan tidurthis.u2.tick();this.mark();
     if(this.cfg.sound&&(this.birdT-=dt)<0){if(dark<.5&&!this.room)chirp();this.birdT=4+Math.random()*6}
     this.life(dt);
     if(this.room)this.indoor(dt,a);else this.outdoor(dt,a,dark);
@@ -299,7 +301,7 @@ export class Game extends Phaser.Scene{
     const crop=s.quest===1?this.gold.find(g=>g.visible&&Math.hypot(g.x-s.x,g.y-s.y)<50):undefined;
     if(isOpen())input.act=false;
     const mine=isOpen()?undefined:this.p4.find(s.x,s.y);
-    const own=isOpen()?undefined:this.kota.find(s.x,s.y)??this.p5.find(s.x,s.y)??this.usaha.find(s.x,s.y)??this.usaha2.find(s.x,s.y)??this.usaha3.find(s.x,s.y),useOwn=!!own&&(s.p5.ride>=0||own.label.startsWith('Terminal:')||!who&&!mine);
+    const own=isOpen()?undefined:this.desa2.find(s.x,s.y)??this.kota.find(s.x,s.y)??this.p5.find(s.x,s.y)??this.usaha.find(s.x,s.y)??this.usaha2.find(s.x,s.y)??this.usaha3.find(s.x,s.y),useOwn=!!own&&(s.p5.ride>=0||own.label.startsWith('Terminal:')||/Kebun Teh|Tambang Sukamaju|Pantai Sukamaju|Gunung & Camping|Puskesmas|Homestay|Ojek Desa|Bank Desa|Bengkel Modif|Hajatan|Pos Ronda|Masjid Besar|Balai Desa Baru|SD Sukamaju Baru|Danau Besar/.test(own.label)||!who&&!mine);
     if(input.act&&door&&s.p5.ride<0&&!(mine&&mine.job)){input.act=false;this.enter(door);return}
     if(input.act&&crop){input.act=false;crop.setVisible(false);s.padi++;this.say(`Padi dipanen (${s.padi}/5).`)}
     if(input.act&&useOwn){input.act=false;own!.run()}
@@ -347,8 +349,18 @@ export class Game extends Phaser.Scene{
     tex(this,'gold',60,44,c=>{for(let i=0;i<40;i++)dab(c,6+(i*13)%50,10+(i*7)%28,2,7,i%3?'#e8c33c':'#f7df7a')});
     this.marks=[];M.get(this.s,M.DARTO);
     for(const nd of nodes){const g=this.add.graphics().setDepth(nd.y);
-      if(nd.mine){g.fillStyle(0x6f6a66).fillEllipse(nd.x,nd.y-12,58,38);g.fillStyle(nd.color).fillCircle(nd.x-10,nd.y-18,6).fillCircle(nd.x+12,nd.y-10,5)}
-      else{g.fillStyle(0x6b4a2a).fillRect(nd.x-5,nd.y-30,10,30);g.fillStyle(0x3f7a3a).fillCircle(nd.x,nd.y-48,28);g.fillStyle(nd.color).fillCircle(nd.x-12,nd.y-46,6).fillCircle(nd.x+10,nd.y-54,6).fillCircle(nd.x+6,nd.y-36,6)}}
+      g.fillStyle(0x12200a,.22).fillEllipse(nd.x+6,nd.y+2,64,14);
+      if(nd.mine){g.fillStyle(0x5a524a).fillTriangle(nd.x-38,nd.y,nd.x-8,nd.y-52,nd.x+16,nd.y);
+        g.fillStyle(0x7d746a).fillTriangle(nd.x-8,nd.y-52,nd.x+40,nd.y,nd.x+16,nd.y);
+        g.fillStyle(0x8d847a).fillTriangle(nd.x-22,nd.y-26,nd.x-8,nd.y-52,nd.x+4,nd.y-24);
+        g.fillStyle(nd.color).fillCircle(nd.x-12,nd.y-18,6).fillCircle(nd.x+14,nd.y-12,5).fillCircle(nd.x+2,nd.y-32,4);
+        g.lineStyle(2,0x3a342e).lineBetween(nd.x-30,nd.y-4,nd.x-4,nd.y-40).lineBetween(nd.x+30,nd.y-6,nd.x+6,nd.y-38)}
+      else{g.fillStyle(0x6b4a2a).fillTriangle(nd.x-9,nd.y,nd.x-3,nd.y-44,nd.x+5,nd.y-44).fillTriangle(nd.x+9,nd.y,nd.x+5,nd.y-44,nd.x+3,nd.y);
+        g.lineStyle(5,0x5a371b).lineBetween(nd.x,nd.y-38,nd.x-24,nd.y-62).lineBetween(nd.x,nd.y-42,nd.x+24,nd.y-66);
+        for(const[cx,cy,r,col]of[[-24,-66,24,0x2f6a26],[24,-70,24,0x35662a],[0,-84,28,0x4f8633],[-8,-58,20,0x77a83f]] as [number,number,number,number][])
+          g.fillStyle(col).fillCircle(nd.x+cx,nd.y+cy,r);
+        g.fillStyle(nd.color);for(const[fx,fy]of[[-26,-64],[14,-78],[28,-58],[-4,-48],[6,-92]])g.fillCircle(nd.x+fx,nd.y+fy,5);
+        g.fillStyle(0xffffff,.8);for(const[fx,fy]of[[-28,-66],[12,-80],[26,-60]])g.fillCircle(nd.x+fx,nd.y+fy,1.6)}}
     for(let i=0;i<5;i++)this.gold.push(this.add.image(640+i*60,1130,'gold').setDepth(1100).setVisible(this.s.quest===1&&i>=this.s.padi));
   }
   private life(dt:number){
@@ -369,7 +381,7 @@ export class Game extends Phaser.Scene{
     const s=this.s,name=n.name;faces[name]??=this.folk.face(n);
     if(s.talked[name]!==s.day){s.talked[name]=s.day;s.rel[name]=Math.min(100,(s.rel[name]??0)+5)}
     // aksi tempat yang tertutup oleh warga tetap bisa dipakai
-    const here=this.room?undefined:this.kota.find(s.x,s.y)??this.p4.find(s.x,s.y)??this.p5.find(s.x,s.y)??this.usaha.find(s.x,s.y)??this.usaha2.find(s.x,s.y)??this.usaha3.find(s.x,s.y)??this.p3.find(s.x,s.y);
+    const here=this.room?undefined:this.desa2.find(s.x,s.y)??this.kota.find(s.x,s.y)??this.p4.find(s.x,s.y)??this.p5.find(s.x,s.y)??this.usaha.find(s.x,s.y)??this.usaha2.find(s.x,s.y)??this.usaha3.find(s.x,s.y)??this.p3.find(s.x,s.y);
     dialog(name,`${s.rel[name]<=5?'Halo, selamat datang di Desa Sukamaju! ':''}${s.rel[name]>=70?'Sahabatku! ':s.rel[name]>=30?'Eh, kamu lagi. ':''}${n.line}<br><small>${level(s.rel[name])} · ${s.rel[name]}/100</small>`,[
       ...(Wg.penjual[name]?[['Belanja',()=>this.p3.shop(Wg.penjual[name])] as [string,()=>void]]:[]),
       ['Misi',()=>this.misi(n)],

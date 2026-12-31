@@ -12,7 +12,7 @@ export const riverX=(y:number)=>1910+70*Math.sin(y/300);
 export const W=3400,H=3300;
 export interface Rect{x:number;y:number;w:number;h:number}
 export interface Spot{x:number;y:number;label:string;text:string;rest?:boolean}
-export const zones:[string,Rect][]=[['Jalan Utama',{x:0,y:2880,w:3400,h:140}],['Terminal',{x:720,y:2520,w:700,h:360}],['Sekolah',{x:0,y:2500,w:720,h:380}],['Area Pemancingan',{x:2600,y:1000,w:800,h:900}],['Hutan & Bukit',{x:2600,y:0,w:800,h:820}],['Perkebunan',{x:2020,y:0,w:580,h:2500}],['Sungai & Jembatan',{x:1780,y:0,w:240,h:3300}],['Pasar Tradisional',{x:1150,y:600,w:630,h:250}],['Warung & Toko',{x:1150,y:0,w:630,h:600}],['Permukiman',{x:0,y:0,w:1150,h:820}],['Sawah',{x:0,y:980,w:1800,h:880}],['Lapangan Bola',{x:0,y:1990,w:720,h:510}],['Balai Desa',{x:720,y:1800,w:400,h:720}],['Bengkel',{x:1120,y:1800,w:320,h:720}],['Peternakan',{x:1440,y:1800,w:340,h:720}]];
+export const zones:[string,Rect][]=[['Kebun Teh',{x:2020,y:120,w:580,h:700}],['Gunung & Camping',{x:2860,y:0,w:540,h:620}],['Tambang',{x:2620,y:560,w:620,h:360}],['Pantai Sukamaju',{x:2960,y:2920,w:440,h:380}],['Puskesmas',{x:440,y:2280,w:360,h:300}],['Homestay',{x:340,y:820,w:360,h:220}],['Jalan Utama',{x:0,y:2880,w:3400,h:140}],['Terminal',{x:720,y:2520,w:700,h:360}],['Sekolah',{x:0,y:2500,w:720,h:380}],['Area Pemancingan',{x:2600,y:1000,w:800,h:900}],['Hutan & Bukit',{x:2600,y:0,w:800,h:820}],['Perkebunan',{x:2020,y:0,w:580,h:2500}],['Sungai & Jembatan',{x:1780,y:0,w:240,h:3300}],['Pasar Tradisional',{x:1150,y:600,w:630,h:250}],['Warung & Toko',{x:1150,y:0,w:630,h:600}],['Permukiman',{x:0,y:0,w:1150,h:820}],['Sawah',{x:0,y:980,w:1800,h:880}],['Lapangan Bola',{x:0,y:1990,w:720,h:510}],['Balai Desa',{x:720,y:1800,w:400,h:720}],['Bengkel',{x:1120,y:1800,w:320,h:720}],['Peternakan',{x:1440,y:1800,w:340,h:720}]];
 export const glows:[number,number][]=[[240,300],[820,300],[280,680],[970,680],[1300,340],[1665,340],[900,2140],[1280,2140],[300,2700],[1060,2690],[1910,850],[470,790],[1100,790],[1500,790],[660,1850],[1150,1850],[800,2890],[2300,2890]];
 /** Zona bebas pohon: lahan & usaha pemain tidak boleh kehalang pohon/kanopi (koordinat mengikuti p5/usaha/usaha2/usaha3). */
 export const clearZones:Rect[]=[
@@ -23,6 +23,8 @@ export const clearZones:Rect[]=[
   {x:1370,y:2490,w:380,h:280}, // kos
   {x:1510,y:1490,w:340,h:240}, // kolam budidaya
   {x:1310,y:900,w:380,h:270}, // pabrik tahu tempe
+  {x:2050,y:180,w:560,h:520},{x:2680,y:120,w:700,h:760},{x:3000,y:2920,w:400,h:380},
+  {x:380,y:850,w:320,h:180},{x:480,y:2320,w:320,h:220},{x:940,y:2300,w:300,h:220},
 ];
 export const spots:Spot[]=[
   {x:620,y:560,label:'Sumur',text:'Air sumur segar. Haus dan stamina pulih.',rest:true},
