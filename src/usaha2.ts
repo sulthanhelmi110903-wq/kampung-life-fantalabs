@@ -18,7 +18,7 @@ export function makeUsaha2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   const redo=()=>{save();sc.scene.restart(s)};
   const papan=(x:number,y:number,t:string)=>sc.add.text(x,y,t,{fontFamily:'Verdana',fontSize:'13px',color:'#ffedb8',backgroundColor:'#5b381c',padding:{x:6,y:3},align:'center'}).setOrigin(.5).setDepth(y+40);
   // ---- visual kos: bangunan 2 lantai, jendela menyala sesuai penghuni ----
-  tex(sc,'kos',300,250,c=>{
+  const drawKos=()=>tex(sc,'kos',300,250,c=>{
     soft(c,150,238,130,13);
     c.fillStyle='#e8dcc0';c.fillRect(35,80,230,152);
     c.fillStyle='#d9c9a4';c.fillRect(35,152,230,6);
@@ -35,12 +35,16 @@ export function makeUsaha2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     c.strokeStyle='#4d3a2a';c.lineWidth=2;c.beginPath();c.moveTo(268,120);c.lineTo(296,132);c.stroke();
     ['#2f6f8f','#d9a13b','#b8433a'].forEach((col,i)=>{c.fillStyle=col;c.fillRect(272+i*8,124+i*3,7,16)});
   });
-  if(u.kos)sc.add.image(KOS.x,KOS.y,'kos').setOrigin(.5,.94).setDepth(KOS.y).setScale(.8+.1*u.kos);
-  papan(KOS.x,KOS.y+26,u.kos?`Kos ${s.name.replace(/[<&]/g,'')} · ${u.penghuni}/${KOS_KAMAR[u.kos]} penghuni`:'LAHAN KOS · dekat terminal');
+  drawKos();
+  const kosImg=u.kos?sc.add.image(KOS.x,KOS.y,'kos').setOrigin(.5,.94).setDepth(KOS.y).setScale(.8+.1*u.kos):undefined;
+  const papanKos=papan(KOS.x,KOS.y+26,u.kos?`Kos ${s.name.replace(/[<&]/g,'')} · ${u.penghuni}/${KOS_KAMAR[u.kos]} penghuni`:'LAHAN KOS · dekat terminal');
+  const segarKos=()=>{drawKos();kosImg?.setTexture('kos');papanKos.setText(`Kos ${s.name.replace(/[<&]/g,'')} · ${u.penghuni}/${KOS_KAMAR[u.kos]} penghuni`)};
   // ---- visual kolam budidaya: air, jaring, ikan berenang ----
   const g=sc.add.graphics().setDepth(KOLAM.y-60);
   const drawKolam=()=>{
     g.clear();const{x,y}=KOLAM,w=170+u.kolam*40,h=100+u.kolam*22;
+    if(!u.kolam){g.fillStyle(0x12200a,.2).fillEllipse(x+8,y+34,150,16);g.fillStyle(0x9a7a44).fillEllipse(x,y,190,104);g.fillStyle(0x7d9a3a).fillEllipse(x,y-4,168,88);
+      g.fillStyle(0x6a4526);for(const dx of[-92,92])g.fillRect(x+dx-3,y-30,6,44);return}
     g.fillStyle(0x12200a,.25).fillEllipse(x+10,y+h/2+8,w*.62,20);
     g.fillStyle(0x8a6a3a).fillEllipse(x,y,w+26,h+22);
     g.fillStyle(0x2e7a9a).fillEllipse(x,y,w,h);
@@ -83,7 +87,7 @@ export function makeUsaha2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     const kamar=KOS_KAMAR[u.kos];
     sheet('Sewa kos',`Level ${u.kos} · penghuni ${u.penghuni}/${kamar} kamar · sewa ${rp(SEWA)}/penghuni/hari dibayar tiap pagi<br>Perkiraan pemasukan ${rp(u.penghuni*SEWA)}/hari. Penghuni baru datang sendiri bila ada kamar kosong.`,[],
       [...(u.kos<3?[[`Tambah kamar jadi ${KOS_KAMAR[u.kos+1]} ${rp(KOS_HARGA[u.kos])}`,()=>{if(spend(KOS_HARGA[u.kos],'Tambah kamar kos')){u.kos++;s.p5.rep+=4;redo()}}] as [string,()=>void]]:[]),
-       ...(u.penghuni<kamar?[[`Promosi kos ${rp(50000)} (penghuni cepat datang)`,()=>{if(s.money<50000)return say('Uang kurang.');s.money-=50000;s.spent+=50000;u.penghuni=Math.min(kamar,u.penghuni+2);log(`Promosi kos -${rp(50000)}`);save();say('Dua penghuni baru masuk kos.');redo()}] as [string,()=>void]]:[]),
+       ...(u.penghuni<kamar?[[`Promosi kos ${rp(50000)} (penghuni cepat datang)`,()=>{if(s.money<50000)return say('Uang kurang.');s.money-=50000;s.spent+=50000;u.penghuni=Math.min(kamar,u.penghuni+2);log(`Promosi kos -${rp(50000)}`);save();segarKos();say('Dua penghuni baru masuk kos.');kosPanel()}] as [string,()=>void]]:[]),
        ['Kembali',panel]]);
   }
   // ---- panel kolam ----
@@ -125,7 +129,7 @@ export function makeUsaha2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
         if(u.penghuni>0){const sewa=u.penghuni*SEWA;earn(sewa,'Sewa kos');say(`Sewa kos ${u.penghuni} penghuni: +${rp(sewa)}.`)}
         if(u.penghuni<kamar&&Math.random()<.75){u.penghuni++;say('Penghuni baru masuk kos.')}
         else if(u.penghuni>1&&Math.random()<.08){u.penghuni--;say('Satu penghuni pindah dari kos.')}
-        if(u.penghuni!==sebelum){redo();return}}
+        if(u.penghuni!==sebelum)segarKos()}
       if(u.ikanJumlah&&u.ikanTumbuh<100){
         if(u.ikanPakan===u.hari2-1){u.ikanTumbuh=Math.min(100,u.ikanTumbuh+(BENIH[u.ikanJenis]?.tumbuh??30));if(u.ikanTumbuh>=100)say(`Ikan kolam siap panen! Datang ke kolam budidaya.`)}
         else u.ikanTumbuh=Math.min(100,u.ikanTumbuh+6);

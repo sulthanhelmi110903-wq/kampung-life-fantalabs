@@ -4,6 +4,7 @@ import {DPR} from './hd';
 import {dialog,isOpen} from './ui';
 import {zones} from './world';
 import {Save,storeSave} from './save';
+import {items} from './items';
 
 interface Kid{name:string;born:number;love:number;smart:number;did:Record<string,number>}
 /** Disimpan sebagai field tambahan; save lama tanpa u3 tetap terbaca. */
@@ -27,7 +28,7 @@ export function makeU3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     ['Tutup',()=>{}]]);
   const zone=()=>zones.findIndex(([,r])=>s.x>=r.x&&s.x<r.x+r.w&&s.y>=r.y&&s.y<r.y+r.h);
   const quest=(i:number)=>{const name=zones[i][0],k=goods[i%goods.length],n=1+i%3,pay=8000+i*1500;
-    dialog('Tugas '+name,`Warga di sini butuh ${n} ${k}. Hadiah Rp${pay.toLocaleString('id-ID')}. Kamu punya ${s.inv[k]??0}.`,[
+    dialog('Tugas '+name,`Warga di sini butuh ${n} ${items[k].n}. Hadiah Rp${pay.toLocaleString('id-ID')}. Kamu punya ${s.inv[k]??0}.`,[
       ['Serahkan',()=>{if((s.inv[k]??0)<n)return say('Barang belum cukup.');s.inv[k]-=n;if(s.inv[k]<=0)delete s.inv[k];s.money+=pay;s.earned+=pay;u.done.push(name);storeSave(s);say('Tugas '+name+' selesai.')}],['Nanti',()=>{}]])};
   const btn=document.createElement('button');btn.className='btn';btn.id='ctx';document.getElementById('ui')!.append(btn);
   const tick=()=>{
@@ -42,7 +43,7 @@ export function makeU3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
       const d=Math.hypot(s.x-x,s.y-y);if(d<best){best=d;near=k}
     });
     const z=zone(),open=z>=0&&!u.done.includes(zones[z][0]);
-    btn.hidden=!near&&!open;btn.textContent=near?near.name:'Tugas area';
+    btn.hidden=!!document.getElementById('ui')?.dataset.room||(!near&&!open);btn.textContent=near?near.name:'Tugas area';
     btn.onclick=()=>{if(!isOpen())near?kidMenu(near):quest(z)};
   };
   tick();const t=sc.time.addEvent({delay:400,loop:true,callback:tick});

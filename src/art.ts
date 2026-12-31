@@ -166,3 +166,49 @@ export function hero(c:C,dir:number,f:number,shirt:string,pants:string,hat='',st
   lit(c);
   if(debugRig){c.save();c.scale(1.5,1.5);c.strokeStyle='#00ffd0';c.fillStyle='#ff2f6d';c.lineWidth=.8;for(const b of bones){c.beginPath();b.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();for(const[x,y]of b){c.beginPath();c.arc(x,y,1.3,0,7);c.fill()}}c.restore()}
 }
+
+/** Pose duduk di bangku saung: paha mendatar, betis turun, tangan di lutut. Kanvas sama 96x126, figur lebih rendah dari berdiri. */
+export function heroSit(c:C,shirt:string,pants:string,style=0,blink=false){
+  const skin='#c98a5e',skin2='#a96d46',hair='#23150f',bob=blink?0:.6;
+  c.save();c.scale(1.5,1.5);soft(c,32,79,17,4);c.lineCap='round';c.lineJoin='round';
+  const limb=(x:number,y:number,x2:number,y2:number,col:string,w:number)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke()};
+  const chain=(a:V,j:V,e:V,col:string,w:number,w2:number)=>{limb(a[0],a[1],j[0],j[1],'#2a160c',w+1.4);limb(j[0],j[1],e[0],e[1],'#2a160c',w2+1.4);limb(a[0],a[1],j[0],j[1],col,w);limb(j[0],j[1],e[0],e[1],col,w2)};
+  const hipY=58,shY=41+bob,hy=26+bob;
+  // kaki duduk: pinggul -> lutut maju -> betis turun ke lantai saung
+  for(const s of[-1,1]){
+    const hip:V=[32+s*5,hipY],knee:V=[32+s*9,hipY+3],foot:V=[32+s*9,76];
+    chain(hip,knee,foot,pants,8,6.4);
+    c.fillStyle='#3a2a20';c.beginPath();c.ellipse(foot[0],foot[1]+2.4,5,3.2,0,0,7);c.fill();
+  }
+  // badan condong santai
+  c.fillStyle='#2a160c';c.beginPath();c.roundRect(20.8,shY-.7,22.4,21,8);c.fill();
+  c.fillStyle=shirt;c.beginPath();c.roundRect(21.5,shY,21,20,7);c.fill();
+  c.fillStyle=grad(c,shY,shY+20,'#ffffff38','#00000050');c.fill();
+  limb(24,hipY+1,40,hipY+1,'#3a2a20',2.6);
+  limb(28,shY+1,32,shY+5,'#ffffffaa',1.4);limb(36,shY+1,32,shY+5,'#ffffffaa',1.4);
+  // lengan: bahu -> siku -> tangan bertumpu di lutut
+  for(const s of[-1,1]){
+    const sh:V=[32+s*10,shY+3],el:V=[32+s*14,shY+13],hand:V=[32+s*9,hipY+2];
+    chain(sh,el,hand,skin,4.6,4);
+    limb(sh[0],sh[1],(sh[0]+el[0])/2,(sh[1]+el[1])/2,shirt,6.6);
+    c.fillStyle=skin;c.beginPath();c.arc(hand[0],hand[1],2.8,0,7);c.fill();
+  }
+  // kepala
+  const ell=(x:number,y:number,rx:number,ry:number,col:string)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()};
+  ell(32,shY-1,3.6,4,skin2);
+  ell(32,hy,12,13,'#2a160c');ell(32,hy,11.3,12.3,skin);
+  for(const s of[-1,1]){ell(32+s*11.4,hy+2,2.4,3,skin);ell(32+s*11.4,hy+2,1,1.5,skin2)}
+  c.fillStyle=hair;c.beginPath();c.moveTo(20.5,hy+1);c.quadraticCurveTo(19,hy-15,32,hy-14.5);c.quadraticCurveTo(46,hy-15,43.5,hy+1);c.lineTo(41,hy-5);c.quadraticCurveTo(34,hy-3,31,hy-8);c.quadraticCurveTo(28,hy-4,23,hy-5);c.closePath();c.fill();
+  for(const x of[27.2,36.8]){
+    if(blink)limb(x-2.2,hy+1.6,x+2.2,hy+1.6,'#3a2010',1.3);
+    else{ell(x,hy+1.2,2.3,2.7,'#fff');ell(x,hy+1.6,1.6,2.1,'#24130a');ell(x-.6,hy+.7,.6,.7,'#fff')}
+    limb(x-2.6,hy-2.6,x+2.6,hy-3,'#2a170c',1.2)}
+  for(const x of[24.5,39.5]){c.globalAlpha=.4;ell(x,hy+6,2.6,1.7,'#e0705a');c.globalAlpha=1}
+  limb(32,hy+3,31.4,hy+5,skin2,1.2);
+  c.strokeStyle='#7a3b28';c.lineWidth=1.2;c.beginPath();c.arc(32,hy+6.2,2.6,.45,2.7);c.stroke();
+  if(style===1){c.fillStyle=hair;c.beginPath();c.moveTo(24,hy-10);c.quadraticCurveTo(30,hy-27,45,hy-17);c.quadraticCurveTo(37,hy-17,40,hy-10);c.closePath();c.fill()}
+  if(style===2)for(const q of[-1,1]){c.fillStyle=hair;c.beginPath();c.ellipse(32+q*11.5,hy+7,4.5,13,0,0,7);c.fill()}
+  if(style===3){c.fillStyle=hair;c.beginPath();c.ellipse(45,hy+2,5,10,0,0,7);c.fill();limb(42,hy-6,48,hy-6,'#d9483a',2.4)}
+  c.restore();
+  lit(c);
+}

@@ -50,6 +50,7 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
   const g=sc.add.graphics().setDepth(TOWER.y);
   const drawTower=()=>{
     g.clear();const{x,y}=TOWER,h=120+u.tower*55;
+    if(!u.tower){g.fillStyle(0x12200a,.25).fillEllipse(x+10,y+4,96,16);g.fillStyle(0x8d8779).fillEllipse(x,y-4,92,26);g.fillStyle(0x6a4526).fillRect(x-3,y-42,6,40);g.fillStyle(0xc6452e).fillTriangle(x+3,y-42,x+30,y-34,x+3,y-26);return}
     g.fillStyle(0x12200a,.25).fillEllipse(x+14,y+4,90,16);
     g.fillStyle(0x8d8779).fillRect(x-34,y-12,68,12);
     g.lineStyle(5,0x5a6068);
@@ -63,7 +64,7 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
     g.lineStyle(3,0x5a6068).lineBetween(x,y-h-26,x,y-h-52);
   };
   drawTower();
-  const lampu=sc.add.circle(TOWER.x,TOWER.y-(120+u.tower*55)-56,6,0xff3b30).setDepth(TOWER.y+3);
+  const lampu=sc.add.circle(TOWER.x,TOWER.y-(120+u.tower*55)-56,6,0xff3b30).setDepth(TOWER.y+3).setVisible(u.tower>0);
   const label=sc.add.text(TOWER.x,TOWER.y+22,u.tower?'TOWER SINYAL':'BUKIT · LAHAN TOWER',{fontFamily:'Verdana',fontSize:'13px',color:'#ffedb8',backgroundColor:'#5b381c',padding:{x:6,y:3}}).setOrigin(.5).setDepth(TOWER.y+40);
   label.setVisible(true);
   // gelombang sinyal berdenyut

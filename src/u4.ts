@@ -56,13 +56,13 @@ export function makeU4(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     const i=s.day%4;hen.setVisible(i===3&&!u.done).setPosition(1525,1965).setDepth(1965);
     evb.hidden=false;evb.textContent=u.done?'Harian':'Harian !';evb.onclick=()=>{if(!isOpen())event()};
     const p=u.pet,farm=s.x>=1440&&s.x<1780&&s.y>=1800&&s.y<2520;
-    petb.hidden=p?!near(p.x,p.y):!farm;petb.textContent=p?p.k:'Adopsi';petb.onclick=()=>{if(!isOpen())p?care(p):adopt()};
+    petb.hidden=!!document.getElementById('ui')?.dataset.room||(p?!near(p.x,p.y):!farm);petb.textContent=p?p.k:'Adopsi';petb.onclick=()=>{if(!isOpen())p?care(p):adopt()};
   };
   const follow=(_:number,ms:number)=>{const p=u.pet;if(!p)return;
     img??=sc.add.image(p.x,p.y,'u4'+p.k).setOrigin(.5,.9).setScale(.8/DPR);
     const dx=s.x-p.x,dy=s.y-p.y,d=Math.hypot(dx,dy);
     if(d>400){p.x=s.x-30;p.y=s.y}else if(d>55){const step=Math.min(d-55,(d>150?260:150)*ms/1000);p.x+=dx/d*step;p.y+=dy/d*step;img.setFlipX(dx<0)}
-    img.setPosition(p.x,p.y).setDepth(p.y)};
+    img.setVisible(!document.getElementById('ui')?.dataset.room).setPosition(p.x,p.y).setDepth(p.y)};
   const t=sc.time.addEvent({delay:400,loop:true,callback:tick});sc.events.on('update',follow);
   sc.events.once('shutdown',()=>{t.remove();sc.events.off('update',follow);evb.remove();petb.remove()});
 }

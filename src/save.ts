@@ -22,14 +22,34 @@ function clean(d:any,v:any):any{
 export const parseSave=(raw:unknown):Save|null=>{
   const s=raw as Save|null;if(!s||typeof s!=='object'||typeof s.name!=='string'||!Number.isFinite(s.money))return null;
   const o=clean(newSave(s.name,s.shirt,s.pants),s) as Save;o.p4.day=Number.isFinite(s.p4?.day)?s.p4.day:o.day;
-  if(!o.p5.v[o.p5.ride])o.p5.ride=-1;return o;
+  // berkas impor/korup: batasi rentang dan buang isi array yang tidak dikenal agar tidak crash
+  const clamp=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,Math.floor(n)||0));
+  o.p5.land=clamp(o.p5.land,0,4);o.p5.house=clamp(o.p5.house,0,3);o.p5.roof=clamp(o.p5.roof,0,3);o.p5.wall=clamp(o.p5.wall,0,3);
+  o.usaha.cabang=clamp(o.usaha.cabang,0,3);o.usaha.tower=clamp(o.usaha.tower,0,3);o.usaha.kos=clamp(o.usaha.kos,0,3);
+  o.usaha.kolam=clamp(o.usaha.kolam,0,2);o.usaha.pabrik=clamp(o.usaha.pabrik,0,2);o.usaha.karyawan=clamp(o.usaha.karyawan,0,8);
+  o.usaha.penghuni=clamp(o.usaha.penghuni,0,[0,4,8,12][o.usaha.kos]);
+  o.p5.v=o.p5.v.filter(v=>v&&['sepeda','motor','matic','mobil'].includes(v.k)&&Number.isFinite(v.x)&&Number.isFinite(v.y));
+  if(!o.p5.v[o.p5.ride])o.p5.ride=-1;
+  for(const p of o.plots){if(!['padi','cabai','tomat','jagung','singkong'].includes(p.c))p.c='';p.t=p.t?1:0;p.g=Math.max(0,p.g||0);p.w=Math.max(0,p.w||0)}
+  o.p4.animals=o.p4.animals.filter(a=>a&&['ayam','bebek','kambing','sapi'].includes(a.k));
+  if(!['lele','nila','mujair','gurame',''].includes(o.usaha.ikanJenis)){o.usaha.ikanJenis='';o.usaha.ikanJumlah=0}
+  o.money=Math.max(0,o.money);o.bank=Math.max(0,o.bank);o.day=Math.max(1,Math.floor(o.day)||1);
+  o.minutes=((o.minutes%1440)+1440)%1440;
+  for(const k of['hp','stamina','food','water'] as const)o[k]=Math.max(0,Math.min(100,o[k]));
+  return o;
 };
 export const loadSave=():Save|null=>{
   const main=parseSave(read('kl.save'));if(main){write('kl.bak',main);return main}
   return parseSave(read('kl.bak'));
 };
 export const storeSave=(s:Save)=>write('kl.save',s);
-export const loadSettings=():Settings=>({particles:true,sound:true,zoom:1,vm:.7,va:.8,vs:.9,vu:.7,eco:((navigator as any).deviceMemory??8)<=3||(navigator.hardwareConcurrency??8)<=4,fps:false,...read<Settings>('kl.set')});
+export const loadSettings=():Settings=>{const d:Settings={particles:true,sound:true,zoom:1,vm:.7,va:.8,vs:.9,vu:.7,eco:((navigator as any).deviceMemory??8)<=3||(navigator.hardwareConcurrency??8)<=4,fps:false};
+  const r=read<Settings>('kl.set');if(!r||typeof r!=='object')return d;const o={...d,...r};
+  for(const k of['particles','sound','eco','fps'] as const)if(typeof o[k]!=='boolean')o[k]=d[k];
+  o.zoom=Number.isFinite(o.zoom)?Math.max(.6,Math.min(1.6,o.zoom)):1;
+  for(const k of['vm','va','vs','vu'] as const)o[k]=Number.isFinite(o[k])?Math.max(0,Math.min(1,o[k])):d[k];
+  if(o.mini!==undefined)o.mini=[0,1,2,3].includes(o.mini)?o.mini:1;
+  return o};
 export const storeSettings=(s:Settings)=>write('kl.set',s);
 export const newSave=(name:string,shirt:string,pants:string):Save=>({name,shirt,pants,x:520,y:760,joran:'',payungPakai:1,money:50000,stamina:100,minutes:6*60,hp:100,food:80,water:80,padi:0,quest:0,teh:0,nasi:0,day:1,rel:{},talked:{},inv:{cangkul:1,penyiram:1,cacing:3,b_padi:3},dur:{cangkul:100,pancing:100},bank:0,log:[],spent:0,earned:0,stock:{},stockDay:0,plots:[],xp:0,farmXp:0,fishXp:0,can:5,tut:0,p4:newP4(),p5:newP5(),u2:newU2(),guide:0,hair:0,punya:{},misiSelesai:0,misi:{},koleksi:{},node:{},buff:{k:'',end:0},hidup:newHidup(),p9:newP9(),usaha:newUsaha()});
 // Ekspor/impor data lokal: satu berkas JSON berisi simpanan + pengaturan.

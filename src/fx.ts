@@ -13,7 +13,9 @@ export function pauseMenu(sc:Phaser.Scene,s:Save){
   const slot=()=>{try{return localStorage.getItem('kl.manual')}catch{return null}};
   const main=(note='')=>{d.innerHTML=`<h3>Jeda</h3><p>${note}</p>`;
     const btn=(t:string,f:()=>void)=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.onclick=f;d.append(b)};
-    btn('Lanjut',()=>{d.dataset.done='1';d.remove();if(JSON.stringify(loadSettings())!==before){storeSave(s);sc.scene.restart(s)}else sc.scene.resume()});
+    btn('Lanjut',()=>{d.dataset.done='1';d.remove();const now=loadSettings(),old=JSON.parse(before);
+      const visual=['particles','eco','quality','gl','zoom'].some(k=>now[k as keyof typeof now]!==old[k]);
+      if(visual){storeSave(s);sc.scene.restart(s)}else sc.scene.resume()});
     btn('Foto',()=>{d.style.display='none';fotoMode(sc,()=>{d.style.display=''})});
     btn('Statistik',()=>panelStat(d,s,()=>main()));
     btn('Ganti nama',()=>{d.innerHTML='<h3>Ganti nama</h3><p>Nama sekarang: <b></b></p>';d.querySelector('b')!.textContent=s.name;
