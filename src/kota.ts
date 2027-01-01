@@ -5,6 +5,7 @@ import {Save,storeSave} from './save';
 import {tex,dab,soft,hero,WALK,BLINK,facet,material,windowPane,grad,poly} from './art';
 import {dialog} from './ui';
 import {rainy} from './kalender';
+import {siapCd,mulaiCd,labelCd} from './cooldown';
 import type {Rect} from './world';
 const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
 // Kota besar (Bagian 1 perluasan 5x): distrik 3600x1700 di timur peta desa.
@@ -282,12 +283,12 @@ const knKey=(i:number,d:number,f:number)=>{const k=`kn${i}${d}${f}`;
     sheet('Mal Sukamaju City — Lantai 1',`Barang langka kota, stok berganti tiap hari. Jual lagi di Pasar Desa untuk untung.<br>Uang ${rp(s.money)}`,stokMal(LANGKA),
       [['Naik ke Lantai 2: elektronik, sneakers, arcade',mal2Panel],
        ['Food court: makan kenyang Rp35.000',()=>{if(bayar(35000,'Food court mal')){s.food=100;s.water=100;s.stamina=Math.min(100,s.stamina+30);save();say('Kenyang dan segar.')}}],
-       ['Bioskop Rp40.000',()=>{if(bayar(40000,'Bioskop')){advance(120);s.stamina=100;s.hp=Math.min(100,s.hp+10);save();say('Film selesai, badan rileks.')}}],
+       [`Bioskop Rp40.000${labelCd(s,'bioskop')}`,()=>{if(!siapCd(s,'bioskop',say,'Film berikutnya belum mulai.'))return;if(bayar(40000,'Bioskop')){mulaiCd(s,'bioskop',360);advance(120);s.stamina=100;s.hp=Math.min(100,s.hp+10);save();say('Film selesai, badan rileks.')}}],
        ...(u.tokoKota<3?[[`Sewa toko mal tingkat ${u.tokoKota+1} ${rp([1500000,2500000,4000000][u.tokoKota])}`,()=>{if(modal([1500000,2500000,4000000][u.tokoKota],'Sewa toko mal')){u.tokoKota++;save();say('Toko malmu buka! Klaim pendapatan harian di Ruko Bisnis.')}}] as [string,()=>void]]:[])]);
   }
   function mal2Panel(){
     sheet('Mal — Lantai 2',`Elektronik, jaket, tas, sneakers, kamera. Harga kota, jual mahal di desa.<br>Uang ${rp(s.money)}`,stokMal(LANTAI2),
-      [['Arcade Rp20.000: main 1 jam',()=>{if(bayar(20000,'Arcade mal')){advance(60);s.xp+=15;s.stamina=Math.min(100,s.stamina+10);save();say('Seru! XP +15.')}}],
+      [[`Arcade Rp20.000: main 1 jam${labelCd(s,'arcade')}`,()=>{if(!siapCd(s,'arcade',say,'Mesin arcade sedang dipakai.'))return;if(bayar(20000,'Arcade mal')){mulaiCd(s,'arcade',360);advance(60);s.xp+=15;s.stamina=Math.min(100,s.stamina+10);save();say('Seru! XP +15.')}}],
        ['Turun ke Lantai 1',malPanel]]);
   }
   const jabatan=()=>{let j=JABATAN[0];for(const x of JABATAN)if(u.kantorShift>=x[2])j=x;return j};
@@ -329,23 +330,23 @@ const knKey=(i:number,d:number,f:number)=>{const k=`kn${i}${d}${f}`;
       [['Tabung Rp100.000',()=>{if(s.money<100000)return say('Uang kurang.');s.money-=100000;s.bank+=100000;log('Tabung bank kota -Rp100.000');save();bankPanel()}],
        ['Tarik Rp100.000',()=>{if(s.bank<100000)return say('Tabungan kurang.');s.bank-=100000;s.money+=100000;save();bankPanel()}],
        ...(bunga>0&&!sudahBunga?[[`Klaim bunga ${rp(bunga)}`,()=>{s.stock['bungaHari']=s.day;s.bank+=bunga;log(`Bunga bank +${rp(bunga)}`);save();say(`Bunga masuk tabungan +${rp(bunga)}.`);bankPanel()}] as [string,()=>void]]:[]),
-       ['Pinjam usaha Rp1.000.000 (bunga 5%)',()=>{u.pinjam+=1050000;s.money+=1000000;log('Pinjaman bank kota +Rp1.000.000');save();say('Pinjaman cair Rp1.000.000, total utang bertambah Rp1.050.000.');bankPanel()}],
-       ['Pinjam usaha Rp5.000.000 (bunga 5%)',()=>{u.pinjam+=5250000;s.money+=5000000;log('Pinjaman bank kota +Rp5.000.000');save();say('Pinjaman cair Rp5.000.000.');bankPanel()}],
+       ['Pinjam usaha Rp1.000.000 (bunga 5%)',()=>{if(u.pinjam>0)return say(`Masih ada pinjaman ${rp(u.pinjam)}. Lunasi dulu sebelum pinjam lagi.`);u.pinjam+=1050000;s.money+=1000000;log('Pinjaman bank kota +Rp1.000.000');save();say('Pinjaman cair Rp1.000.000, total utang bertambah Rp1.050.000.');bankPanel()}],
+       ['Pinjam usaha Rp5.000.000 (bunga 5%)',()=>{if(u.pinjam>0)return say(`Masih ada pinjaman ${rp(u.pinjam)}. Lunasi dulu sebelum pinjam lagi.`);u.pinjam+=5250000;s.money+=5000000;log('Pinjaman bank kota +Rp5.000.000');save();say('Pinjaman cair Rp5.000.000.');bankPanel()}],
        ...(u.pinjam>0?[[`Cicil pinjaman ${rp(Math.min(500000,u.pinjam))}`,()=>{const n=Math.min(500000,u.pinjam);if(!bayar(n,'Cicilan bank'))return;u.pinjam-=n;save();say(u.pinjam?`Sisa pinjaman ${rp(u.pinjam)}.`:'Pinjaman lunas!');bankPanel()}] as [string,()=>void]]:[])]);
   }
   function rsPanel(){
     sheet('RS Kota Sehat',`Kesehatan ${Math.round(s.hp)}/100 · stamina ${Math.round(s.stamina)}/100. Berobat memulihkan penuh.`,[],
       [['Berobat Rp60.000: pulih penuh',()=>{if(bayar(60000,'Berobat RS')){advance(60);s.hp=100;s.stamina=100;save();say('Badan pulih penuh.')}}],
-       ['Cek kesehatan Rp25.000',()=>{if(bayar(25000,'Cek kesehatan')){s.hp=Math.min(100,s.hp+25);s.xp+=5;save();say('Hasil cek bagus. Kesehatan +25.')}}],
+       [`Cek kesehatan Rp25.000${labelCd(s,'cekkesehatan')}`,()=>{if(!siapCd(s,'cekkesehatan',say,'Baru saja cek kesehatan.'))return;if(bayar(25000,'Cek kesehatan')){mulaiCd(s,'cekkesehatan',720);s.hp=Math.min(100,s.hp+25);s.xp+=5;save();say('Hasil cek bagus. Kesehatan +25.')}}],
        ['Beli vitamin Rp35.000',()=>{if(bayar(35000,'Vitamin RS')){s.inv['vitamin']=has('vitamin')+1;save();say('Vitamin masuk Tas.')}}]]);
   }
   function sekolahPanel(){
     const sudah=s.stock['sekolahHari']===s.day;
     sheet('Sekolah Kota','Kursus keterampilan, lomba cerdas cermat, dan perpustakaan kota.',[],
-      [['Kursus keterampilan Rp40.000 (2 jam, XP+30)',()=>{if(bayar(40000,'Kursus sekolah')){advance(120);s.xp+=30;save();say('Keterampilan naik. XP +30.')}}],
+      [['Kursus keterampilan Rp40.000 (2 jam, XP+30)',()=>{if(s.stock['kursuskota']===s.day)return say('Sudah kursus hari ini.');if(bayar(40000,'Kursus sekolah')){s.stock['kursuskota']=s.day;advance(120);s.xp+=30;save();say('Keterampilan naik. XP +30.')}}],
        ...(!sudah?[[`Lomba cerdas cermat Rp20.000`,()=>{if(!bayar(20000,'Lomba cerdas cermat'))return;s.stock['sekolahHari']=s.day;advance(90);
          const menang=(s.day*13+s.xp)%3!==0;if(menang){earn(150000,'Hadiah cerdas cermat');say('Juara! Hadiah +Rp150.000.')}else say('Belum juara, coba lagi besok.');save()}] as [string,()=>void]]:[]),
-       ['Baca di perpustakaan (1 jam, XP+12)',()=>{advance(60);s.xp+=12;save();say('Wawasan bertambah. XP +12.')}]]);
+       [`Baca di perpustakaan (1 jam, XP+12)${labelCd(s,'perpuskota')}`,()=>{if(!siapCd(s,'perpuskota',say,'Buku yang sama baru selesai dibaca.'))return;mulaiCd(s,'perpuskota',720);advance(60);s.xp+=12;save();say('Wawasan bertambah. XP +12.')}]]);
   }
   function kampusPanel(){
     const biaya=300000+u.kuliah*150000;
@@ -366,7 +367,7 @@ const knKey=(i:number,d:number,f:number)=>{const k=`kn${i}${d}${f}`;
   function apartPanel(){
     sheet('Apartemen Asri',u.apart?'Apartemenmu: tidur gratis, pulih penuh, tetangga ramah.':'Beli apartemen Rp6.000.000: tidur gratis selamanya di kota, perabot lengkap.',[],
       u.apart?[['Tidur di apartemen (gratis)',tidurKota(0,'apartemenmu')],
-               ['Ngobrol tetangga',()=>{s.xp+=5;save();say('Tetangga apartemen ramah-ramah. XP +5.')}]]
+               ['Ngobrol tetangga',()=>{if(s.stock['tetangga']===s.day)return say('Sudah ngobrol dengan tetangga hari ini.');s.stock['tetangga']=s.day;s.xp+=5;save();say('Tetangga apartemen ramah-ramah. XP +5.')}]]
              :[['Beli apartemen Rp6.000.000',()=>{if(modal(6000000,'Beli apartemen kota')){u.apart=1;save();say('Apartemen milikmu! Tidur gratis di kota.');apartPanel()}}]]);
   }
   function kosKotaPanel(){
@@ -390,7 +391,7 @@ const knKey=(i:number,d:number,f:number)=>{const k=`kn${i}${d}${f}`;
     sheet('Bengkel Kota','Servis alat dan joran sampai awet 100%, modif sepeda, ganti oli kendaraan desa.',[],
       [['Servis semua alat+joran Rp15.000',()=>{if(bayar(15000,'Servis bengkel kota')){for(const k in s.dur)s.dur[k]=100;save();say('Semua alat seperti baru.')}}],
        ['Modif sepeda Rp100.000 (gaya kota)',()=>{if(!s.p5.v.some(v=>v.k==='sepeda'))return say('Kamu belum punya sepeda. Beli di dealer.');
-         if(bayar(100000,'Modif sepeda')){s.xp+=10;save();say('Sepeda tampil beda. XP +10.')}}]]);
+         if(bayar(100000,'Modif sepeda')){const xp=s.stock['xpModifSepeda']?0:10;s.stock['xpModifSepeda']=1;s.xp+=xp;save();say('Sepeda tampil beda.'+(xp?' XP +10.':''))}}]]);
   }
   function dealerPanel(){
     const stok:[string,string,number][]=[['sepeda','Sepeda',150000],['motor','Motor bebek',600000],['matic','Motor matic',900000],['mobil','Mobil',4000000]];
@@ -424,12 +425,12 @@ const knKey=(i:number,d:number,f:number)=>{const k=`kn${i}${d}${f}`;
   }
   function danauPanel(){
     sheet('Taman Danau Kota','Jogging keliling danau, mancing di dermaga, sewa perahu, air mancur menyala malam hari.',[],
-      [['Jogging 1 jam: stamina +40',()=>{advance(60);s.stamina=Math.min(100,s.stamina+40);s.hp=Math.min(100,s.hp+5);save();say('Badan segar habis jogging.')}],
-       ['Mancing danau kota (umpan cacing)',()=>{if(!has('cacing'))return say('Butuh umpan cacing, beli di minimarket/toko ikan desa.');
+      [[`Jogging 1 jam: stamina +40${labelCd(s,'jogging')}`,()=>{if(!siapCd(s,'jogging',say,'Kaki masih pegal habis jogging.'))return;mulaiCd(s,'jogging',240);advance(60);s.stamina=Math.min(100,s.stamina+40);s.hp=Math.min(100,s.hp+5);save();say('Badan segar habis jogging.')}],
+       [`Mancing danau kota (umpan cacing)${labelCd(s,'mancingkota')}`,()=>{if(!siapCd(s,'mancingkota',say,'Ikan danau kota menjauh dari dermaga.'))return;if(!has('cacing'))return say('Butuh umpan cacing, beli di minimarket/toko ikan desa.');mulaiCd(s,'mancingkota',120);
          s.inv['cacing']=has('cacing')-1;if(!s.inv['cacing'])delete s.inv['cacing'];advance(45);
          const ikan=['nila','gurame','gabus','sidat'][(s.day*7+Math.floor(s.minutes/60))%4];
          s.inv[ikan]=has(ikan)+1;s.fishXp+=8;save();say(`Dapat ${items[ikan].n} dari danau kota!`)}],
-       ['Sewa perahu Rp25.000 (1 jam)',()=>{if(bayar(25000,'Sewa perahu danau')){advance(60);s.xp+=12;s.stamina=100;save();say('Keliling danau naik perahu. XP +12.')}}]]);
+       [`Sewa perahu Rp25.000 (1 jam)${labelCd(s,'perahukota')}`,()=>{if(!siapCd(s,'perahukota',say,'Perahu danau kota sedang dipakai.'))return;if(bayar(25000,'Sewa perahu danau')){mulaiCd(s,'perahukota',360);advance(60);s.xp+=12;s.stamina=100;save();say('Keliling danau naik perahu. XP +12.')}}]]);
   }
   function wartegPanel(){
     sheet('Warteg Bu Wati','Makan kenyang Rp15.000, es teh Rp5.000.',[],
@@ -447,7 +448,7 @@ const knKey=(i:number,d:number,f:number)=>{const k=`kn${i}${d}${f}`;
     [5240,960,'Kantor PT Maju',kantorPanel],
     [5580,960,'Hotel Asri',hotelPanel],
     [4480,1330,'Warteg Bu Wati',wartegPanel],
-    [5530,1280,'Taman Kota: istirahat',()=>{s.stamina=Math.min(100,s.stamina+40);save();say('Duduk di taman kota, stamina pulih.')}],
+    [5530,1280,'Taman Kota: istirahat',()=>{if(!siapCd(s,'tamankota',say,'Baru saja istirahat di taman kota.'))return;mulaiCd(s,'tamankota',180);s.stamina=Math.min(100,s.stamina+40);save();say('Duduk di taman kota, stamina pulih.')}],
     [6250,640,'Bank Kota',bankPanel],
     [6620,640,'RS Kota Sehat',rsPanel],
     [7000,640,'Sekolah Kota',sekolahPanel],
