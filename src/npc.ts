@@ -51,7 +51,7 @@ export interface Npc{name:string;line:string;x:number;y:number;img?:Phaser.GameO
 /** Tempat kerja yang punya interior: NPC masuk lewat pintu dan terlihat di dalam. */
 const inside:Record<string,RoomId>={warung:'warung',balai:'balai',sekolah:'sekolah',bengkel:'bengkel',toko:'toko'};
 const queues:Record<string,[number,number]>={qw:[1345,465],qp:[1270,805]};
-// NPC hanya memakai 4 dari 8 frame jalan (1,3,5,7) agar memori tekstur terkendali
+// NPC memakai 8 frame jalan penuh; tekstur dibagi per warna baju+gaya rambut agar memori terkendali
 /** Kedip sebentar tiap beberapa detik; tiap warga beda waktu. */
 export const idleFrame=(now:number,i:number)=>(now+i*730)%3800<150?BLINK:0;
 export class Folk{
@@ -63,7 +63,7 @@ export class Folk{
     return{job:w,name,line,i,work,home:`warga${homeOf[i]}` as RoomId,x:work[0],y:work[1],goal:'',path:[],wait:0,look:[shirt,i%4]}});
   constructor(private sc:Phaser.Scene,private nav:Nav){}
   face(n:Npc){const c=document.createElement('canvas');c.width=c.height=72;const full=document.createElement('canvas');full.width=96;full.height=126;hero(full.getContext('2d')!,0,0,n.look[0],'#3a3f6a','',n.look[1]);c.getContext('2d')!.drawImage(full,12,0,72,72,0,0,72,72);return c.toDataURL()}
-  key(n:Npc,dir:number,f:number){const k=`n${n.i}_${dir}${f}`;if(!this.sc.textures.exists(k))tex(this.sc,k,96,126,c=>hero(c,dir,f,n.look[0],'#3a3f6a','',n.look[1]),DPR);return k}
+  key(n:Npc,dir:number,f:number){const k=`n${n.look[0].slice(1)}_${n.look[1]}_${dir}${f}`;if(!this.sc.textures.exists(k))tex(this.sc,k,96,126,c=>hero(c,dir,f,n.look[0],'#3a3f6a','',n.look[1]),DPR);return k}
   scale(_n:Npc){return 1/DPR}
   /** Siapa antre di mana. Urutan bergeser tiap 8 detik sehingga yang terdepan pindah ke belakang. */
   private lineCache:{k:string;v:Map<Npc,[string,number]>}|undefined;
@@ -112,7 +112,7 @@ export class Folk{
         let left=(rain?130:80)*d,dx=0,dy=0;
         while(left>0&&n.path.length){const next=n.path[0];dx=next[0]-n.x;dy=next[1]-n.y;const l=Math.hypot(dx,dy);
           if(l<=left){[n.x,n.y]=next;n.path.shift();left-=l}else{n.x+=dx/l*left;n.y+=dy/l*left;left=0}}
-        dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);f=1+2*(Math.floor(this.sc.time.now/170+n.i)%(WALK/2));
+        dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);f=1+(Math.floor(this.sc.time.now/(rain?105:145)+n.i*3)%WALK);
         if(!n.path.length&&n.to)n.room=n.to;
       }else{if(n.goal[0]==='q')dir=1;f=n.goal.startsWith('a-')?(Math.floor(this.sc.time.now/900+n.i)%3===2?BLINK:WORK+(Math.floor(this.sc.time.now/450)%2)):idleFrame(this.sc.time.now,n.i)}
       const seen=!n.room&&n.x>v.x-80&&n.x<v.right+80&&n.y>v.y-20&&n.y<v.bottom+130;

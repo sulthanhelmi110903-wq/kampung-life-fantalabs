@@ -188,15 +188,18 @@ const debugRig=globalThis.location?.search.includes('debug')??false;
 /** dir: 0 bawah, 1 kiri, 2 kanan, 3 atas. Kanvas 96x126, rig prosedural dengan IK kaki dan tangan. */
 export function hero(c:C,dir:number,f:number,shirt:string,pants:string,hat='',style=0){
   const walk=f>=1&&f<=WALK,work=f>=WORK,blink=f===BLINK,side=dir===1||dir===2,m=dir===1?-1:1,back=dir===3;
-  const ph=walk?(f-1)/WALK*Math.PI*2:0,bob=walk?-Math.abs(Math.sin(ph))*2.2+.6:work&&f===WORK+1?2:0,skin='#c98a5e',skin2='#a96d46';
+  const ph=walk?(f-1)/WALK*Math.PI*2:0,bob=walk?Math.cos(ph*2)*1.15-.4:work?(f===WORK?1.8:-.6):0,skin='#c98a5e',skin2='#a96d46';
+  // skil fantagame gerakan: gait+foot locking, counter rotation bahu/pinggul, additive lean, overlapping rambut/tas, anticipation+kinetic chain kerja
+  const sway=walk?Math.sin(ph)*(side?.7:1.5):0,lean=walk&&side?m*1.6:work?(f===WORK?-m*.8:m*1.4):0,lag=walk?Math.sin(ph-.85)*1.6:0,cx=32+lean;
   const bones:V[][]=[];
   c.save();c.scale(1.5,1.5);soft(c,35,77,15,4);c.lineCap='round';c.lineJoin='round';
   const limb=(x:number,y:number,x2:number,y2:number,col:string,w:number)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke()};
   const chain=(a:V,j:V,e:V,col:string,w:number,w2:number)=>{limb(a[0],a[1],j[0],j[1],'#2a160c',w+1.4);limb(j[0],j[1],e[0],e[1],'#2a160c',w2+1.4);limb(a[0],a[1],j[0],j[1],col,w);limb(j[0],j[1],e[0],e[1],col,w2);bones.push([a,j,e])};
   const hipY=54+bob,shY=37+bob;
   const leg=(s:number)=>{
-    const p=ph+(s>0?0:Math.PI),lift=walk?Math.max(0,Math.cos(p))*6:0;
-    const hip:V=[32+s*(side?1:4.5),hipY],foot:V=side?[32+m*(walk?Math.sin(p)*10:0)+(walk?0:s*1.5),73-lift]:[32+s*5,73-lift*.8+(walk?Math.sin(p)*(back?-1.5:1.5):0)];
+    const p=ph+(s>0?0:Math.PI),u=((p/(Math.PI*2))%1+1)%1,swing=u<.5,q=swing?u*2:(u-.5)*2;
+    const stride=swing?-10+20*(q*q*(3-2*q)):10-20*q,lift=walk&&swing?Math.sin(q*Math.PI)*6.5:0;
+    const hip:V=[cx+sway+s*(side?1:4.5),hipY],foot:V=side?[cx+m*(walk?stride:0)+(walk?0:s*1.5),73-lift]:[32+sway*.6+s*5,73-lift*.8+(walk?(stride/10)*(back?-1.6:1.6):0)];
     // lutut selalu maju (samping) atau sedikit keluar (depan)
     const[k,e]=ik(hip,foot,10.5,10.5,(side?-m:(s>0?-1:1)) as 1|-1);
     const kx:V=side?k:[hip[0]+(k[0]-hip[0])*.3,k[1]];
@@ -204,23 +207,23 @@ export function hero(c:C,dir:number,f:number,shirt:string,pants:string,hat='',st
     c.fillStyle='#3a2a20';c.beginPath();c.ellipse(e[0]+(side?m*2.4:0),e[1]+2.6,side?6:4.6,3.4,0,0,7);c.fill();limb(e[0]-2+(side?m*2:0),e[1]+1.6,e[0]+2+(side?m*2:0),e[1]+1.6,'#8a6a52',.8);
   };
   const arm=(s:number)=>{
-    const p=ph+(s>0?Math.PI:0),sh:V=[32+s*(side?1:10),shY+3];
-    let hand:V=side?[32+m*(walk?Math.sin(p)*10:1)+(walk?0:s),shY+18-(walk?Math.abs(Math.sin(p))*3:0)]:[32+s*13,shY+19-(walk?Math.sin(p)*4:0)];
-    if(work)hand=f===WORK?[32+(side?m*9:s*7),shY-7]:[32+(side?m*14:s*4),shY+15];
+    const p=ph+(s>0?Math.PI:0),sh:V=[cx-sway+s*(side?1:10),shY+3];
+    let hand:V=side?[cx+m*(walk?Math.sin(p)*10:1)+(walk?0:s),shY+18-(walk?Math.abs(Math.sin(p))*3:0)]:[cx-sway+s*13,shY+19-(walk?Math.sin(p)*4:0)];
+    if(work)hand=f===WORK?[cx-(side?m*5:s*3),shY+8]:[cx+(side?m*15:s*8),shY+13];
     const[el,h]=ik(sh,hand,9,9,(side?m:(s>0?-1:1)) as 1|-1);
     chain(sh,el,h,skin,4.6,4);limb(sh[0],sh[1],(sh[0]+el[0])/2,(sh[1]+el[1])/2,shirt,6.6);
     c.fillStyle=skin;c.beginPath();c.arc(h[0],h[1],2.7,0,7);c.fill();
   };
-  const bag=hat==='anak',bx=32-(side?m*11:0);
+  const bag=hat==='anak',bx=cx-lag-(side?m*11:0);
   if(hat==='caping'&&!back){c.fillStyle='#9c6f34';c.beginPath();c.roundRect(32-(side?m*11:7)-7,shY+1,15,19,6);c.fill();for(const y of[6,11,15])limb(27-(side?m*11:5),shY+y,37-(side?m*11:5),shY+y,'#e0b56a',1)}
   if(bag&&!back){c.fillStyle='#b8332c';c.beginPath();c.roundRect(bx-(side?5:11),shY+2,side?10:22,17,5);c.fill()}
   if(side){leg(-m);arm(-m)}else{leg(-1);leg(1)}
   const w=side?14:21;
-  c.fillStyle='#2a160c';c.beginPath();c.roundRect(32-w/2-.7,shY-.7,w+1.4,20.4,8);c.fill();
-  c.fillStyle=shirt;c.beginPath();c.roundRect(32-w/2,shY,w,19,7);c.fill();
+  c.fillStyle='#2a160c';c.beginPath();c.roundRect(cx-sway/2-w/2-.7,shY-.7,w+1.4,20.4,8);c.fill();
+  c.fillStyle=shirt;c.beginPath();c.roundRect(cx-sway/2-w/2,shY,w,19,7);c.fill();
   c.fillStyle=grad(c,shY,shY+19,'#ffffff38','#00000050');c.fill();
   if(side)leg(m);
-  limb(32-w/2+2,hipY,32+w/2-2,hipY,'#3a2a20',2.6);
+  limb(cx+sway-w/2+2,hipY,cx+sway+w/2-2,hipY,'#3a2a20',2.6);
   if(!back&&!side){limb(28,shY+1,32,shY+5,'#ffffffaa',1.4);limb(36,shY+1,32,shY+5,'#ffffffaa',1.4);for(const y of[8,12,16]){c.fillStyle='#00000040';c.fillRect(31.5,shY+y,1.2,1.2)}}
   limb(32-w/2+3,shY+9,32-w/2+5,shY+15,'#00000022',1.1);limb(32+w/2-3,shY+8,32+w/2-5,shY+15,'#00000022',1.1);
   if(hat==='hijab'){limb(23,shY+2,42,shY+17,'#5b3b22',1.8);c.fillStyle='#8a5a30';c.beginPath();c.ellipse(43,shY+19,5.5,6.5,0,0,7);c.fill()}
@@ -229,9 +232,9 @@ export function hero(c:C,dir:number,f:number,shirt:string,pants:string,hat='',st
   if(bag&&back){c.fillStyle='#b8332c';c.beginPath();c.roundRect(22,shY+2,20,17,5);c.fill();limb(25,shY+10,39,shY+10,'#7d1f1a',1.4)}
   if(hat==='caping'&&back){c.fillStyle='#9c6f34';c.beginPath();c.roundRect(24,shY+2,16,19,6);c.fill();for(const y of[7,12,16])limb(26,shY+y,38,shY+y,'#e0b56a',1)}
   // kepala
-  const hy=22+bob,ell=(x:number,y:number,rx:number,ry:number,col:string)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()};
-  ell(32+(side?m*.5:0),shY-1,3.6,4,skin2);
-  ell(32,hy,12,13,'#2a160c');ell(32,hy,11.3,12.3,skin);
+  const hy=22+bob,hx=32+(cx-32)*.35-sway*.25+lag*.2,ell=(x:number,y:number,rx:number,ry:number,col:string)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()};
+  ell(hx+(side?m*.5:0),shY-1,3.6,4,skin2);
+  ell(hx,hy,12,13,'#2a160c');ell(hx,hy,11.3,12.3,skin);
   if(!back)for(const s of side?[-m]:[-1,1]){ell(32+s*(side?2:11.4),hy+2,2.4,3,skin);ell(32+s*(side?2:11.4),hy+2,1,1.5,skin2)}
   const hair='#23150f';
   if(back)ell(32,hy-1,12.4,12.6,hair);
