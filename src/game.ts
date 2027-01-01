@@ -46,7 +46,7 @@ export class Game extends Phaser.Scene{
   private night!:Phaser.GameObjects.Rectangle;private lamps:Phaser.GameObjects.Image[]=[];
   private actors:Actor[]=[];private gold:Phaser.GameObjects.Image[]=[];private rain!:Phaser.GameObjects.Particles.ParticleEmitter;private cloud!:Phaser.GameObjects.Rectangle;private weather=0;private weatherT=45;private map!:CanvasRenderingContext2D;private dot=0;
   private mist:Phaser.GameObjects.Image[]=[];private dust!:Phaser.GameObjects.Particles.ParticleEmitter;
-  private folk!:Folk;private u2!:ReturnType<typeof makeU2>;private p3!:ReturnType<typeof makeP3>;private p4!:ReturnType<typeof makeP4>;private p5!:ReturnType<typeof makeP5>;private fx?:ReturnType<typeof makeFx>;private sky!:(dt:number,h:number,w:number)=>number;private statics:Phaser.GameObjects.Image[]=[];private cullT=0;private cullables:{o:Phaser.GameObjects.GameObject&{visible:boolean;type:string;x:number;y:number;getBounds?:()=>Phaser.Geom.Rectangle;setVisible:(v:boolean)=>unknown};x:number;y:number;w:number;h:number;px:number;py:number}[]=[];private culled=new Set<unknown>();private emitters:Phaser.GameObjects.Particles.ParticleEmitter[]=[];private markT=0;private waterT=0;private d4T=0;private lampOn=false;
+  private folk!:Folk;private nav!:Nav;private u2!:ReturnType<typeof makeU2>;private p3!:ReturnType<typeof makeP3>;private p4!:ReturnType<typeof makeP4>;private p5!:ReturnType<typeof makeP5>;private fx?:ReturnType<typeof makeFx>;private sky!:(dt:number,h:number,w:number)=>number;private statics:Phaser.GameObjects.Image[]=[];private cullT=0;private cullables:{o:Phaser.GameObjects.GameObject&{visible:boolean;type:string;x:number;y:number;getBounds?:()=>Phaser.Geom.Rectangle;setVisible:(v:boolean)=>unknown};x:number;y:number;w:number;h:number;px:number;py:number}[]=[];private culled=new Set<unknown>();private emitters:Phaser.GameObjects.Particles.ParticleEmitter[]=[];private markT=0;private waterT=0;private d4T=0;private lampOn=false;
   private rooms!:ReturnType<typeof makeRooms>;private room?:Room;private rp={x:0,y:0};private fit=()=>{};private guests=new Map<Npc,Phaser.GameObjects.Image>();private guestAt=new Map<Npc,{x:number;y:number;tx:number;ty:number;wait:number;t:number;dir:number}>();private amb?:ReturnType<typeof ambient>;private horizon!:ReturnType<typeof makeHorizon>;private water?:ReturnType<typeof makeWater>;private debug?:()=>void;private hidup!:ReturnType<typeof makeHidup>;private usaha!:ReturnType<typeof makeUsaha>;private usaha2!:ReturnType<typeof makeUsaha2>;private usaha3!:ReturnType<typeof makeUsaha3>;private usaha4!:ReturnType<typeof makeUsaha4>;private karyawan!:ReturnType<typeof makeKaryawan>;private kota!:ReturnType<typeof makeKota>;private desa2!:ReturnType<typeof makeDesa2>;private mabar!:ReturnType<typeof makeMabar>;private d4?:ReturnType<typeof makeD4>;private feet:Foot[]=[];
   private sitting?:{x:number;y:number};private bangunBtn?:HTMLElement;private miniZoom=1;private sleepDay=0;private sleepGuide=false;private work=0;private dir=0;private t=0;private saveT=0;private birdT=3;private tired=false;private foot=0;private toastT=0;
   private hudText='';private topText='';private cfg=loadSettings();private hud!:HTMLElement;private toast!:HTMLElement;
@@ -124,7 +124,7 @@ export class Game extends Phaser.Scene{
     this.u2=makeU2(this,this.s,this.folk,t=>this.say(t));
     makeP9(this,this.s,this.folk,t=>this.say(t),()=>{const o=this.room?this.rp:this.s;return{room:this.room?this.roomId:'',x:o.x,y:o.y}},()=>{if(this.room)this.room=this.rooms.build(this.roomId as Door['room'],this.s.p9)});
     this.hidup=makeHidup(this,this.s,this.folk,t=>this.say(t),this.p,this.lamps,()=>{if(this.cfg.sound)crow()});
-    this.karyawan=makeKaryawan(this,this.s,t=>this.say(t),()=>({x:this.p.x,y:this.p.y,room:!!this.room}));
+    this.karyawan=makeKaryawan(this,this.s,t=>this.say(t),()=>({x:this.p.x,y:this.p.y,room:!!this.room}),this.nav);
     this.usaha2=makeUsaha2(this,this.s,t=>this.say(t));this.usaha3=makeUsaha3(this,this.s,t=>this.say(t));this.usaha4=makeUsaha4(this,this.s,t=>this.say(t));
     this.usaha=makeUsaha(this,this.s,t=>this.say(t),[['Kos, kolam & pabrik',()=>this.usaha2.panel()],['Usaha pemancingan',()=>this.usaha3.panel()],['Las, salon & laundry',()=>this.usaha4.panel()]]);
     this.kota=makeKota(this,this.s,t=>this.say(t),keKota=>{const s=this.s;s.usaha.kota=keKota?1:0;
@@ -426,7 +426,7 @@ export class Game extends Phaser.Scene{
   private spawn(){
     this.actors=[];this.gold=[];
     const add=(key:string,x:number,y:number,range:number,name?:string)=>this.actors.push({img:this.add.image(x,y,key+(name?'00':'')).setOrigin(.5,.9),key,x,y,bx:x,t:0,range,name});
-    this.folk=new Folk(this,new Nav(this.solids,W,H));
+    this.nav=new Nav(this.solids,W,H);this.folk=new Folk(this,this.nav);
     const beasts:[string,number,number][]=[['ayam',330,640],['ayam',700,470],['bebek',1760,1120],['bebek',1730,1160],['sapi',1520,2180],['sapi',1660,2270],['kambing',1700,2180],['anjing',1000,620],['kucing',1240,480]];
     for(const[k,x,y]of beasts){for(let i=0;i<5;i++){const key=i?k+i:k;if(!this.textures.exists(key))tex(this,key,96,80,c=>animal(c,k,i),DPR)}add(k,x,y,40);this.actors[this.actors.length-1].img.setScale(1.35/DPR)}
     tex(this,'gold',60,44,c=>{for(let i=0;i<40;i++)dab(c,6+(i*13)%50,10+(i*7)%28,2,7,i%3?'#e8c33c':'#f7df7a')});

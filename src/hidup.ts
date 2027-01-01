@@ -33,13 +33,13 @@ export function makeHidup(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,
   }
   for(const k of['kucing','anjing'])if(!sc.textures.exists('pet'+k))tex(sc,'pet'+k,34,28,c=>{const a=k==='kucing'?'#d98a3d':'#8a5a35';
     dab(c,15,19,11,7,a);dab(c,25,12,7,6,a);dab(c,22,6,2.5,k==='kucing'?4:5,a);dab(c,29,6,2.5,4,a);dab(c,27,11,1.3,1.3,'#1b120a');dab(c,5,13,2.5,6,a);for(const x of[9,21])dab(c,x,25,2.5,3,a)},DPR);
-  if(!sc.textures.exists('anak'))tex(sc,'anak',96,126,c=>hero(c,0,0,'#d8703a','#3a5a48','anak'),DPR);
+  if(!sc.textures.exists('anak'))tex(sc,'anak',96,126,c=>hero(c,0,0,'#d8703a','#3a3f6a','',3),DPR);
   const pet=sc.add.image(me.x-55,me.y,'petkucing').setOrigin(.5,.9).setVisible(false),kid=sc.add.image(0,0,'anak').setOrigin(.5,.9).setVisible(false);
   let floodT=0,warnT=0;
   const rp=(n:number)=>'Rp'+n.toLocaleString('id-ID'),age=()=>s.day-h.born,stage=()=>age()<7?'bayi':age()<14?'balita':'anak sekolah';
   const order=()=>{const k=['padi','cabai','tomat','singkong','jagung','telur'][s.day%6],n=3+s.day%4,pay=Math.round(n*(items[k].sell??1000)*(festival(s.day)?3:2));return{k,n,pay}};
   function photo(){const c=document.createElement('canvas');c.width=240;c.height=140;const x=c.getContext('2d')!;x.fillStyle='#ffe2a8';x.fillRect(0,0,240,140);
-    [['#3f6fb0','#333',''],['#c0567a','#9a3f60','hijab'],['#d8703a','#3a5a48','anak']].forEach(([a,b,t],i)=>{const f=document.createElement('canvas');f.width=96;f.height=126;hero(f.getContext('2d')!,0,0,i?a:s.shirt,i?b:s.pants,t);x.drawImage(f,8+i*68,i===2?45:10,i===2?72:96,i===2?95:126)});return c.toDataURL()}
+    [['#3f6fb0',0],['#c0567a',2],['#d8703a',3]].forEach(([a,st],i)=>{const f=document.createElement('canvas');f.width=96;f.height=126;hero(f.getContext('2d')!,0,0,i?a as string:s.shirt,'#3a3f6a','',st as number);x.drawImage(f,8+i*68,i===2?45:10,i===2?72:96,i===2?95:126)});return c.toDataURL()}
   function family(){
     const t=!s.u2.wed?'Belum menikah.':!h.child?'Anak lahir 5 hari game setelah menikah.':`${h.child}, ${age()} hari (${stage()}).<br>Foto ulang tahun: ${h.photos||'belum ada'}`;
     const due=!!h.child&&age()>0&&Math.floor(age()/10)>h.bday;

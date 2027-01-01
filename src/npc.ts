@@ -4,7 +4,7 @@ import {Nav,P} from './nav';
 import {DPR} from './hd';
 import {RoomId,doorOf} from './places';
 export const places:Record<string,P>={warung:[1360,470],pasar:[1290,790],toko:[1665,460],sawah:[700,1060],sawah2:[1250,1280],kebun:[2300,780],sekolah:[330,2860],balai:[900,2260],bengkel:[1280,2260],ternak:[1620,2300],lapangan:[380,2240],terminal:[1050,2830],kolam:[3000,1390],hutan:[2900,840],pos:[900,900],masjid:[690,810],sumur:[620,590],bebas:[900,900]};
-/** nama|tempat kerja|topi|baju|celana/kerudung|ucapan khas */
+/** nama|tempat kerja|abaikan|warna baju|abaikan|ucapan khas — semua NPC rig Claude sama, beda warna baju + gaya rambut saja */
 const data=`Bu Sri|warung||#c4674a|#5a3b55|Es teh paling segar ada di sini, Nak.
 Pak Darto (Petani)|sawah|caping|#5d7a3f|#3b3428|Padi sudah menguning, butuh tangan tambahan.
 Bu Aminah|pasar|hijab|#7b4f9e|#7b4f9e|Sayur pagi ini baru dipetik.
@@ -47,7 +47,7 @@ Nenek Painem|bebas|hijab|#a89a8a|#6f665a|Jalan pelan-pelan saja, Nak, yang penti
 Pak Tarman|bebas|caping|#6a7a4a|#3b3428|Saya keliling lihat sawah orang, ikut senang.
 Bu Juminten|bebas|hijab|#b56a8a|#7d4060|Habis belanja, mampir duduk dulu di sini.
 Mas Galih|bebas||#3a6a9a|#25365c|Libur hari ini, jalan-jalan keliling kampung.`.split('\n').map(l=>l.split('|'));
-export interface Npc{name:string;line:string;x:number;y:number;img?:Phaser.GameObjects.Image;i:number;work:P;home:RoomId;goal:string;path:P[];dest?:P;wait:number;look:string[];job:string;room?:RoomId;to?:RoomId}
+export interface Npc{name:string;line:string;x:number;y:number;img?:Phaser.GameObjects.Image;i:number;work:P;home:RoomId;goal:string;path:P[];dest?:P;wait:number;look:[string,number];job:string;room?:RoomId;to?:RoomId}
 /** Tempat kerja yang punya interior: NPC masuk lewat pintu dan terlihat di dalam. */
 const inside:Record<string,RoomId>={warung:'warung',balai:'balai',sekolah:'sekolah',bengkel:'bengkel',toko:'toko'};
 const queues:Record<string,[number,number]>={qw:[1345,465],qp:[1270,805]};
@@ -58,13 +58,13 @@ export class Folk{
   fest=false;
   // Keluarga per rumah (indeks npcHouses di places.ts), tepat 3 orang/rumah x 14 rumah = 42 NPC.
   // Urutan sama dengan data di atas; NPC pulang ke rumah keluarganya malam/hujan (plan 'h').
-  list:Npc[]=data.map(([name,w,hat,shirt,pants,line],i)=>{const work:P=[places[w][0]+(i%5-2)*34,places[w][1]+(i%3)*22];
+  list:Npc[]=data.map(([name,w,_hat,shirt,_pants,line],i)=>{const work:P=[places[w][0]+(i%5-2)*34,places[w][1]+(i%3)*22];
     const homeOf=[2,5,6,11,1,3,1,1,3,3,5,5,7,7,11,7,11,6,13,6,0,0,8,8,9,9,10,10,10,0,4,4,4,2,12,12,13,2,12,8,9,13];
-    return{job:w,name,line,i,work,home:`warga${homeOf[i]}` as RoomId,x:work[0],y:work[1],goal:'',path:[],wait:0,look:[shirt,pants,hat]}});
+    return{job:w,name,line,i,work,home:`warga${homeOf[i]}` as RoomId,x:work[0],y:work[1],goal:'',path:[],wait:0,look:[shirt,i%4]}});
   constructor(private sc:Phaser.Scene,private nav:Nav){}
-  face(n:Npc){const c=document.createElement('canvas');c.width=c.height=72;const full=document.createElement('canvas');full.width=96;full.height=126;hero(full.getContext('2d')!,0,0,n.look[0],n.look[1],n.look[2]);c.getContext('2d')!.drawImage(full,12,0,72,72,0,0,72,72);return c.toDataURL()}
-  key(n:Npc,dir:number,f:number){const k=`n${n.i}_${dir}${f}`;if(!this.sc.textures.exists(k))tex(this.sc,k,96,126,c=>hero(c,dir,f,n.look[0],n.look[1],n.look[2]),DPR);return k}
-  scale(n:Npc){return(n.look[2]==='anak'?.82:1)/DPR}
+  face(n:Npc){const c=document.createElement('canvas');c.width=c.height=72;const full=document.createElement('canvas');full.width=96;full.height=126;hero(full.getContext('2d')!,0,0,n.look[0],'#3a3f6a','',n.look[1]);c.getContext('2d')!.drawImage(full,12,0,72,72,0,0,72,72);return c.toDataURL()}
+  key(n:Npc,dir:number,f:number){const k=`n${n.i}_${dir}${f}`;if(!this.sc.textures.exists(k))tex(this.sc,k,96,126,c=>hero(c,dir,f,n.look[0],'#3a3f6a','',n.look[1]),DPR);return k}
+  scale(_n:Npc){return 1/DPR}
   /** Siapa antre di mana. Urutan bergeser tiap 8 detik sehingga yang terdepan pindah ke belakang. */
   private lineCache:{k:string;v:Map<Npc,[string,number]>}|undefined;
   private lines(h:number,rain:boolean){

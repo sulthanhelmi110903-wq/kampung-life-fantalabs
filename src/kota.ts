@@ -73,7 +73,7 @@ export function makeKota(sc:Phaser.Scene,s:Save,say:(t:string)=>void,travel:(keK
     ['kota_apart',6250,920],['kota_pasarmodern',6650,920],['kota_minimarket',7000,920],['kota_bengkel',7420,920],['kota_dealer',6600,1620],
     ['kota_stasiun',4520,1620],['kota_ruko',5120,1620],['kota_koskota',5560,1620]];
 const knKey=(i:number,d:number,f:number)=>{const k=`kn${i}${d}${f}`;
-      if(!sc.textures.exists(k))tex(sc,k,96,126,c=>hero(c,d,f,NPCK[i][1],NPCK[i][2],'',i%4));return k};
+      if(!sc.textures.exists(k))tex(sc,k,96,126,c=>hero(c,d,f,NPCK[i][1],'#3a3f6a','',i%4));return k};
   const buildVisual=()=>{if(built)return;built=true;
     // ---- tanah kota besar: aspal, trotoar, zebra, plaza, taman danau (texture mapping) ----
     tex(sc,'kota_ground',CW,CH,c=>{

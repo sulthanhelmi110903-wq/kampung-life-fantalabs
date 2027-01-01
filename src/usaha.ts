@@ -4,7 +4,8 @@ import {sheet} from './p3';
 import {items} from './items';
 import {resep,bahan,bisa} from './resep';
 import {Save,storeSave} from './save';
-import {tex,dab,soft,material,facet} from './art';
+import {tex,dab,soft,material,facet,hero} from './art';
+import {DPR} from './hd';
 import {season} from './kalender';
 import {panelKaryawan,panelSemuaKaryawan,asistenAda,tugasAktif} from './karyawan';
 const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
@@ -48,21 +49,11 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
   CABANG.forEach((c,i)=>{if(u.cabang>i)sc.add.image(c.x,c.y,'lapak').setOrigin(.5,.94).setDepth(c.y)});
   if(u.cabangKota){sc.add.image(CABANG_KOTA.x,CABANG_KOTA.y,'lapak').setOrigin(.5,.94).setDepth(CABANG_KOTA.y).setScale(1+.15*u.cabangKota);
     sc.add.text(CABANG_KOTA.x,CABANG_KOTA.y+26,`WARUNG KOTA ${s.name.replace(/[<&]/g,'')} · level ${u.cabangKota}`,{fontFamily:'Verdana',fontSize:'13px',color:'#ffedb8',backgroundColor:'#5b381c',padding:{x:6,y:3}}).setOrigin(.5).setDepth(CABANG_KOTA.y+40)}
-  // ---- visual karyawan: celemek, berdiri di warung utama/cabang ----
-  tex(sc,'karyawan',64,96,c=>{
-    soft(c,32,90,24,5);
-    c.fillStyle='#3a3f6a';c.fillRect(22,58,8,30);c.fillRect(35,58,8,30);
-    c.fillStyle='#2f8a4a';c.beginPath();c.roundRect(16,30,32,34,8);c.fill();
-    c.fillStyle='#f4f1e0';c.beginPath();c.roundRect(22,38,20,26,4);c.fill();
-    c.fillStyle='#e8b48a';c.beginPath();c.arc(32,20,12,0,7);c.fill();
-    c.fillStyle='#2a190b';c.beginPath();c.arc(32,14,12,Math.PI,0);c.fill();c.fillRect(20,12,24,5);
-    c.fillStyle='#c6452e';c.fillRect(19,9,26,5);
-    c.fillStyle='#2a190b';c.beginPath();c.arc(27,20,1.8,0,7);c.arc(37,20,1.8,0,7);c.fill();
-    c.strokeStyle='#8a4a2a';c.lineWidth=2;c.beginPath();c.arc(32,24,5,.3,Math.PI-.3);c.stroke();
-  });
+  // ---- visual karyawan: clone rig NPC Claude awal (hero), sama seperti warga ----
+  tex(sc,'karyawan',96,126,c=>hero(c,0,0,'#2f8a4a','#3a3f6a','',2),DPR);
   const staf:Phaser.GameObjects.Image[]=[];
   const posStaf=(i:number):[number,number]=>i<2?[2430+i*110,2705]:[CABANG[Math.min(u.cabang-1,Math.floor((i-2)/2))]?.x??2495,CABANG[Math.min(u.cabang-1,Math.floor((i-2)/2))]?.y??2665];
-  for(let i=0;i<u.karyawan;i++){const[x,y]=posStaf(i);staf.push(sc.add.image(x+(i%2?34:-34),y,'karyawan').setOrigin(.5,.94).setDepth(y+2))}
+  for(let i=0;i<u.karyawan;i++){const[x,y]=posStaf(i);staf.push(sc.add.image(x+(i%2?34:-34),y,'karyawan').setOrigin(.5,.91).setScale(1/DPR).setDepth(y+2))}
   // ---- visual tower sinyal di bukit ----
   const g=sc.add.graphics().setDepth(TOWER.y);
   const drawTower=()=>{

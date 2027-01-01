@@ -40,7 +40,7 @@ export function makeU3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     let near:Kid|undefined,best=70;
     u.kids.forEach((k,i)=>{
       const[x,y]=spot(k,i),key='kid'+i;
-      if(!imgs[i]){tex(sc,key,96,126,c=>hero(c,0,0,i?'#2f6f8f':'#d9783a','#3b3b55','anak'),DPR);imgs[i]=sc.add.image(x,y,key).setOrigin(.5,.91)}
+      if(!imgs[i]){tex(sc,key,96,126,c=>hero(c,0,0,i?'#2f6f8f':'#d9783a','#3a3f6a','',i?1:3),DPR);imgs[i]=sc.add.image(x,y,key).setOrigin(.5,.91)}
       imgs[i].setPosition(x,y).setDepth(y).setScale(Math.min(.75,.4+age(k)*.022)/DPR);
       const d=Math.hypot(s.x-x,s.y-y);if(d<best){best=d;near=k}
     });

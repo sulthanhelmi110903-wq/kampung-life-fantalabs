@@ -225,7 +225,7 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   interface DN{img:Phaser.GameObjects.Image;x:number;y:number;dir:number;t:number;wait:number;tx:number;i:number;lo:number;hi:number}
   const dnpcs:DN[]=[];
   const dnKey=(i:number,d:number,f:number)=>{const k=`dn${i}${d}${f}`;
-    if(!sc.textures.exists(k))tex(sc,k,96,126,c=>hero(c,d,f,NPCD[i][1],NPCD[i][2],'',i%4));return k};
+    if(!sc.textures.exists(k))tex(sc,k,96,126,c=>hero(c,d,f,NPCD[i][1],'#3a3f6a','',i%4));return k};
   NPCD.forEach(([name,shirt,pants,,laneY,lo,hi],i)=>{
     dnKey(i,0,0); // 1.30: frame jalan malas
     const x=lo+((i*149)%Math.max(60,hi-lo));

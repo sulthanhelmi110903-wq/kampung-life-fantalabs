@@ -3,9 +3,11 @@ import {muatLalu} from './ui';
 import {sheet} from './p3';
 import {Save,storeSave} from './save';
 import {items} from './items';
-import {tex,soft,material,facet,roofTiles} from './art';
+import {tex,soft,material,facet,roofTiles,hero,BLINK,WORK} from './art';
+import {DPR} from './hd';
+import type {Nav,P} from './nav';
 const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
-// Asisten pribadi (1.33.0): CUKUP 1 karyawan asisten pribadi yang mengerjakan
+// Asisten pribadi (1.33.0, lokasi kerja 1.34.0): CUKUP 1 karyawan asisten pribadi yang mengerjakan
 // semuanya di semua usaha sesuai kebutuhan (beli bahan, bersih-bersih, memberi
 // pakan, antar paket, produksi, dll — benar-benar dikerjakan tiap pagi).
 // Gaji = pokok + tunjangan tugas aktif. Fasilitas rumah asisten di lahan pemain.
@@ -24,18 +26,18 @@ export const TUGAS=[
 export type TugasId=typeof TUGAS[number][0];
 const POKOK=50000,REKRUT=100000;
 export const RUMAH_KAR=[{n:'Rumah asisten pribadi',harga:800000},{n:'Rumah asisten tembok',harga:1500000},{n:'Rumah asisten gedong',harga:2500000}];
-interface Biz{id:string;n:string;built:(s:Save)=>boolean;layani:number}
+interface Biz{id:string;n:string;built:(s:Save)=>boolean;layani:number;x:number;y:number}
 export const BIZ:Biz[]=[
- {id:'warung',n:'Warung & cabang',built:s=>s.p5.b.includes('warung'),layani:15000},
- {id:'kos',n:'Kos-kosan',built:s=>s.usaha.kos>0,layani:8000},
- {id:'kolam',n:'Kolam budidaya',built:s=>s.usaha.kolam>0,layani:6000},
- {id:'pabrik',n:'Pabrik tahu tempe',built:s=>s.usaha.pabrik>0,layani:10000},
- {id:'pmc',n:'Usaha pemancingan',built:s=>s.usaha.pmc>0,layani:12000},
- {id:'las',n:'Bengkel Las',built:s=>s.usaha.las>0,layani:20000},
- {id:'salon',n:'Salon Kecantikan',built:s=>s.usaha.salon>0,layani:15000},
- {id:'laundry',n:'Laundry Kiloan',built:s=>s.usaha.laundry>0,layani:12000},
- {id:'homestay',n:'Homestay',built:s=>s.usaha.homestay>0,layani:15000},
- {id:'kota',n:'Bisnis kota (toko mal & ruko)',built:s=>s.usaha.tokoKota>0||s.usaha.ruko>0,layani:25000},
+ {id:'warung',n:'Warung & cabang',built:s=>s.p5.b.includes('warung'),layani:15000,x:2495,y:2725},
+ {id:'kos',n:'Kos-kosan',built:s=>s.usaha.kos>0,layani:8000,x:1460,y:2745},
+ {id:'kolam',n:'Kolam budidaya',built:s=>s.usaha.kolam>0,layani:6000,x:1680,y:1685},
+ {id:'pabrik',n:'Pabrik tahu tempe',built:s=>s.usaha.pabrik>0,layani:10000,x:1500,y:1145},
+ {id:'pmc',n:'Usaha pemancingan',built:s=>s.usaha.pmc>0,layani:12000,x:3000,y:1935},
+ {id:'las',n:'Bengkel Las',built:s=>s.usaha.las>0,layani:20000,x:750,y:3325},
+ {id:'salon',n:'Salon Kecantikan',built:s=>s.usaha.salon>0,layani:15000,x:1100,y:3325},
+ {id:'laundry',n:'Laundry Kiloan',built:s=>s.usaha.laundry>0,layani:12000,x:2450,y:3325},
+ {id:'homestay',n:'Homestay',built:s=>s.usaha.homestay>0,layani:15000,x:350,y:1015},
+ {id:'kota',n:'Bisnis kota (toko mal & ruko)',built:s=>s.usaha.tokoKota>0||s.usaha.ruko>0,layani:25000,x:5050,y:1365},
 ];
 export const tugasAsisten=(s:Save):TugasId[]=>{
   if(s.usaha.asistenAuto)return TUGAS.map(([k])=>k); // otomatis semua: semua tugas aktif
@@ -65,13 +67,13 @@ export function panelAsisten(sc:Phaser.Scene,s:Save,say:(t:string)=>void,redo:()
   sheet('Asisten pribadi',
     u.asisten
       ?`1 asisten pribadi mengerjakan semuanya di ${usahaAktif.length} usahamu (${usahaAktif.map(b=>b.n).join(', ')||'belum ada usaha'}).<br>`+
-       `Mode <b>${u.asistenAuto?'otomatis semua':'manual'}</b> · Gaji <b>${rp(gajiAsisten(s))}/hari</b> (pokok ${rp(POKOK)} + tunjangan ${tugas.length} tugas aktif${u.rumahKar?', diskon fasilitas rumah 10%':''}), dibayar tiap pagi. Ia mengikuti kamu dan bekerja tiap pagi sesuai kebutuhan.<br>`+
+       `Mode <b>${u.asistenAuto?'otomatis semua':'manual'}</b> · Gaji <b>${rp(gajiAsisten(s))}/hari</b> (pokok ${rp(POKOK)} + tunjangan ${tugas.length} tugas aktif${u.rumahKar?', diskon fasilitas rumah 10%':''}), dibayar tiap pagi. Ia tidak mengikuti kamu dan tidak bekerja tiba-tiba: layaknya NPC ia <b>berjalan</b> ke pasar/toko untuk belanja, lalu ke usaha untuk mengantar stok dan bekerja di sana (label di atas kepalanya menunjukkan tujuan & tugasnya), berkeliling antar usaha yang dibangun, dan pulang istirahat malam hari. Hasil kerja baru masuk setelah ia sampai dan selesai bekerja di tempat.<br>`+
        `Fasilitas rumah di lahanmu: ${u.rumahKar?RUMAH_KAR[u.rumahKar-1].n+' — asisten tinggal di lahanmu, gaji lebih ringan & betah':'belum ada — bangun rumah asisten di lahanmu'}.<br>`+
        `<small>Ketuk tugas untuk aktif/mati, gaji menyesuaikan. Laporan kerja terakhir: ${u.karLaporan||'belum ada — asisten bekerja tiap pagi.'}</small>`
       :`Cukup <b>1 karyawan asisten pribadi</b> yang mengerjakan semuanya di semua usahamu: beli bahan, bersih-bersih, memberi pakan, antar paket, masak/produksi, promosi, jaga, kasir — sesuai kebutuhan, tiap pagi.<br>`+
        `Gaji pokok ${rp(POKOK)}/hari + tunjangan tugas aktif (semua tugas ${rp(gajiAsisten(s))}/hari). Rekrut sekali ${rp(REKRUT)}.`,
     u.asisten?cells:[],
-    [...(!u.asisten?[[`Rekrut asisten pribadi ${rp(REKRUT)}`,()=>{if(s.money<REKRUT)return say('Uang kurang.');s.money-=REKRUT;s.spent+=REKRUT;u.modal+=REKRUT;u.asisten=1;u.asistenAuto=1;u.tugasKar['asisten']=TUGAS.map(([t])=>t);s.p5.rep+=3;log(s,`Rekrut asisten pribadi -${rp(REKRUT)}`);save();say('Asisten pribadi mulai bekerja! Semua tugas aktif, ia mengikuti kamu.');redo()}] as [string,()=>void]]:[]),
+    [...(!u.asisten?[[`Rekrut asisten pribadi ${rp(REKRUT)}`,()=>{if(s.money<REKRUT)return say('Uang kurang.');s.money-=REKRUT;s.spent+=REKRUT;u.modal+=REKRUT;u.asisten=1;u.asistenAuto=1;u.tugasKar['asisten']=TUGAS.map(([t])=>t);s.p5.rep+=3;log(s,`Rekrut asisten pribadi -${rp(REKRUT)}`);save();say('Asisten pribadi mulai bekerja! Ia berjalan sendiri ke pasar/usaha sesuai tugas, tidak mengikuti kamu.');redo()}] as [string,()=>void]]:[]),
      ...(u.asisten?[[`Otomatis semua: ${u.asistenAuto?'AKTIF':'nonaktif'} (ketuk ubah)`,()=>{u.asistenAuto=u.asistenAuto?0:1;if(u.asistenAuto)u.tugasKar['asisten']=TUGAS.map(([t])=>t);save();say(u.asistenAuto?'Otomatis semua AKTIF: asisten mengecek kebutuhan dan mengerjakan semuanya sendiri.':'Otomatis semua nonaktif: tugas manual sesuai pilihan.');panelAsisten(sc,s,say,redo,back)}] as [string,()=>void],
                     ['Ketik perintah bebas',()=>panelPerintah(sc,s,say,redo,()=>panelAsisten(sc,s,say,redo,back))] as [string,()=>void],
                     ['Aktifkan SEMUA tugas',()=>{u.asistenAuto=1;u.tugasKar['asisten']=TUGAS.map(([t])=>t);save();say(`Semua tugas aktif. Gaji ${rp(gajiAsisten(s))}/hari.`);panelAsisten(sc,s,say,redo,back)}] as [string,()=>void],
@@ -92,7 +94,7 @@ export function panelPerintah(sc:Phaser.Scene,s:Save,say:(t:string)=>void,redo:(
   document.getElementById('dlg')?.remove();
   const d=document.createElement('div');d.id='dlg';d.className='panel sheet';
   d.innerHTML=`<h3>Perintah bebas untuk asisten</h3>
-    <p>Ketik perintah apa saja, asisten langsung mengerjakannya. Contoh: <b>beli kedelai 10</b> · <b>bersihkan semua</b> · <b>beri pakan ternak</b> · <b>antar paket</b> · <b>masak menu</b> · <b>siram tanaman</b> · <b>promosi</b> · <b>jaga malam</b> · <b>kerja semua</b> · <b>isi bensin</b> · <b>servis kendaraan</b> · <b>laporan</b></p>`;
+    <p>Ketik perintah apa saja, asisten berjalan ke tujuannya lalu mengerjakannya di tempat (hasil tidak tiba-tiba). Contoh: <b>beli kedelai 10</b> · <b>bersihkan semua</b> · <b>beri pakan ternak</b> · <b>antar paket</b> · <b>masak menu</b> · <b>siram tanaman</b> · <b>promosi</b> · <b>jaga malam</b> · <b>kerja semua</b> · <b>isi bensin</b> · <b>servis kendaraan</b> · <b>laporan</b></p>`;
   const input=document.createElement('input');
   input.type='text';input.placeholder='Ketik perintah di sini…';input.autocomplete='off';
   input.style.cssText='width:100%;box-sizing:border-box;padding:12px 14px;margin:6px 0 10px;border-radius:12px;border:2px solid #8a5a30;background:#fff8e8;color:#3d220d;font-size:16px';
@@ -116,29 +118,90 @@ export function panelPerintah(sc:Phaser.Scene,s:Save,say:(t:string)=>void,redo:(
 // kompatibilitas: semua tombol karyawan per usaha membuka panel asisten yang sama
 export const panelKaryawan=(sc:Phaser.Scene,s:Save,say:(t:string)=>void,_id:string,redo:()=>void,back:()=>void)=>panelAsisten(sc,s,say,redo,back);
 export const panelSemuaKaryawan=(sc:Phaser.Scene,s:Save,say:(t:string)=>void,redo:()=>void,back:()=>void)=>panelAsisten(sc,s,say,redo,back);
-// ---- visual rumah asisten di lahan + figur asisten mengikuti pemain + kerja harian ----
+// ---- visual rumah asisten + figur asisten bekerja di lokasi usaha (tidak mengikuti pemain) ----
 export const RUMAH_KAR_POS={x:2225,y:2405};
-export function makeKaryawan(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getPlayer:()=>{x:number;y:number;room?:boolean}=()=>({x:s.x,y:s.y})){
+export function makeKaryawan(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getPlayer:()=>{x:number;y:number;room?:boolean}=()=>({x:s.x,y:s.y}),nav?:Nav){
   const u=s.usaha,save=()=>storeSave(s),has=(k:string)=>s.inv[k]??0;
   const redo=()=>{save();muatLalu('Membangun…',()=>sc.scene.restart(s))};
   // migrasi save lama: karyawan per usaha menjadi 1 asisten pribadi
   const lama=u.karyawan+u.kosKar+u.kolamKar+u.pabrikKar+u.pmcKaryawan+u.lasKar+u.salonKar+u.laundryKar+u.homestayKar+u.kotaKar;
   if(lama>0&&!u.asisten){u.asisten=1;u.tugasKar['asisten']=TUGAS.map(([t])=>t)}
   if(u.asisten){u.karyawan=u.kosKar=u.kolamKar=u.pabrikKar=u.pmcKaryawan=u.lasKar=u.salonKar=u.laundryKar=u.homestayKar=u.kotaKar=0}
-  tex(sc,'asisten-pribadi',64,96,c=>{
-    soft(c,32,90,24,5);
-    c.fillStyle='#3a3f6a';c.fillRect(22,58,8,30);c.fillRect(35,58,8,30);
-    c.fillStyle='#2a7a6a';c.beginPath();c.roundRect(16,30,32,34,8);c.fill();
-    c.fillStyle='#f4f1e0';c.beginPath();c.roundRect(22,38,20,26,4);c.fill();
-    c.fillStyle='#e8b48a';c.beginPath();c.arc(32,20,12,0,7);c.fill();
-    c.fillStyle='#2a190b';c.beginPath();c.arc(32,14,12,Math.PI,0);c.fill();c.fillRect(20,12,24,5);
-    c.fillStyle='#e8a13c';c.fillRect(19,9,26,5);
-    c.fillStyle='#2a190b';c.beginPath();c.arc(27,20,1.8,0,7);c.arc(37,20,1.8,0,7);c.fill();
-    c.strokeStyle='#8a4a2a';c.lineWidth=2;c.beginPath();c.arc(32,24,5,.3,Math.PI-.3);c.stroke();
-  });
-  const p0=getPlayer();
-  const asistenImg=u.asisten?sc.add.image(p0.x-40,p0.y+8,'asisten-pribadi').setOrigin(.5,.94).setDepth(p0.y+2):undefined;
-  const asistenLabel=u.asisten?sc.add.text(p0.x-40,p0.y-92,'Asisten',{fontFamily:'Verdana',fontSize:'11px',color:'#ffedb8',backgroundColor:'#2a5a4a',padding:{x:5,y:2}}).setOrigin(.5).setDepth(p0.y+40):undefined;
+  // clone rig NPC Claude awal (hero): frame jalan/kerja/kedip sama seperti warga
+  const asistenKey=(dir:number,f:number)=>{const k=`asisten_${dir}${f}`;
+    if(!sc.textures.exists(k))tex(sc,k,96,126,c=>hero(c,dir,f,'#2a7a6a','#3a3f6a','',2),DPR);return k};
+  // ---- asisten layaknya NPC: berjalan (pathfinding Nav yang sama dengan warga)
+  // ke pasar/toko/usaha, bekerja di tempat, hasil baru diterapkan setelah sampai.
+  // Tidak mengikuti pemain, tidak selesai tiba-tiba.
+  const TEMPAT={pasar:{x:1290,y:855,n:'Pasar Desa'},toko:{x:1665,y:545,n:'Toko Tani'},
+    terminal:{x:1050,y:2895,n:'Terminal'},bengkel:{x:1280,y:2325,n:'Bengkel'},
+    ternak:{x:1620,y:2360,n:'Peternakan'},sawah:{x:700,y:1120,n:'Sawah'},lapangan:{x:380,y:2280,n:'Lapangan'}};
+  const rumahPos=()=>u.rumahKar&&s.p5.land?{x:RUMAH_KAR_POS.x+90,y:RUMAH_KAR_POS.y+34,n:'rumah asisten'}
+    :{x:s.p5.land?2380:900,y:s.p5.land?2700:2320,n:s.p5.land?'lahanmu':'Balai Desa'};
+  const posUsaha=(b:Biz)=>b.id==='kota'?TEMPAT.terminal:{x:b.x,y:b.y,n:b.n};
+  interface Tahap{x:number;y:number;nama:string;label:string;kerja?:()=>string|void;durasi?:number}
+  interface Job{tahap:Tahap[]}
+  let antrian:Job[]=[],jobKini:Job|undefined,tahapKini=0,jalur:P[]=[],fase:'jalan'|'kerja'|'patroli'='patroli',kerjaT=0;
+  let laporanAntrian:string[]=[],selesaiAntrian:(()=>void)|undefined;
+  let asistenPos={x:rumahPos().x,y:rumahPos().y},asistenLabelKini='',patroliTujuan={x:asistenPos.x,y:asistenPos.y},patroliJeda=0,patroliKunci='';
+  const asistenImg=u.asisten?sc.add.image(asistenPos.x,asistenPos.y,asistenKey(0,0)).setOrigin(.5,.91).setScale(1/DPR).setDepth(asistenPos.y).setData('nocull',1):undefined;
+  const asistenLabel=u.asisten?sc.add.text(asistenPos.x,asistenPos.y-118,'Asisten',{fontFamily:'Verdana',fontSize:'11px',color:'#ffedb8',backgroundColor:'#2a5a4a',padding:{x:5,y:2}}).setOrigin(.5).setDepth(asistenPos.y+40).setData('nocull',1):undefined;
+  const setLabel=(txt:string)=>{if(txt!==asistenLabelKini){asistenLabelKini=txt;asistenLabel?.setText(txt)}};
+  const buatJalur=(x:number,y:number)=>{jalur=nav?nav.path([asistenPos.x,asistenPos.y],[x,y]):[[x,y]]};
+  function mulaiTahap(){const th=jobKini!.tahap[tahapKini];fase='jalan';buatJalur(th.x,th.y);
+    setLabel(`Asisten · jalan ke ${th.nama} — ${th.label}`)}
+  function mulaiJob(){jobKini=antrian.shift();tahapKini=0;if(jobKini)mulaiTahap()}
+  function antreBanyak(jobs:Job[],selesai?:()=>void){
+    if(!jobs.length){selesai?.();return}
+    antrian.push(...jobs);
+    if(selesai){const prev=selesaiAntrian;selesaiAntrian=()=>{prev?.();selesai()}}
+    if(!jobKini)mulaiJob();
+  }
+  const perluBelanja=(b:Biz)=>b.id==='warung'?Object.values(s.p5.shop).reduce((a,n)=>a+n,0)<25
+    :b.id==='pabrik'?has('kedelai')<10:b.id==='kolam'?has('pakan')<2
+    :b.id==='pmc'?u.pmcStok<[0,200,450][u.pmc]*.4:s.day%2===0;
+  const tokoUntuk=(b:Biz)=>['warung','pabrik','kolam'].includes(b.id)?TEMPAT.toko:TEMPAT.pasar;
+  // satu job per usaha: belanja dulu ke toko/pasar bila perlu, antar ke usaha, kerja di sana
+  function jobUsaha(b:Biz,tugas:TugasId[],state:{pakanTernak:boolean;rawat:boolean}):Job{
+    const pos=posUsaha(b),tahap:Tahap[]=[];
+    const namaTugas=tugas.length===1?TUGAS.find(([k])=>k===tugas[0])?.[1]??'bekerja':'kerja harian';
+    if(tugas.includes('beli')&&perluBelanja(b)){const toko=tokoUntuk(b);
+      tahap.push({x:toko.x,y:toko.y,nama:toko.n,label:`belanja bahan/stok ${b.n}`,durasi:3})}
+    if(tugas.length===1&&tugas[0]==='antar'&&b.id==='warung'&&u.paket.length){
+      tahap.push({x:pos.x,y:pos.y,nama:pos.n,label:'ambil paket online',durasi:2});
+      tahap.push({x:TEMPAT.terminal.x,y:TEMPAT.terminal.y,nama:TEMPAT.terminal.n,label:'antar paket online',
+        kerja:()=>kerjaUsaha(b,tugas,state)});
+    }else if(tugas.length===1&&tugas[0]==='promosi'){
+      tahap.push({x:TEMPAT.pasar.x,y:TEMPAT.pasar.y,nama:TEMPAT.pasar.n,label:`promosi ${b.n}`,durasi:3});
+      tahap.push({x:pos.x,y:pos.y,nama:pos.n,label:namaTugas,kerja:()=>kerjaUsaha(b,tugas,state)});
+    }else tahap.push({x:pos.x,y:pos.y,nama:pos.n,label:namaTugas,kerja:()=>kerjaUsaha(b,tugas,state)});
+    return{tahap};
+  }
+  function antreKerja(only?:TugasId):string{
+    if(!u.asisten)return 'Belum ada asisten pribadi.';
+    const tugas=only?[only]:tugasAsisten(s),state={pakanTernak:false,rawat:false};
+    let aktif=BIZ.filter(b=>b.built(s));
+    if(only==='beli'){const perlu=aktif.filter(perluBelanja);if(perlu.length)aktif=perlu}
+    if(only==='pakan')aktif=aktif.filter(b=>['kolam','pmc'].includes(b.id));
+    const jobs=aktif.map(b=>jobUsaha(b,tugas,state));
+    if(only==='pakan'&&s.p4.animals.length&&!jobs.length)
+      jobs.push({tahap:[{x:TEMPAT.ternak.x,y:TEMPAT.ternak.y,nama:TEMPAT.ternak.n,label:'memberi pakan ternak',
+        kerja:()=>{let m=0;for(const a of s.p4.animals)if(a.fed!==s.day){a.fed=s.day;a.happy=Math.min(100,a.happy+10);m++}
+          return m?`Peternakan: ${m} ternak diberi pakan`:''}}]});
+    if(only==='rawat'&&!jobs.length){const t=s.p5.land?{x:2380,y:2400,n:'lahanmu'}:TEMPAT.sawah;
+      jobs.push({tahap:[{x:t.x,y:t.y,nama:t.n,label:'siram tanaman & rawat hewan',
+        kerja:()=>{let siram=0;for(const p of s.plots)if(p.c&&p.w<=0){p.w=2;siram++}
+          return siram?`${siram} tanaman disiram`:'tanaman & hewan dirawat'}}]})}
+    if(!jobs.length)return 'Belum ada usaha yang dibangun untuk dikerjakan.';
+    const tujuan=jobs.map(j=>j.tahap[0].nama).filter((v,i,a)=>a.indexOf(v)===i).join(' → ');
+    antreBanyak(jobs,()=>{
+      const hasil=laporanAntrian.filter(Boolean);laporanAntrian=[];
+      if(!only&&hasil.length){u.karLaporan=hasil.join(' · ');save()}
+      say(hasil.length?('Asisten selesai: '+hasil[0]+(hasil.length>1?` (+${hasil.length-1} usaha lain)`:''))
+        :'Asisten selesai berkeliling, tidak ada yang perlu dikerjakan.');
+    });
+    return `Siap, saya jalan sekarang: ${tujuan}. Hasilnya setelah saya sampai dan selesai bekerja di tempat ya.`;
+  }
   // rumah asisten di lahan pemain
   if(u.rumahKar&&s.p5.land){
     const lvl=u.rumahKar;
@@ -178,12 +241,9 @@ export function makeKaryawan(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getPlay
     log(s,`${why} +${rp(n)}`);
   };
   const belanja=(n:number,why:string)=>{if(s.money<n)return false;s.money-=n;s.spent+=n;log(s,`${why} -${rp(n)}`);return true};
-  // ---- kerja harian: asisten mengerjakan semua tugas aktif di semua usaha ----
-  function kerjaHarian(only?:TugasId):string{
-    if(!u.asisten)return 'Belum ada asisten pribadi.';
-    const tugas=only?[only]:tugasAsisten(s),laporan:string[]=[];let pakanTernak=false,rawat=false;
-    for(const b of BIZ){
-      if(!b.built(s))continue;
+  // ---- kerja per usaha: hanya dijalankan saat asisten sudah sampai di lokasi
+  // dan selesai animasi bekerja (tidak tiba-tiba dari jauh) ----
+  function kerjaUsaha(b:Biz,tugas:TugasId[],state:{pakanTernak:boolean;rawat:boolean}):string{
       const hasil:string[]=[];
       for(const t of tugas){
         if(t==='layani'){kredit(b.id,b.layani,`Asisten melayani ${b.n.toLowerCase()}`);hasil.push(`melayani +${rp(b.layani)}`)}
@@ -201,7 +261,7 @@ export function makeKaryawan(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getPlay
         else if(t==='pakan'){
           if(b.id==='kolam'&&u.ikanJumlah){u.ikanPakan=s.day;hasil.push('ikan kolam diberi pakan')}
           else if(b.id==='pmc')hasil.push('ikan pemancingan diberi pakan');
-          if(!pakanTernak&&s.p4.animals.length){pakanTernak=true;let m=0;
+          if(!state.pakanTernak&&s.p4.animals.length){state.pakanTernak=true;let m=0;
             for(const a of s.p4.animals)if(a.fed!==s.day){a.fed=s.day;a.happy=Math.min(100,a.happy+10);a.health=Math.min(100,a.health+5);m++}
             if(m)hasil.push(`${m} ternak diberi pakan`)}
         }
@@ -209,7 +269,7 @@ export function makeKaryawan(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getPlay
           if(b.id==='warung'&&u.paket.length){const total=u.paket.reduce((a,p)=>a+p.bayar,0),jml=u.paket.length;u.paket=[];u.terjual+=jml;u.rating=Math.min(5,u.rating+.1);kredit(b.id,total,'Asisten antar paket online');hasil.push(`${jml} paket diantar +${rp(total)}`)}
           else{kredit(b.id,8000,`Asisten antar pesanan ${b.n.toLowerCase()}`);hasil.push('antar pesanan')}
         }
-        else if(t==='rawat'&&!rawat){rawat=true;let siram=0;
+        else if(t==='rawat'&&!state.rawat){state.rawat=true;let siram=0;
           for(const p of s.plots)if(p.c&&p.w<=0){p.w=2;siram++}
           for(const a of s.p4.animals){a.health=Math.min(100,a.health+5);a.happy=Math.min(100,a.happy+5)}
           hasil.push(siram?`${siram} tanaman disiram`:'tanaman & hewan dirawat')}
@@ -233,12 +293,7 @@ export function makeKaryawan(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getPlay
         }
         else if(t==='catat'){u.rating=Math.min(5,u.rating+.05);kredit(b.id,4000,`Asisten kasir & pembukuan ${b.n.toLowerCase()}`);hasil.push('kasir & pembukuan')}
       }
-      if(hasil.length)laporan.push(`${b.n}: ${hasil.join(', ')}`);
-    }
-    if(laporan.length){if(!only)u.karLaporan=laporan.join(' · ');
-      say('Asisten pribadi bekerja: '+laporan[0]+(laporan.length>1?` (+${laporan.length-1} usaha lain)` :''));
-      return laporan.join(' · ')}
-    return 'Tidak ada yang perlu dikerjakan untuk tugas itu saat ini.'
+      return hasil.length?`${b.n}: ${hasil.join(', ')}`:'';
   }
   // ---- ketik perintah bebas ----
   function perintah(teksAsli:string):string{
@@ -247,39 +302,57 @@ export function makeKaryawan(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getPlay
     const jamKini=s.day*24+Math.floor(s.minutes/60);
     const siap=(t:TugasId)=>{const k='cmd_'+t;if((s.stock[k]??-99)>=jamKini-1)return false;s.stock[k]=jamKini;return true};
     const kerja=(t:TugasId,nama:string)=>{if(!siap(t))return `Baru saja ${nama}. Tunggu sekitar 1 jam game lagi ya.`;
-      const hasil=kerjaHarian(t);save();return hasil};
+      return antreKerja(t)};
     if(/isi bensin|bensin/.test(teks)){
       const v=s.p5.v.find(v=>v.k!=='sepeda'&&v.fuel<99);
       if(!v)return 'Semua kendaraan bensinnya penuh, atau belum punya kendaraan bermesin.';
       const biaya=Math.ceil(100-v.fuel)*200+10000;
       if(s.money<biaya)return `Uang kurang untuk antar bensin (${rp(biaya)} termasuk jasa antar).`;
-      s.money-=biaya;s.spent+=biaya;v.fuel=100;log(s,`Asisten antar bensin -${rp(biaya)}`);save();
-      return `Siap! Bensin ${v.k} diisi penuh, saya antar dari bengkel (${rp(biaya)} termasuk jasa).`;}
+      antreBanyak([{tahap:[
+        {x:TEMPAT.bengkel.x,y:TEMPAT.bengkel.y,nama:TEMPAT.bengkel.n,label:'beli bensin',durasi:3,
+          kerja:()=>{if(s.money<biaya)return 'Uang kurang, bensin batal dibeli.';
+            s.money-=biaya;s.spent+=biaya;log(s,`Asisten beli bensin di bengkel -${rp(biaya)}`);save();return ''}},
+        {x:v.x,y:v.y+30,nama:'kendaraanmu',label:'isi bensin kendaraan',
+          kerja:()=>{v.fuel=100;save();return `Bensin ${v.k} diisi penuh (${rp(biaya)} termasuk jasa antar)`}}]}],
+        ()=>{const h=laporanAntrian.filter(Boolean);laporanAntrian=[];if(h.length)say('Asisten selesai: '+h[0])});
+      return `Siap, saya jalan ke Bengkel beli bensin, lalu antar ke kendaraanmu (${rp(biaya)}).`;}
     if(/servis/.test(teks)){
       const v=s.p5.v.find(v=>v.k!=='sepeda'&&(s.p9.wear[v.k]??0)>0);
       if(!v)return 'Semua kendaraan kondisinya baik, belum perlu servis.';
       const aus=Math.round(s.p9.wear[v.k]??0),biaya=10000+aus*500+10000;
       if(s.money<biaya)return `Uang kurang untuk servis berkala (${rp(biaya)} termasuk jasa antar).`;
-      s.money-=biaya;s.spent+=biaya;s.p9.wear[v.k]=0;u.servisHari[v.k]=s.day;
-      log(s,`Asisten servis kendaraan -${rp(biaya)}`);save();
-      return `Siap! ${v.k} sudah servis berkala, aus ${aus}% jadi 0% (${rp(biaya)} termasuk jasa antar).`;}
+      antreBanyak([{tahap:[
+        {x:TEMPAT.bengkel.x,y:TEMPAT.bengkel.y,nama:TEMPAT.bengkel.n,label:'panggil montir servis',durasi:3},
+        {x:v.x,y:v.y+30,nama:'kendaraanmu',label:'servis kendaraan',
+          kerja:()=>{if(s.money<biaya)return 'Uang kurang, servis batal.';
+            s.money-=biaya;s.spent+=biaya;s.p9.wear[v.k]=0;u.servisHari[v.k]=s.day;
+            log(s,`Asisten servis kendaraan -${rp(biaya)}`);save();
+            return `${v.k} selesai servis berkala, aus ${aus}% jadi 0% (${rp(biaya)})`}}]}],
+        ()=>{const h=laporanAntrian.filter(Boolean);laporanAntrian=[];if(h.length)say('Asisten selesai: '+h[0])});
+      return `Siap, saya jalan ke Bengkel panggil montir, lalu servis kendaraanmu (${rp(biaya)}).`;}
     if(/laporan|catatan kerja/.test(teks))return u.karLaporan||'Belum ada laporan. Asisten bekerja tiap pagi.';
     if(/gaji/.test(teks))return `Gaji asisten ${rp(gajiAsisten(s))}/hari (pokok ${rp(POKOK)} + tunjangan ${tugasAsisten(s).length} tugas${u.rumahKar?', diskon rumah 10%':''}).`;
     if(/otomatis/.test(teks)){u.asistenAuto=1;u.tugasKar['asisten']=TUGAS.map(([t])=>t);save();
       return 'Otomatis semua AKTIF. Asisten mengecek kebutuhan dan mengerjakan semuanya sendiri.'}
     if(/semua|kerja|bereskan|urus/.test(teks)&&!/beli|bersih|pakan|antar|masak|promosi|jaga|siram|layani|catat/.test(teks)){
       if(!siap('layani'))return 'Asisten baru saja bekerja menyeluruh. Tunggu sekitar 1 jam game lagi.';
-      const hasil=kerjaHarian();save();return hasil}
+      return antreKerja()}
     if(/beli|belanja/.test(teks)){
       // beli barang tertentu: "beli kedelai 10", "beli pakan 5", "beli nasi 3"
       const jumlah=Math.min(50,parseInt(teks.match(/\d+/)?.[0]??'5')||5);
       const kunci=Object.keys(items).find(k=>items[k].buy&&(teks.includes(k)||teks.includes(items[k].n.toLowerCase())));
       if(kunci){const biaya=items[kunci].buy!*jumlah;
         if(s.money<biaya)return `Uang kurang untuk beli ${items[kunci].n} x${jumlah} (${rp(biaya)}).`;
-        s.money-=biaya;s.spent+=biaya;s.inv[kunci]=has(kunci)+jumlah;
-        log(s,`Asisten beli ${items[kunci].n} x${jumlah} -${rp(biaya)}`);save();
-        say(`Asisten membeli ${items[kunci].n} x${jumlah}: -${rp(biaya)}.`);
-        return `Siap! ${items[kunci].n} x${jumlah} dibeli (${rp(biaya)}), masuk Tas.`}
+        const pulang=rumahPos();
+        antreBanyak([{tahap:[
+          {x:TEMPAT.toko.x,y:TEMPAT.toko.y,nama:TEMPAT.toko.n,label:`belanja ${items[kunci].n} x${jumlah}`,durasi:3,
+            kerja:()=>{if(s.money<biaya)return 'Uang kurang, belanja batal.';
+              s.money-=biaya;s.spent+=biaya;log(s,`Asisten belanja ${items[kunci].n} x${jumlah} di Toko Tani -${rp(biaya)}`);save();return ''}},
+          {x:pulang.x,y:pulang.y,nama:pulang.n,label:`antar ${items[kunci].n} pulang`,
+            kerja:()=>{s.inv[kunci]=has(kunci)+jumlah;save();
+              return `${items[kunci].n} x${jumlah} sudah dibeli di Toko Tani dan diantar pulang, masuk Tas (${rp(biaya)})`}}]}],
+          ()=>{const h=laporanAntrian.filter(Boolean);laporanAntrian=[];if(h.length)say('Asisten selesai: '+h[0])});
+        return `Siap, saya jalan ke Toko Tani beli ${items[kunci].n} x${jumlah} (${rp(biaya)}), lalu saya antar pulang.`}
       return kerja('beli','belanja bahan')}
     if(/bersih|sapu|pel\b/.test(teks))return kerja('bersih','bersih-bersih');
     if(/pakan|kasih makan|beri makan/.test(teks))return kerja('pakan','memberi pakan');
@@ -307,20 +380,68 @@ export function makeKaryawan(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getPlay
     if(s.p4.animals.some(a=>a.fed!==s.day))perlu.push('ternak lapar');
     if(s.plots.some(p=>p.c&&p.w<=0))perlu.push('tanaman kering');
     if(!perlu.length)return;
-    say('Asisten otomatis: '+perlu.join(', ')+' — langsung dikerjakan.');
-    if(u.paket.length)kerjaHarian('antar');
-    if(s.p5.b.includes('warung')&&Object.values(s.p5.shop).reduce((a,n)=>a+n,0)<10)kerjaHarian('beli');
-    if((u.ikanJumlah&&u.ikanPakan!==s.day)||s.p4.animals.some(a=>a.fed!==s.day))kerjaHarian('pakan');
-    if(s.plots.some(p=>p.c&&p.w<=0))kerjaHarian('rawat');
-    save();
+    say('Asisten otomatis: '+perlu.join(', ')+' — ia jalan ke tujuannya sekarang.');
+    if(u.paket.length)antreKerja('antar');
+    if(s.p5.b.includes('warung')&&Object.values(s.p5.shop).reduce((a,n)=>a+n,0)<10)antreKerja('beli');
+    if((u.ikanJumlah&&u.ikanPakan!==s.day)||s.p4.animals.some(a=>a.fed!==s.day))antreKerja('pakan');
+    if(s.plots.some(p=>p.c&&p.w<=0))antreKerja('rawat');
   }
   let clock=0;
   function tick(dt:number){
     if(asistenImg&&asistenLabel){
-      const p=getPlayer(),tx=p.x-42,ty=p.y+10;
-      const nx=asistenImg.x+(tx-asistenImg.x)*Math.min(1,dt*4),ny=asistenImg.y+(ty-asistenImg.y)*Math.min(1,dt*4);
-      asistenImg.setPosition(nx,ny+Math.sin(sc.time.now/430)*1.6).setDepth(ny+2).setVisible(!p.room);
-      asistenLabel.setPosition(nx,ny-100).setDepth(ny+40).setVisible(!p.room);
+      const room=getPlayer().room;
+      // ikuti jalur pathfinding seperti NPC warga
+      const jalan=(speed:number):[number,number]|undefined=>{
+        while(jalur.length&&Math.hypot(jalur[0][0]-asistenPos.x,jalur[0][1]-asistenPos.y)<=4)jalur.shift();
+        if(!jalur.length)return undefined;
+        const[tx,ty]=jalur[0],dx=tx-asistenPos.x,dy=ty-asistenPos.y,dist=Math.hypot(dx,dy);
+        const step=Math.min(dist,speed*dt);asistenPos.x+=dx/dist*step;asistenPos.y+=dy/dist*step;
+        return[Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0),1+2*(Math.floor(sc.time.now/170)%4)];
+      };
+      let dir=0,f=0;
+      if(jobKini){
+        const th=jobKini.tahap[tahapKini];
+        if(fase==='jalan'){const gerak=jalan(205);
+          if(gerak)[dir,f]=gerak;
+          else{fase='kerja';kerjaT=th.durasi??3.2;setLabel(`Asisten · ${th.label} di ${th.nama}`)}}
+        else{ // fase kerja di tempat
+          f=Math.floor(sc.time.now/900)%3===2?BLINK:WORK+(Math.floor(sc.time.now/450)%2);
+          if((kerjaT-=dt)<=0){
+            const hasil=th.kerja?.();if(hasil)laporanAntrian.push(hasil);save();
+            tahapKini++;
+            if(tahapKini<jobKini.tahap.length)mulaiTahap();
+            else{jobKini=undefined;fase='patroli';patroliKunci='';
+              if(antrian.length)mulaiJob();
+              else{const cb=selesaiAntrian;selesaiAntrian=undefined;cb?.()}}
+          }
+        }
+      }else{
+        // rutin: jalan berkeliling antar usaha yang dibangun (malam pulang),
+        // patroli titik kecil + animasi kerja di halaman usaha
+        const jam=s.minutes/60,aktif=BIZ.filter(b=>b.built(s));
+        const malam=jam>=21||jam<6;
+        const tujuan=malam||!aktif.length?{...rumahPos(),label:malam?'istirahat':'menunggu usaha dibangun'}
+          :(()=>{const b=aktif[Math.floor(s.minutes/20)%aktif.length],pos=posUsaha(b);
+              const tugas=tugasAsisten(s),slot=Math.floor(s.minutes/20);
+              return{x:pos.x,y:pos.y,n:pos.n,
+                label:tugas.length?TUGAS.find(([k])=>k===tugas[slot%tugas.length])?.[1]??'bekerja':'siaga'}})();
+        const kunci=`${tujuan.n}|${tujuan.label}`;
+        if(kunci!==patroliKunci){patroliKunci=kunci;patroliTujuan={x:tujuan.x,y:tujuan.y};buatJalur(tujuan.x,tujuan.y);
+          setLabel(`Asisten · jalan ke ${tujuan.n} — ${tujuan.label}`)}
+        const gerak=jalan(175);
+        if(gerak)[dir,f]=gerak;
+        else{setLabel(`Asisten · ${tujuan.label} di ${tujuan.n}`);
+          f=Math.floor(sc.time.now/900)%3===2?BLINK:WORK+(Math.floor(sc.time.now/450)%2);
+          patroliJeda-=dt;
+          if(patroliJeda<=0){patroliJeda=4+((s.day*7+Math.floor(s.minutes))%4);
+            const titik=[[0,0],[-56,14],[56,14],[-30,34],[30,34]];
+            const[ox,oy]=titik[Math.floor(sc.time.now/4000)%titik.length];
+            buatJalur(tujuan.x+ox,tujuan.y+oy)}}
+      }
+      const key=asistenKey(dir,f);
+      if(asistenImg.texture.key!==key)asistenImg.setTexture(key);
+      asistenImg.setPosition(asistenPos.x,asistenPos.y).setDepth(asistenPos.y).setVisible(!room);
+      asistenLabel.setPosition(asistenPos.x,asistenPos.y-118).setDepth(asistenPos.y+40).setVisible(!room);
     }
     if((clock+=dt)<1)return;clock=0;
     cekKebutuhan();
@@ -331,9 +452,11 @@ export function makeKaryawan(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getPlay
         if(s.money>=gaji){s.money-=gaji;s.spent+=gaji;u.karGajiTotal+=gaji;log(s,`Gaji asisten pribadi -${rp(gaji)}`);say(`Gaji asisten pribadi: -${rp(gaji)}.`)}
         else if(u.rumahKar){say('Uang kurang untuk gaji, tapi asisten betah tinggal di rumah lahanmu dan tetap bekerja hari ini.')}
         else{u.asisten=0;say('Uang tidak cukup untuk gaji, asisten pribadi berhenti.');save();redo();return}}
-      kerjaHarian();save()}
+      antreKerja();save()}
   }
   function find(x:number,y:number):{label:string;run:()=>void}|undefined{
+    if(u.asisten&&Math.hypot(x-asistenPos.x,y-asistenPos.y)<80)
+      return{label:'Asisten pribadi (sedang bekerja)',run:()=>panelAsisten(sc,s,say,redo,()=>{})};
     if(u.rumahKar&&s.p5.land&&Math.hypot(x-RUMAH_KAR_POS.x,y-RUMAH_KAR_POS.y)<120)
       return{label:'Rumah asisten pribadi',run:()=>panelAsisten(sc,s,say,redo,()=>{})};
   }

@@ -223,7 +223,6 @@ export function hero(c:C,dir:number,f:number,shirt:string,pants:string,hat='',st
   limb(32-w/2+2,hipY,32+w/2-2,hipY,'#3a2a20',2.6);
   if(!back&&!side){limb(28,shY+1,32,shY+5,'#ffffffaa',1.4);limb(36,shY+1,32,shY+5,'#ffffffaa',1.4);for(const y of[8,12,16]){c.fillStyle='#00000040';c.fillRect(31.5,shY+y,1.2,1.2)}}
   limb(32-w/2+3,shY+9,32-w/2+5,shY+15,'#00000022',1.1);limb(32+w/2-3,shY+8,32+w/2-5,shY+15,'#00000022',1.1);
-  if(shirt==='#c4674a'&&!back){c.fillStyle='#f6efdc';c.beginPath();c.roundRect(side?32+m*1-5:26,shY+7,side?10:12,17,3);c.fill();limb(28,shY+7,29.5,shY+1,'#f6efdc',1.6);limb(36,shY+7,34.5,shY+1,'#f6efdc',1.6)}
   if(hat==='hijab'){limb(23,shY+2,42,shY+17,'#5b3b22',1.8);c.fillStyle='#8a5a30';c.beginPath();c.ellipse(43,shY+19,5.5,6.5,0,0,7);c.fill()}
   if(bag&&!back)for(const s of side?[m]:[-1,1])limb(32+s*4,shY+1,32+s*5,shY+13,'#7d1f1a',2);
   if(side)arm(m);else{arm(-1);arm(1)}

@@ -26,7 +26,7 @@ export function makeP9(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,at:
   const ride=()=>s.p5.v[s.p5.ride];
   const spouse=()=>s.u2.wed?folk.list.find(n=>n.name===s.u2.love):undefined;
   const who=()=>q.pax==='pasangan'?!!spouse():q.pax==='anak'&&!!s.hidup.child&&s.day-s.hidup.born>=7;
-  if(!sc.textures.exists('anak'))tex(sc,'anak',96,126,c=>hero(c,0,0,'#d8703a','#3a5a48','anak'),DPR);
+  if(!sc.textures.exists('anak'))tex(sc,'anak',96,126,c=>hero(c,0,0,'#d8703a','#3a3f6a','',3),DPR);
   const pax=sc.add.image(0,0,'anak').setOrigin(.5,.91).setVisible(false);
   function vehicle(){
     const v=ride()??s.p5.v.find(v=>Math.hypot(v.x-s.x,v.y-s.y)<260);

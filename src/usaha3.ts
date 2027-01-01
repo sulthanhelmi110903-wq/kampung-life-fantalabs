@@ -3,7 +3,8 @@ import {muatLalu} from './ui';
 import {sheet} from './p3';
 import {items} from './items';
 import {Save,storeSave} from './save';
-import {tex,soft,material,roofTiles,windowPane,facet,dab} from './art';
+import {tex,soft,material,roofTiles,windowPane,facet,dab,hero,heroSit} from './art';
+import {DPR} from './hd';
 import {panelKaryawan,asistenAda} from './karyawan';
 const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
 export const PMC={x:3000,y:1870};
@@ -46,26 +47,12 @@ export function makeUsaha3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   if(u.pmcParkir){const gp=sc.add.graphics().setDepth(1990);gp.fillStyle(0x5d5a55).fillRoundedRect(2920,1980,300,90,10);gp.lineStyle(3,0xf1e6b8);for(let i=0;i<4;i++)gp.strokeRect(2936+i*72,1996,58,58);papan(3070,2092,'PARKIR')}
   // ---- pengunjung duduk mancing + karyawan jaga ----
   const WARNA=['#2a6a9a','#c6452e','#2f8a4a','#e8a13c','#7a4a9a','#2a8a8a','#b8433a','#4a5a9a'];
-  WARNA.forEach((col,i)=>tex(sc,'pmc-tamu'+i,72,84,c=>{
-    soft(c,36,78,26,5);
-    c.fillStyle='#4a3a2a';c.fillRect(14,64,44,8); // bangku
-    c.fillStyle='#3a3f6a';c.fillRect(26,50,20,8);c.fillRect(26,56,7,16);c.fillRect(40,56,7,16); // kaki duduk
-    c.fillStyle=col;c.beginPath();c.roundRect(22,26,28,30,8);c.fill();
-    c.fillStyle='#e8b48a';c.beginPath();c.arc(36,17,11,0,7);c.fill();
-    c.fillStyle=i%3?'#2a190b':'#8a6a2e';c.beginPath();c.arc(36,12,11,Math.PI,0);c.fill();c.fillRect(22,10,28,4); // topi
-    c.fillStyle='#2a190b';c.beginPath();c.arc(32,17,1.6,0,7);c.arc(40,17,1.6,0,7);c.fill();
-  }));
-  tex(sc,'pmc-jaga',64,96,c=>{
-    soft(c,32,90,24,5);c.fillStyle='#3a3f6a';c.fillRect(22,58,8,30);c.fillRect(35,58,8,30);
-    c.fillStyle='#1f6a8a';c.beginPath();c.roundRect(16,30,32,34,8);c.fill();
-    c.fillStyle='#f0c430';c.fillRect(16,44,32,5);
-    c.fillStyle='#e8b48a';c.beginPath();c.arc(32,20,12,0,7);c.fill();
-    c.fillStyle='#2a190b';c.beginPath();c.arc(32,14,12,Math.PI,0);c.fill();c.fillRect(18,11,28,5);
-    c.fillStyle='#2a190b';c.beginPath();c.arc(27,20,1.8,0,7);c.arc(37,20,1.8,0,7);c.fill();
-  });
+  // pengunjung & penjaga: clone rig NPC Claude awal (heroSit/hero), bukan figur kotak
+  WARNA.forEach((col,i)=>tex(sc,'pmc-tamu'+i,96,126,c=>heroSit(c,col,'#3a3f6a',i%4),DPR));
+  tex(sc,'pmc-jaga',96,126,c=>hero(c,0,0,'#1f6a8a','#3a3f6a','',1),DPR);
   const tamu:Phaser.GameObjects.Image[]=[],jaga:Phaser.GameObjects.Image[]=[];
-  SPOT.forEach(([x,y],i)=>tamu.push(sc.add.image(x,y,'pmc-tamu'+i).setOrigin(.5,.95).setDepth(y).setData('nocull',1).setVisible(false)));
-  for(let i=0;i<u.pmcKaryawan;i++)jaga.push(sc.add.image(PMC.x-120+i*90,PMC.y+64,'pmc-jaga').setOrigin(.5,.95).setDepth(PMC.y+66));
+  SPOT.forEach(([x,y],i)=>tamu.push(sc.add.image(x,y,'pmc-tamu'+i).setOrigin(.5,.91).setScale(1/DPR).setDepth(y).setData('nocull',1).setVisible(false)));
+  for(let i=0;i<u.pmcKaryawan;i++)jaga.push(sc.add.image(PMC.x-120+i*90,PMC.y+64,'pmc-jaga').setOrigin(.5,.91).setScale(1/DPR).setDepth(PMC.y+66));
   const garis=sc.add.graphics().setDepth(1900);
   const aktifTamu=()=>{const h=s.minutes/60;if(!u.pmc||u.pmcStok<=0||h<6||h>=20)return 0;
     return Math.min(8,2+(u.pmc>1?2:0)+FAS.filter(([k])=>u[k]).length+(asistenAda(s)?1:0)+(s.day%7===0?2:0))};

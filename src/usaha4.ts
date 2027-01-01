@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import {muatLalu} from './ui';
 import {sheet} from './p3';
 import {Save,storeSave} from './save';
-import {tex,soft,material,facet,roofTiles,dab} from './art';
+import {tex,soft,material,facet,roofTiles,dab,hero} from './art';
+import {DPR} from './hd';
 import type {Rect} from './world';
 import {panelKaryawan,asistenAda} from './karyawan';
 const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
@@ -78,15 +79,9 @@ export function makeUsaha4(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   // karyawan tiap usaha: figur celemek warna usaha
   const staf:Phaser.GameObjects.Image[]=[];
   for(const d of USAHA4){
-    tex(sc,'u4kar-'+d.k,64,96,c=>{soft(c,32,90,24,5);
-      c.fillStyle='#3a3f6a';c.fillRect(22,58,8,30);c.fillRect(35,58,8,30);
-      c.fillStyle=d.atap;c.beginPath();c.roundRect(16,30,32,34,8);c.fill();
-      c.fillStyle='#f4f1e0';c.beginPath();c.roundRect(22,38,20,26,4);c.fill();
-      c.fillStyle='#e8b48a';c.beginPath();c.arc(32,20,12,0,7);c.fill();
-      c.fillStyle='#2a190b';c.beginPath();c.arc(32,14,12,Math.PI,0);c.fill();c.fillRect(20,12,24,5);
-      c.beginPath();c.arc(27,20,1.8,0,7);c.arc(37,20,1.8,0,7);c.fill()});
+    tex(sc,'u4kar-'+d.k,96,126,c=>hero(c,0,0,d.atap,'#3a3f6a','',d.k==='salon'?2:0),DPR); // clone rig NPC Claude awal
     for(let i=0;i<u[`${d.k}Kar` as const];i++)
-      staf.push(sc.add.image(d.x-70+i*70,d.y+52,'u4kar-'+d.k).setOrigin(.5,.94).setDepth(d.y+54).setData('by',d.y+52));
+      staf.push(sc.add.image(d.x-70+i*70,d.y+52,'u4kar-'+d.k).setOrigin(.5,.91).setScale(1/DPR).setDepth(d.y+54).setData('by',d.y+52));
   }
   // percikan las hidup saat dekat (partikel ringan, hanya bengkel las dibangun)
   const percik=u.las?[0,1,2,3,4,5].map(i=>sc.add.circle(750+60,3260-70,2.5,0xffd34d,.9).setDepth(3262).setData('i',i)):[];

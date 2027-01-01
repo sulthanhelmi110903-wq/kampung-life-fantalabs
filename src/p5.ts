@@ -3,7 +3,8 @@ import {muatLalu} from './ui';
 import {sheet} from './p3';
 import {items} from './items';
 import {Save,storeSave} from './save';
-import {tex,house} from './art';
+import {tex,house,hero} from './art';
+import {DPR} from './hd';
 import {vehicle} from './props';
 import {cry} from './audio';
 import {Folk} from './npc';
@@ -291,14 +292,8 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
   const art=q.v.map(v=>{tex(sc,'v_'+v.k,200,104,c=>vehicle(c,v.k));return{img:sc.add.image(v.x,v.y,'v_'+v.k).setOrigin(.5,.94),w:V[v.k].w.map(()=>sc.add.image(0,0,'spoke').setScale(V[v.k].r/22)),flip:false,a:0}});
   const place=(i:number)=>{const v=q.v[i],o=art[i];o.img.setPosition(v.x,v.y).setDepth(v.y+1).setFlipX(o.flip);o.w.forEach((w,j)=>{const[dx,dy]=V[v.k].w[j];w.setPosition(v.x+(o.flip?-dx:dx),v.y+dy).setDepth(v.y+2).setRotation(o.a)})};
   art.forEach((_,i)=>place(i));
-  if(s.usaha.tamuNama&&q.house){tex(sc,'tamu-rumah',64,96,c=>{
-      c.fillStyle='#3a3f6a';c.fillRect(22,58,8,30);c.fillRect(35,58,8,30);
-      c.fillStyle='#7a4a9a';c.beginPath();c.roundRect(16,30,32,34,8);c.fill();
-      c.fillStyle='#e8b48a';c.beginPath();c.arc(32,20,12,0,7);c.fill();
-      c.fillStyle='#2a190b';c.beginPath();c.arc(32,14,12,Math.PI,0);c.fill();c.fillRect(20,12,24,5);
-      c.fillStyle='#2a190b';c.beginPath();c.arc(27,20,1.8,0,7);c.arc(37,20,1.8,0,7);c.fill();
-      c.fillStyle='#8a5a30';c.fillRect(42,62,16,22);c.fillStyle='#f0c430';c.fillRect(42,70,16,4)});
-    sc.add.image(2380,2320,'tamu-rumah').setOrigin(.5,.94).setDepth(2322);
+  if(s.usaha.tamuNama&&q.house){tex(sc,'tamu-rumah',96,126,c=>hero(c,0,0,'#7a4a9a','#3a3f6a','',3),DPR); // clone rig NPC Claude awal
+    sc.add.image(2380,2320,'tamu-rumah').setOrigin(.5,.91).setScale(1/DPR).setDepth(2322);
     text(2380,2296,'Tamu: '+s.usaha.tamuNama)}
   const horn=document.createElement('button');horn.className='btn round';horn.id='horn';horn.textContent='Klakson';horn.style.cssText='right:24px;bottom:196px;display:none';horn.onclick=()=>cry(420);
   const nav=document.createElement('button');nav.className='btn';nav.textContent='Milik';
