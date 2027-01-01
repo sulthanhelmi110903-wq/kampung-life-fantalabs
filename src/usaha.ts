@@ -3,10 +3,10 @@ import {sheet} from './p3';
 import {items} from './items';
 import {resep,bahan,bisa} from './resep';
 import {Save,storeSave} from './save';
-import {tex,dab,soft} from './art';
+import {tex,dab,soft,material,facet} from './art';
 const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
-export const CABANG=[{n:'Cabang Pasar',x:1490,y:690,harga:800000},{n:'Cabang Terminal',x:1380,y:2820,harga:1200000},{n:'Cabang Lapangan',x:570,y:2130,harga:1000000}];
-export const TOWER={x:1720,y:2480};
+export const CABANG=[{n:'Cabang Pasar',x:1490,y:690,harga:800000},{n:'Cabang Terminal',x:1420,y:2880,harga:1200000},{n:'Cabang Lapangan',x:570,y:2130,harga:1000000}];
+export const TOWER={x:1820,y:2620};
 const TOWER_HARGA=[750000,1200000,2000000];
 const MENU=['nasgor','pepes','kolak','rujak','ikanbakar','nasi','gorengan','teh','kopi'];
 const GAJI=35000;
@@ -25,7 +25,7 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
     soft(c,110,158,92,12);
     c.fillStyle='#6a4526';c.fillRect(28,86,7,66);c.fillRect(185,86,7,66);
     for(let i=0;i<10;i++){c.fillStyle=i%2?'#fbf6e4':'#c6452e';c.beginPath();c.moveTo(14+i*20,88);c.lineTo(34+i*20,88);c.lineTo(26+i*20,52);c.lineTo(6+i*20,52);c.closePath();c.fill();dab(c,24+i*20,88,10,5,i%2?'#fbf6e4':'#c6452e')}
-    c.fillStyle='#7a4e28';c.fillRect(34,118,152,34);c.fillStyle='#96683a';c.fillRect(30,110,160,10);
+    c.fillStyle='#7a4e28';c.fillRect(34,118,152,34);material(c,34,118,152,34,'papan');facet(c,34,118,152,34);c.fillStyle='#96683a';c.fillRect(30,110,160,10);
     for(let i=0;i<14;i++){c.fillStyle=['#e8b63a','#4f9a4a','#d4503c','#5aa7c9'][i%4];c.fillRect(42+i*10.5,94,8,15);c.fillStyle='#fff7';c.fillRect(43+i*10.5,94,2,13)}
     c.fillStyle='#4d2f17';c.beginPath();c.roundRect(48,18,124,28,5);c.fill();c.fillStyle='#f6e3b0';c.fillRect(52,22,116,20);
     c.fillStyle='#3d220d';c.font='bold 14px Verdana';c.textAlign='center';c.fillText('CABANG WARUNG',110,37,112);

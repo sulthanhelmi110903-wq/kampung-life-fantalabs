@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import {sheet} from './p3';
 import {items} from './items';
 import {Save,storeSave} from './save';
-import {tex,soft} from './art';
+import {tex,soft,material,roofTiles,windowPane,facet,dab} from './art';
 const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
 export const PMC={x:3000,y:1870};
 const HARGA=[1800000,2500000],KAP=[0,200,450],GAJI=35000;
@@ -21,10 +21,9 @@ export function makeUsaha3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   // ---- visual loket + gerbang + fasilitas ----
   tex(sc,'pmc-loket',300,230,c=>{
     soft(c,150,218,132,12);
-    c.fillStyle='#8a5a30';c.fillRect(52,110,196,100);
+    c.fillStyle='#8a5a30';c.fillRect(52,110,196,100);material(c,52,110,196,100,'papan');facet(c,52,110,196,100);
     c.fillStyle='#a57440';for(let y=126;y<208;y+=18)c.fillRect(52,y,196,3);
-    c.fillStyle='#5d7a2e';c.beginPath();c.moveTo(30,116);c.lineTo(150,52);c.lineTo(270,116);c.closePath();c.fill();
-    c.fillStyle='#7a9a3a';c.beginPath();c.moveTo(30,116);c.lineTo(150,52);c.lineTo(270,116);c.lineTo(244,116);c.lineTo(150,70);c.lineTo(56,116);c.closePath();c.fill();
+    roofTiles(c,26,50,248,68,'#6a8a34');
     c.fillStyle='#3d2a16';c.fillRect(112,138,76,52);c.fillStyle='#bfe0ea';c.fillRect(117,143,66,42);
     c.fillStyle='#6a4526';c.fillRect(104,188,92,10);
     for(let i=0;i<5;i++){c.fillStyle=['#c6452e','#e8b63a','#2f8a4a','#2a6a9a','#d4508a'][i];c.beginPath();c.arc(66+i*10,132,4,0,7);c.fill()}

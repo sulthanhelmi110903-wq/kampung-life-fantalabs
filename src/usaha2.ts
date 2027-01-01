@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import {sheet} from './p3';
 import {items} from './items';
 import {Save,storeSave} from './save';
-import {tex,dab,soft,facet} from './art';
+import {tex,dab,soft,facet,material,roofTiles,windowPane} from './art';
 import {CALON_KOS} from './desa2';
 const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
 export const KOS={x:1560,y:2680},KOLAM={x:1680,y:1620},PABRIK={x:1500,y:1080};
@@ -22,10 +22,9 @@ export function makeUsaha2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   // ---- visual kos: bangunan 2 lantai, jendela menyala sesuai penghuni ----
   const drawKos=()=>tex(sc,'kos',300,250,c=>{
     soft(c,150,238,130,13);
-    c.fillStyle='#e8dcc0';c.fillRect(35,80,230,152);
+    c.fillStyle='#e8dcc0';c.fillRect(35,80,230,152);material(c,35,80,230,152,'bata');
     c.fillStyle='#d9c9a4';c.fillRect(35,152,230,6);
-    c.fillStyle='#a83c28';c.beginPath();c.moveTo(18,86);c.lineTo(150,26);c.lineTo(282,86);c.closePath();c.fill();
-    c.fillStyle='#c6502f';c.beginPath();c.moveTo(18,86);c.lineTo(150,26);c.lineTo(282,86);c.lineTo(262,86);c.lineTo(150,42);c.lineTo(38,86);c.closePath();c.fill();
+    roofTiles(c,14,24,272,66,'#b8432a');
     for(let r=0;r<2;r++)for(let i=0;i<4;i++){const x=52+i*54,y=98+r*64,isi=r*4+i<(u.penghuni||0);
       c.fillStyle='#5b381c';c.fillRect(x-3,y-3,34,42);c.fillStyle=isi?'#ffd98a':'#9fc4d4';c.fillRect(x,y,28,36);
       c.fillStyle='#5b381c';c.fillRect(x+12,y,3,36);c.fillRect(x,y+16,28,3);
@@ -73,10 +72,9 @@ export function makeUsaha2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   // ---- visual pabrik tahu/tempe: bangunan, cerobong asap, papan ----
   tex(sc,'pabrik',300,240,c=>{
     soft(c,150,228,130,12);
-    c.fillStyle='#e5d3ae';c.fillRect(40,96,220,126);
+    c.fillStyle='#e5d3ae';c.fillRect(40,96,220,126);material(c,40,96,220,126,'beton');facet(c,40,96,220,126);
     c.fillStyle='#c9b088';for(let y=116;y<222;y+=22)c.fillRect(40,y,220,3);
-    c.fillStyle='#7a4a30';c.beginPath();c.moveTo(26,102);c.lineTo(90,58);c.lineTo(150,102);c.lineTo(210,58);c.lineTo(274,102);c.closePath();c.fill();
-    c.fillStyle='#9a5a38';c.beginPath();c.moveTo(26,102);c.lineTo(90,58);c.lineTo(150,102);c.lineTo(210,58);c.lineTo(274,102);c.lineTo(252,102);c.lineTo(210,74);c.lineTo(150,116);c.lineTo(90,74);c.lineTo(48,102);c.closePath();c.fill();
+    roofTiles(c,22,54,128,52,'#8a5030');roofTiles(c,150,54,128,52,'#9a5a38');
     c.fillStyle='#8d6a52';c.fillRect(228,26,24,58);c.fillStyle='#6a4a38';c.fillRect(224,20,32,10);
     for(let i=0;i<3;i++){const x=58+i*56;c.fillStyle='#5b381c';c.fillRect(x-3,120,40,46);c.fillStyle='#bfe0ea';c.fillRect(x,123,34,40);c.fillStyle='#5b381c';c.fillRect(x+15,123,3,40)}
     c.fillStyle='#5a3a20';c.fillRect(118,178,64,44);c.strokeStyle='#3d220d';c.lineWidth=3;c.strokeRect(118,178,64,44);c.beginPath();c.moveTo(118,200);c.lineTo(182,200);c.stroke();

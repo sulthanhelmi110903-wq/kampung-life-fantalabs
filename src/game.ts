@@ -34,7 +34,7 @@ import {makeUsaha,CABANG,TOWER} from './usaha';
 import {makeUsaha2,KOS,KOLAM,PABRIK} from './usaha2';
 import {makeUsaha3,PMC} from './usaha3';
 import {makeKota,KOTA,BUS_DESA,BUS_KOTA} from './kota';
-import {makeDesa2} from './desa2';
+import {makeDesa2,DESA2_SOLIDS} from './desa2';
 import {makeMabar} from './mabar';
 import {ico} from './icons';
 import {lvl} from './p3';
@@ -51,15 +51,18 @@ export class Game extends Phaser.Scene{
   constructor(){super('game')}
   create(data:Save){
     this.s=data;this.sitting=undefined;this.dir=this.t=this.saveT=this.toastT=0;this.tired=false;this.lamps=[];this.fx=undefined;this.room=undefined;this.guests.clear();this.guestAt.clear();this.cfg=loadSettings();
-    this.solids=[...buildWorld(this),...lotSolids(data)];
+    this.solids=[...buildWorld(this),...DESA2_SOLIDS,...lotSolids(data)]; // semua bangunan desa bertabrakan penuh
     // bangunan usaha punya tabrakan; pohon di dalam lahan milik dibersihkan
     const u=data.usaha;
-    CABANG.forEach((c,i)=>{if(u.cabang>i)this.solids.push({x:c.x-80,y:c.y-42,w:160,h:42})});
-    if(u.tower)this.solids.push({x:TOWER.x-32,y:TOWER.y-16,w:64,h:16});
-    if(u.kos)this.solids.push({x:KOS.x-125,y:KOS.y-62,w:250,h:62});
+    CABANG.forEach((c,i)=>{if(u.cabang>i)this.solids.push({x:c.x-104,y:c.y-128,w:208,h:122})});
+    if(u.tower)this.solids.push({x:TOWER.x-44,y:TOWER.y-64,w:88,h:58});
+    if(u.kos)this.solids.push({x:KOS.x-132,y:KOS.y-238,w:264,h:232});
     if(u.kolam)this.solids.push({x:KOLAM.x-95,y:KOLAM.y-48,w:190,h:96});
-    if(u.pabrik)this.solids.push({x:PABRIK.x-125,y:PABRIK.y-58,w:250,h:58});
-    if(u.pmc)this.solids.push({x:PMC.x-110,y:PMC.y-52,w:220,h:52});
+    if(u.pabrik)this.solids.push({x:PABRIK.x-132,y:PABRIK.y-196,w:264,h:190});
+    if(u.pmc)this.solids.push({x:PMC.x-118,y:PMC.y-150,w:236,h:144});
+    if(u.pmcSaung)this.solids.push({x:2730-88,y:1900-104,w:176,h:98},{x:3270-88,y:1900-104,w:176,h:98});
+    if(u.pmcKopi)this.solids.push({x:2850-72,y:1960-96,w:144,h:90});
+    if(u.pmcToilet)this.solids.push({x:3160-48,y:1960-92,w:96,h:86});
     // tabrakan pohon kecil di zona lahan/usaha ikut dibersihkan
     this.solids=this.solids.filter(o=>!(o.w<=34&&o.h<=24&&clearZones.some(r=>o.x+o.w/2>r.x&&o.x+o.w/2<r.x+r.w&&o.y+o.h/2>r.y&&o.y+o.h/2<r.y+r.h)))
     this.rooms=makeRooms(this);
@@ -142,7 +145,7 @@ export class Game extends Phaser.Scene{
     {const rg=ui.querySelector('#rgrid')!;for(const id of['hidup','menu','evb','desa','mabar','petb','ctx','bag','horn','act','run']){const b=document.getElementById(id);if(b)rg.append(b)}
      const open=sessionStorage.getItem('kl.open');sessionStorage.removeItem('kl.open');
      if(open)setTimeout(()=>{if(open==='mabar')ui.querySelector<HTMLElement>('#mabar')?.click();
-       else if(open==='menu')ui.querySelector<HTMLElement>('#menu')?.click();
+       else if(open==='prestasi'){ui.querySelector<HTMLElement>('#menu')?.click();setTimeout(()=>Array.from(document.querySelectorAll<HTMLElement>('#dlg .btn')).find(b=>b.textContent==='Statistik')?.click(),350)}
        else if(open==='harian')document.getElementById('evb')?.click();
        else{const t=open==='jurnal'?'Jurnal':'Usaha';Array.from(document.querySelectorAll<HTMLElement>('#p4nav .btn')).find(b=>b.textContent===t)?.click()}},450)}
     ui.insertAdjacentHTML('afterbegin','<div id="grade"></div>');
@@ -445,7 +448,7 @@ export class Game extends Phaser.Scene{
       const e=this.mabar.event();if(e)out.push({x:e.x,y:e.y,ch:'★',col:'#ffd23f'})}
     return out;
   }
-  private sleepSpot():[number,number]{return this.s.usaha.kota?[5580,960]:this.s.p5.house>0?[2290,2270]:[420,1380]}
+  private sleepSpot():[number,number]{return this.s.usaha.kota?[5660,960]:this.s.p5.house>0?[2290,2270]:[420,1380]}
   private sleepCheck(h:number){
     const s=this.s;if(h<22||this.sleepDay===s.day||isOpen())return;this.sleepDay=s.day;
     const home=s.p5.house>0,near=!!this.room||Math.hypot(s.x-this.sleepSpot()[0],s.y-this.sleepSpot()[1])<110;

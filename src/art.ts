@@ -7,7 +7,22 @@ export const reseed=()=>{seed=7};
 /** k>1: tekstur digambar lebih rapat; gambar yang memakainya harus setScale(1/k). */
 export function tex(sc:Phaser.Scene,key:string,w:number,h:number,paint:(c:C)=>void,k=1){
   if(sc.textures.exists(key))sc.textures.remove(key);
-  const t=sc.textures.createCanvas(key,Math.ceil(w*k),Math.ceil(h*k))!;t.context.save();t.context.scale(k,k);paint(t.context);t.context.restore();t.refresh();
+  const t=sc.textures.createCanvas(key,Math.ceil(w*k),Math.ceil(h*k))!;t.context.save();t.context.scale(k,k);paint(t.context);t.context.restore();
+  // Lapisan material global (skil fantagame texture+normal semu+AO): butiran halus,
+  // cahaya kunci kiri-atas dan AO kanan-bawah dipanggang ke SEMUA tekstur objek/map,
+  // kecuali tanah besar/langit/air yang sudah berlapis sendiri. Nol biaya per frame.
+  if(!/^(ground|g\d|kota_ground|kota_skyline|wave|glow|kota_glow|leaf|puff)/.test(key)){
+    const c=t.context,W=t.width,H=t.height;c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';
+    let sd=key.length*7919+W*31+H;const rr=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+    const n=Math.min(2600,Math.max(60,W*H/260));
+    for(let i=0;i<n;i++){c.globalAlpha=.05+rr()*.1;c.fillStyle=rr()>.5?'#fff3d6':'#1a0e2e';
+      c.beginPath();c.ellipse(rr()*W,rr()*H,.7+rr()*2.6,.5+rr()*1.6,rr()*3,0,7);c.fill()}
+    c.globalAlpha=1;const g=c.createLinearGradient(0,0,W,H);
+    g.addColorStop(0,'rgba(255,226,160,.14)');g.addColorStop(.45,'rgba(255,226,160,0)');
+    g.addColorStop(.62,'rgba(26,16,52,0)');g.addColorStop(1,'rgba(26,16,52,.17)');
+    c.fillStyle=g;c.fillRect(0,0,W,H);c.restore();
+  }
+  t.refresh();
 }
 export function dab(c:C,x:number,y:number,rx:number,ry:number,color:string,a=1){
   c.globalAlpha=a;c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill();c.globalAlpha=1;
@@ -19,6 +34,56 @@ export function brush(c:C,x:number,y:number,w:number,h:number,base:string,tones:
 }
 export function grad(c:C,y0:number,y1:number,a:string,b:string){const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g}
 export function poly(c:C,p:number[],fill:string|CanvasGradient){c.fillStyle=fill;c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()}
+/** Material berlapis untuk dinding/objek datar: serat/nat, noda, highlight tepi, AO alas.
+ * kind: papan|bata|beton|kaca|tanah|aspal|kain. Dipanggang, nol biaya per frame. */
+export function material(c:C,x:number,y:number,w:number,h:number,kind:string){
+  c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+  const tones:Record<string,string[]>={papan:['#fff3d6','#4a2c14'],bata:['#ffffff','#5a3a1c'],beton:['#ffffff','#3a3f46'],kaca:['#ffffff','#1d5a7a'],tanah:['#e8bd75','#5c3b1f'],aspal:['#cfd4d8','#14181c'],kain:['#ffffff','#2a160a']};
+  const t=tones[kind]??tones.beton;
+  for(let i=0;i<w*h/420;i++)dab(c,x+rnd()*w,y+rnd()*h,2+rnd()*9,1+rnd()*4,t[i%2],.1);
+  c.lineWidth=1.2;
+  if(kind==='papan'){for(let px=x;px<x+w;px+=13){c.fillStyle='#4a2c144d';c.fillRect(px,y,1.6,h);c.fillStyle='#fff3';c.fillRect(px+2,y,1,h)}
+    c.strokeStyle='#4a2c1433';for(let i=0;i<w/26;i++){c.beginPath();c.moveTo(x+rnd()*w,y);c.quadraticCurveTo(x+rnd()*w,y+h/2,x+rnd()*w,y+h);c.stroke()}}
+  else if(kind==='bata'){for(let py=y+11;py<y+h;py+=12){c.fillStyle='#5a3a1c2e';c.fillRect(x,py,w,1.5);
+    for(let px=x+((py/12)%2)*14;px<x+w;px+=28)c.fillRect(px,py-12,1.5,12)}}
+  else if(kind==='beton'){c.strokeStyle='#2f3a4426';for(let px=x+42;px<x+w;px+=42){c.beginPath();c.moveTo(px,y);c.lineTo(px,y+h);c.stroke()}
+    for(let py=y+44;py<y+h;py+=44){c.beginPath();c.moveTo(x,py);c.lineTo(x+w,py);c.stroke()}
+    for(let i=0;i<w/60;i++){const px=x+rnd()*w;c.fillStyle=grad(c,y,y+h*.5,'#3a3f4633','#3a3f4600');c.fillRect(px,y,3+rnd()*5,h*.5)}}
+  else if(kind==='kaca'){for(let px=x;px<x+w;px+=34){poly(c,[px+4,y+h,px+18,y,px+27,y,px+13,y+h],'#ffffff30');
+    c.fillStyle='#2f3a44';c.fillRect(px,y,2,h)}c.fillStyle='#fff8';c.fillRect(x,y,w,2)}
+  else if(kind==='aspal'){for(let i=0;i<w*h/300;i++)dab(c,x+rnd()*w,y+rnd()*h,1.5+rnd()*3,1+rnd()*2,t[i%2],.25)}
+  else if(kind==='kain'){for(let px=x;px<x+w;px+=7){c.fillStyle=px%14?'#0002':'#fff2';c.fillRect(px,y,3,h)}}
+  else{for(let i=0;i<w*h/500;i++)dab(c,x+rnd()*w,y+rnd()*h,3+rnd()*8,2+rnd()*4,t[i%2],.16)}
+  c.fillStyle=grad(c,y+h-24,y+h,'#140c0600','#140c064d');c.fillRect(x,y+h-24,w,24);
+  c.fillStyle=grad(c,y,y+18,'#fff2d02b','#fff2d000');c.fillRect(x,y,w,18);
+  c.fillStyle='#ffffff2e';c.fillRect(x,y,3,h);c.fillStyle='#140c0638';c.fillRect(x+w-4,y,4,h);
+  c.restore();
+}
+/** Genteng berlapis: baris sisik, lereng kiri terang kanan gelap, bubungan, lisplang+AO. */
+export function roofTiles(c:C,x:number,y:number,w:number,h:number,roof:string){
+  c.save();c.beginPath();c.moveTo(x,y+h);c.lineTo(x+w*.2,y);c.lineTo(x+w*.8,y);c.lineTo(x+w,y+h);c.closePath();c.clip();
+  c.fillStyle=roof;c.fillRect(x,y,w,h);
+  for(let r=0,yy=y+4;yy<y+h+8;yy+=10,r++)for(let xx=x-8+(r%2)*7;xx<x+w+8;xx+=14){
+    dab(c,xx,yy+3,7,9,'#2a0a04',.5);dab(c,xx,yy,6.4,9,roof);dab(c,xx-2,yy-2,2,5,'#ffc79a',.5)}
+  poly(c,[x+w*.55,y,x+w*.8,y,x+w,y+h,x+w*.68,y+h],'#14082a38');
+  poly(c,[x+w*.2,y,x+w*.42,y,x+w*.3,y+h,x,y+h],'#fff2d024');
+  c.fillStyle=grad(c,y,y+h,'#fff2d01c','#2a0a0450');c.fillRect(x,y,w,h);c.restore();
+  c.fillStyle='#6a2a18';c.beginPath();c.roundRect(x+w*.18,y-5,w*.64,11,5);c.fill();
+  c.fillStyle='#ffc79a99';c.fillRect(x+w*.2,y-4,w*.6,2.6);
+  c.fillStyle='#4a2010';c.fillRect(x,y+h-3,w,5);c.fillStyle='#140c0655';c.fillRect(x,y+h+2,w,5);
+}
+/** Jendela berlapis: kusen, kaca gradasi+kilau, palang, gorden, ambang+bayangan, kotak bunga. */
+export function windowPane(c:C,x:number,y:number,w:number,h:number,curtain='#c6452e99',flower=false){
+  c.fillStyle='#4a2f17';c.fillRect(x-3,y-3,w+6,h+6);
+  c.fillStyle=grad(c,y,y+h,'#cfeaf5','#2f6a86');c.fillRect(x,y,w,h);
+  poly(c,[x+3,y+h,x+w*.42,y,x+w*.62,y,x+w*.24,y+h],'#ffffff5c');
+  poly(c,[x+w*.66,y+h,x+w*.86,y,x+w*.95,y,x+w*.78,y+h],'#ffffff30');
+  c.fillStyle=curtain;c.fillRect(x,y,Math.max(5,w*.2),h);c.fillRect(x+w-Math.max(5,w*.2),y,Math.max(5,w*.2),h);c.fillRect(x,y,w,Math.max(4,h*.14));
+  c.fillStyle='#4a2f17';c.fillRect(x+w/2-1.5,y,3,h);c.fillRect(x,y+h/2-1.5,w,3);
+  c.fillStyle='#6a4526';c.fillRect(x-5,y+h+3,w+10,4);c.fillStyle='#140c0640';c.fillRect(x-5,y+h+7,w+10,4);
+  if(flower){c.fillStyle='#7a4e28';c.fillRect(x-2,y+h+7,w+4,8);
+    for(let i=0;i<Math.max(3,w/9);i++){dab(c,x+4+i*9,y+h+6,4,3,'#3f7a2e');dab(c,x+4+i*9,y+h+3,2.4,2,['#e86a9a','#ffd23f','#ff7a45'][i%3])}}
+}
 /** Bayangan lembut berlapis (tiruan PCF), selalu condong ke kanan bawah. */
 export const soft=(c:C,x:number,y:number,rx:number,ry:number)=>{for(const k of[1.45,1.2,.95,.65])dab(c,x+rx*.14,y+ry*.1,rx*k,ry*k,'#12200a',.1)};
 /** Faset kedalaman bangunan datar (skil fantagame: texture/normal semu + AO + soft shadow,

@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import {sheet} from './p3';
 import {items} from './items';
 import {Save,storeSave} from './save';
-import {tex,dab,soft,hero,WALK,BLINK,facet} from './art';
+import {tex,dab,soft,hero,WALK,BLINK,facet,material,windowPane,grad,poly} from './art';
 import {dialog} from './ui';
 import {rainy} from './kalender';
 import type {Rect} from './world';
@@ -92,6 +92,13 @@ export function makeKota(sc:Phaser.Scene,s:Save,say:(t:string)=>void,travel:(keK
     c.fillStyle='#6a6f76';c.fillRect(0,1560,CW,54);
     c.strokeStyle='#3c4046';c.lineWidth=6;c.beginPath();c.moveTo(0,1578);c.lineTo(CW,1578);c.moveTo(0,1596);c.lineTo(CW,1596);c.stroke();
     c.fillStyle='#8a6a42';for(let x=8;x<CW;x+=44)c.fillRect(x,1566,26,42);
+    // material berlapis seluruh map kota: butiran aspal/trotoar/rumput, retak, genangan, AO tepi jalan
+    for(let i=0;i<16000;i++)dab(c,Math.random()*CW,Math.random()*CH,1+Math.random()*3,.7+Math.random()*1.8,i%3?'#ffffff':'#14181c',.07);
+    c.strokeStyle='#2a2e3333';c.lineWidth=1.6;
+    for(let i=0;i<130;i++){const x=Math.random()*CW,y=Math.random()*CH;c.beginPath();c.moveTo(x,y);
+      c.lineTo(x+18-Math.random()*36,y+8-Math.random()*16);c.lineTo(x+34-Math.random()*68,y+16-Math.random()*32);c.stroke()}
+    for(let i=0;i<90;i++)dab(c,Math.random()*CW,Math.random()*CH,16+Math.random()*36,5+Math.random()*9,i%4?'#6cc8f5':'#203a10',.1);
+    for(const ry of[556,1061,1195]){const g2=c.createLinearGradient(0,ry,0,ry+34);g2.addColorStop(0,'#140c0640');g2.addColorStop(1,'#140c0600');c.fillStyle=g2;c.fillRect(0,ry,CW,34)}
   });
   sc.add.image(CX,CY,'kota_ground').setOrigin(0).setDepth(-18);
   // skyline jauh berlapis (parallax + sky dome fallback gradasi)
@@ -107,25 +114,47 @@ export function makeKota(sc:Phaser.Scene,s:Save,say:(t:string)=>void,travel:(keK
   // gedung bertekstur: fasad, jendela kaca, papan nama, AC, tenda, AO alas (light baking fallback)
   const gedung=(key:string,w:number,h:number,wall:string,sign:string,signCol:string,glass=false,extra?:(c:CanvasRenderingContext2D)=>void)=>{
     tex(sc,key,w,h,c=>{
-      soft(c,w/2,h-6,w*.52,12);
-      const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,wall);g.addColorStop(1,'#00000038');
-      c.fillStyle=wall;c.fillRect(8,34,w-16,h-40);c.fillStyle=g;c.fillRect(8,34,w-16,h-40);
-      for(let i=0;i<w*h/800;i++)dab(c,12+Math.random()*(w-24),40+Math.random()*(h-60),4,2,'#ffffff',.08);
-      c.fillStyle='#3a3f46';c.fillRect(0,26,w,14);
-      for(let y=58;y<h-64;y+=44)for(let x=22;x<w-40;x+=42){
-        c.fillStyle=glass?'#7fc4de':'#a9dcea';c.fillRect(x,y,30,32);
-        c.fillStyle='#ffffff88';c.beginPath();c.moveTo(x+4,y+32);c.lineTo(x+16,y);c.lineTo(x+24,y);c.lineTo(x+12,y+32);c.fill();
-        c.strokeStyle='#2f3a44';c.lineWidth=2;c.strokeRect(x,y,30,32);c.beginPath();c.moveTo(x+15,y);c.lineTo(x+15,y+32);c.stroke();
-        if((x+y)%3===0){c.fillStyle='#c8ccd0';c.fillRect(x+4,y+34,22,9);c.strokeStyle='#8d9298';c.strokeRect(x+4,y+34,22,9)}}
-      facet(c,8,34,w-16,h-40); // sisi gelap + AO alas: gedung tidak plat
-      c.strokeStyle='#2f3a4455';c.lineWidth=1.4;for(let y=58;y<h-64;y+=44){c.beginPath();c.moveTo(8,y-6);c.lineTo(w-8,y-6);c.stroke()} // garis lantai
-      c.fillStyle=signCol;c.beginPath();c.roundRect(w/2-Math.min(150,w/2-6),0,Math.min(300,w-12),34,8);c.fill();
-      c.fillStyle='#ffffff33';c.fillRect(w/2-Math.min(150,w/2-6),0,Math.min(300,w-12),3);
-      c.fillStyle='#fff7e0';c.font='bold 19px Verdana';c.textAlign='center';c.fillText(sign,w/2,23,Math.min(290,w-20));
-      c.fillStyle=signCol;c.beginPath();c.moveTo(w/2-56,h-64);c.lineTo(w/2+56,h-64);c.lineTo(w/2+44,h-46);c.lineTo(w/2-44,h-46);c.closePath();c.fill();
-      c.fillStyle='#2f3a44';c.fillRect(w/2-34,h-58,68,52);
-      c.fillStyle='#9fe0f0';c.fillRect(w/2-28,h-52,24,44);c.fillRect(w/2+4,h-52,24,44);
-      c.fillStyle='#00000030';c.fillRect(8,h-16,w-16,10);
+      soft(c,w/2,h-4,w*.54,13);
+      // badan depan beton/kaca berlapis + sisi kanan faset gelap (tidak plat)
+      c.fillStyle=wall;c.fillRect(8,40,w-44,h-46);
+      material(c,8,40,w-44,h-46,glass?'kaca':'beton');
+      poly(c,[w-36,40,w-10,58,w-10,h-6,w-36,h-6],wall);
+      poly(c,[w-36,40,w-10,58,w-10,h-6,w-36,h-6],'#14102e4d');
+      c.strokeStyle='#2f3a4455';c.lineWidth=1.4;
+      for(let y=76;y<h-60;y+=44){c.beginPath();c.moveTo(w-36,y);c.lineTo(w-10,y+16);c.stroke()}
+      windowPane(c,w-30,86,15,26,'#2a7a8a99');
+      // atap dak berlapis: parapet, lis, unit AC/atap, tangki
+      c.fillStyle='#3a3f46';c.fillRect(0,30,w-16,16);
+      material(c,0,30,w-16,16,'aspal');
+      c.fillStyle='#565d66';c.fillRect(0,26,w-16,6);c.fillStyle='#ffffff44';c.fillRect(0,26,w-16,2);
+      for(const ax of[w*.16,w*.62]){c.fillStyle='#c8ccd0';c.fillRect(ax,8,44,20);material(c,ax,8,44,20,'beton');
+        c.strokeStyle='#8d9298';for(let i=0;i<4;i++){c.beginPath();c.moveTo(ax+5,12+i*4);c.lineTo(ax+39,12+i*4);c.stroke()}}
+      c.fillStyle='#7a8894';c.beginPath();c.roundRect(w*.42,2,34,26,5);c.fill();c.fillStyle='#ffffff55';c.fillRect(w*.42+4,4,8,22);
+      // jendela berlapis per lantai + balkon/AC + garis lantai
+      for(let y=62;y<h-78;y+=44){
+        c.fillStyle='#2f3a4433';c.fillRect(8,y+38,w-44,4);
+        for(let x=20;x<w-84;x+=42){
+          windowPane(c,x,y,30,32,(x+y)%3?'#2a7a8a66':'#c6452e66');
+          if((x+y)%3===0){c.fillStyle='#c8ccd0';c.fillRect(x+4,y+36,22,9);material(c,x+4,y+36,22,9,'beton')}}
+      }
+      facet(c,8,40,w-44,h-46);
+      // fondasi batu + trotoar depan + tanaman + lampu
+      for(let x=8;x<w-44;x+=20){c.fillStyle=x%40?'#8f8878':'#aaa391';c.beginPath();c.roundRect(x,h-16,19,11,4);c.fill();c.fillStyle='#fff4';c.fillRect(x+3,h-15,12,2.4)}
+      c.fillStyle=grad(c,h-26,h-12,'#b9b2a4','#7d7668');c.fillRect(2,h-24,w-30,10);
+      for(let x=2;x<w-28;x+=34){c.fillStyle='#0003';c.fillRect(x,h-24,1.6,10)}
+      for(const x of[26,w-72]){dab(c,x,h-24,17,11,'#2f6a26');dab(c,x-4,h-32,12,9,'#4f8633');dab(c,x+6,h-36,3,3,'#ffd23f')}
+      // papan nama berbingkai kayu + kanopi kain + pintu kaca berlapis
+      c.fillStyle='#4d2f17';c.beginPath();c.roundRect(w/2-Math.min(154,w/2-8)-8,34,Math.min(308,w-16)+4,40,9);c.fill();
+      c.fillStyle=signCol;c.beginPath();c.roundRect(w/2-Math.min(150,w/2-12),38,Math.min(300,w-24),32,8);c.fill();
+      material(c,w/2-Math.min(150,w/2-12),38,Math.min(300,w-24),32,'kain');
+      c.fillStyle='#fff7e0';c.font='bold 18px Verdana';c.textAlign='center';c.fillText(sign,w/2,60,Math.min(290,w-32));
+      for(let i=0;i<10;i++){const x=w/2-70+i*14;poly(c,[x,h-66,x+14,h-66,x+10,h-48,x-4,h-48],i%2?'#fbf6e4':signCol);
+        dab(c,x+5,h-48,7,3.6,i%2?'#fbf6e4':signCol)}
+      c.fillStyle='#2f3a44';c.fillRect(w/2-38,h-58,76,52);
+      c.fillStyle=grad(c,h-58,h-6,'#cfeaf5','#2f6a86');c.fillRect(w/2-32,h-52,28,46);c.fillRect(w/2+4,h-52,28,46);
+      poly(c,[w/2-30,h-6,w/2-14,h-52,w/2-6,h-52,w/2-20,h-6],'#ffffff55');
+      c.fillStyle='#e6c26a';c.fillRect(w/2-6,h-34,3,14);c.fillRect(w/2+3,h-34,3,14);
+      dab(c,w/2+52,h-52,10,10,'#ffd27a',.35);dab(c,w/2+52,h-52,3.6,4.6,'#ffdf8a');
       extra?.(c);
     });
   };
@@ -152,9 +181,9 @@ export function makeKota(sc:Phaser.Scene,s:Save,say:(t:string)=>void,travel:(keK
   gedung('kota_ruko',340,290,'#f0dcc0','RUKO BISNIS KOTA','#a05a2a',true);
   gedung('kota_koskota',280,320,'#e4d8c8','KOS KOTA BU ENDAH','#7a6a3a');
   const B:[string,number,number][]=[
-    ['kota_terminal',4380,920],['kota_mal',4780,920],['kota_kantor',5240,920],['kota_hotel',5580,920],['kota_warteg',4480,1300],
-    ['kota_bank',6080,600],['kota_rs',6500,600],['kota_sekolah',6930,600],['kota_kampus',7420,600],
-    ['kota_apart',6050,920],['kota_pasarmodern',6500,920],['kota_minimarket',6930,920],['kota_bengkel',7280,920],['kota_dealer',7620,920],
+    ['kota_terminal',4380,920],['kota_mal',4780,920],['kota_kantor',5280,920],['kota_hotel',5660,920],['kota_warteg',4480,1300],
+    ['kota_bank',6250,600],['kota_rs',6620,600],['kota_sekolah',7000,600],['kota_kampus',7500,600],
+    ['kota_apart',6250,920],['kota_pasarmodern',6650,920],['kota_minimarket',7000,920],['kota_bengkel',7420,920],['kota_dealer',6600,1620],
     ['kota_stasiun',4520,1620],['kota_ruko',5120,1620],['kota_koskota',5560,1620]];
   for(const[k,x,y]of B)sc.add.image(x,y,k).setOrigin(.5,1).setDepth(y);
   // panggung event plaza + bendera berkibar (sprite animation)
@@ -222,7 +251,9 @@ export function makeKota(sc:Phaser.Scene,s:Save,say:(t:string)=>void,travel:(keK
   });
   const night=sc.add.rectangle(CX,CY,CW,CH,0x2c3a6e,0).setOrigin(0).setDepth(4950);
   const rainG=sc.add.graphics().setDepth(4960);
-  const solids:Rect[]=[...B.map(([,x,y])=>({x:x-150,y:y-46,w:300,h:46})),{x:4380-110,y:1010-34,w:220,h:34},{x:5900,y:1690,w:360,h:36}];
+  const solids:Rect[]=[...B.map(([k,x,y])=>{const im=sc.textures.get(k).getSourceImage() as HTMLCanvasElement;
+    return{x:x-im.width/2+6,y:y-im.height*.8,w:im.width-12,h:im.height*.8-6}}),
+    {x:4380-110,y:1010-72,w:220,h:66},{x:5900,y:1630,w:360,h:96}]; // tabrakan penuh semua gedung kota
   const blocked=(x:number,y:number)=>x<CX+16||x>CX+CW-16||y<CY+120||y>CY+CH-8||solids.some(r=>x+13>r.x&&x-13<r.x+r.w&&y>r.y&&y-10<r.y+r.h);
   // ---- panel kota ----
   function busPanel(keKota:boolean){
@@ -359,7 +390,7 @@ export function makeKota(sc:Phaser.Scene,s:Save,say:(t:string)=>void,travel:(keK
     sheet('Dealer Motor Mobil',`Kendaraan diantar ke Terminal Desa.<br>Uang ${rp(s.money)}`,cells,[]);
   }
   function stasiunPanel(){
-    const tujuan:[string,number,number,number][]=[['Mal Sukamaju City',4780,1000,15000],['Bank Kota',6080,680,20000],['Kampus Sukamaju',7420,680,25000],['Taman Danau Kota',6800,1700,20000],['Terminal Kota',4380,1000,15000]];
+    const tujuan:[string,number,number,number][]=[['Mal Sukamaju City',4780,1000,15000],['Bank Kota',6250,680,20000],['Kampus Sukamaju',7500,680,25000],['Taman Danau Kota',6800,1700,20000],['Terminal Kota',4380,1000,15000]];
     sheet('Stasiun Kota',`Kereta ke Desa 30 menit tiket Rp40.000 (06.00–21.00). Ojek/taksi antar titik kota tarif tetap.${macet()?' Sedang macet jam sibuk.':''}`,[],
       [...(jam()>=6&&jam()<21?[[`Kereta pulang ke Desa Rp40.000`,()=>{if(s.p5.ride>=0)return say('Turun dari kendaraan dulu.');
         if(!bayar(40000,'Tiket kereta'))return;advance(30);travel(false)}] as [string,()=>void]]:[]),
@@ -407,15 +438,15 @@ export function makeKota(sc:Phaser.Scene,s:Save,say:(t:string)=>void,travel:(keK
     [5580,960,'Hotel Asri',hotelPanel],
     [4480,1330,'Warteg Bu Wati',wartegPanel],
     [5530,1280,'Taman Kota: istirahat',()=>{s.stamina=Math.min(100,s.stamina+40);save();say('Duduk di taman kota, stamina pulih.')}],
-    [6080,640,'Bank Kota',bankPanel],
-    [6500,640,'RS Kota Sehat',rsPanel],
-    [6930,640,'Sekolah Kota',sekolahPanel],
-    [7420,640,'Kampus Sukamaju',kampusPanel],
-    [6050,960,'Apartemen Asri',apartPanel],
-    [6500,960,'Pasar Modern',pasarModernPanel],
-    [6930,960,'Minimarket 24 Jam',minimarketPanel],
-    [7280,960,'Bengkel Kota',bengkelKotaPanel],
-    [7620,960,'Dealer Motor Mobil',dealerPanel],
+    [6250,640,'Bank Kota',bankPanel],
+    [6620,640,'RS Kota Sehat',rsPanel],
+    [7000,640,'Sekolah Kota',sekolahPanel],
+    [7500,640,'Kampus Sukamaju',kampusPanel],
+    [6250,960,'Apartemen Asri',apartPanel],
+    [6650,960,'Pasar Modern',pasarModernPanel],
+    [7000,960,'Minimarket 24 Jam',minimarketPanel],
+    [7420,960,'Bengkel Kota',bengkelKotaPanel],
+    [6600,1660,'Dealer Motor Mobil',dealerPanel],
     [4520,1660,'Stasiun Kota: kereta & ojek',stasiunPanel],
     [5120,1660,'Ruko Bisnis Kota',bisnisPanel],
     [5560,1660,'Kos Kota Bu Endah',kosKotaPanel],

@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import {sheet} from './p3';
 import {items} from './items';
 import {Save,storeSave} from './save';
-import {tex,dab,soft,hero,WALK,BLINK,facet} from './art';
+import {tex,dab,soft,hero,WALK,BLINK,facet,material,roofTiles,windowPane,grad,poly} from './art';
+import type {Rect} from './world';
 import {dialog} from './ui';
 const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
 // Bagian desa perluasan 5x (1.23.0): kebun teh, tambang, pantai, gunung camping,
@@ -11,17 +12,25 @@ const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
 const NPCD:[string,string,string,string,number,number,number][]=[
  ['Bu Sari (pemilik homestay)','#d84a7a','#5a3a2a','Homestayku menerima tamu wisata. Bantu promosi, dapat komisi.',960,380,700],
  ['Pak Dedi (ojek desa)','#4a9a3a','#2b2b33','Ojek desa antar ke mana saja, tarif tetap tidak capek.',2920,760,1250],
- ['Bidan Rina (puskesmas)','#e8f4ee','#3a7a8a','Puskesmas buka tiap hari. Jaga kesehatan, imunisasi gratis.',2480,480,760],
+ ['Bidan Rina (puskesmas)','#e8f4ee','#3a7a8a','Puskesmas buka tiap hari. Jaga kesehatan, imunisasi gratis.',2460,260,580],
  ['Pak Haji Salim (takmir masjid)','#e8e0c8','#5a4a2a','Masjid besar baru selesai. Pengajian tiap malam Jumat.',880,560,840],
  ['Mbak Wulan (pemandu wisata)','#2a8ac0','#3a3f6a','Wisatawan suka pantai dan kebun teh. Homestay pasti ramai.',3050,2900,3300],
  ['Pak Karman (penambang)','#6a5a4a','#3a322a','Tambang baru lebih dalam. Permata langka harganya mahal.',720,2750,3150],
  ['Bu Tuti (petik teh)','#3a9a6a','#4a3a26','Daun teh segar dipetik pagi. Jual ke pasar, untung bagus.',540,2120,2520],
  ['Mas Rizki (pendaki)','#e86a2a','#2b2b33','Camping di gunung, api unggun dan bintang. Madu hutan juga ada.',430,2950,3300],
- ['Pak Lurah Muda (balai)','#2f5a8a','#2b2b33','Balai baru melayani KTP, misi desa, dan festival warga.',2420,800,1080],
- ['Mbak Nia (guru sekolah)','#c6458a','#3a2c4a','Sekolah ada lomba dan kursus anak. Anakmu bisa ikut.',2880,180,460]];
+ ['Pak Lurah Muda (balai)','#2f5a8a','#2b2b33','Balai baru melayani KTP, misi desa, dan festival warga.',2460,720,1000],
+ ['Mbak Nia (guru sekolah)','#c6458a','#3a2c4a','Sekolah ada lomba dan kursus anak. Anakmu bisa ikut.',3340,1980,2320]];
 /** 10 NPC perluasan desa belum punya rumah keluarga: ditandai calon penghuni kos
  * pemain (tampil di panel kos usaha2), tidak dipaksa pindah/berhenti beraktivitas. */
 export const CALON_KOS:string[]=NPCD.map(n=>n[0].replace(/\s*\(.*\)/,''));
+/** Registry bangunan desa2: jarak antar-bangunan >=70px, satu sumber gambar+tabrakan.
+ * [key,x,baseY,w,h] — tabrakan menutup dinding+atap bawah, pintu selatan tetap terjangkau. */
+export const DESA2_BLD:[string,number,number,number,number][]=[
+ ['d2_puskesmas',420,2380,300,240],['d2_homestay',350,950,300,250],['d2_bank',1240,2380,280,240],
+ ['d2_balai',860,2380,340,260],['d2_sekolah',2150,3280,320,240],['d2_modif',1620,2380,280,230],
+ ['d2_masjid',690,800,340,330],['d2_tambang',2920,700,320,260],['d2_ronda',880,970,190,190],
+ ['d2_hajatan',360,2220,360,240],['d2_pantai',3120,3120,300,220],['d2_camping',3120,470,300,230]];
+export const DESA2_SOLIDS:Rect[]=DESA2_BLD.map(([,x,y,w,h])=>({x:x-w/2+6,y:y-h*.78,w:w-12,h:h*.78-6}));
 export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   const u=s.usaha,save=()=>storeSave(s),has=(k:string)=>s.inv[k]??0;
   const log=(t:string)=>{s.log=[`H${s.day} ${t}`,...s.log].slice(0,12)};
@@ -34,7 +43,7 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   const beri=(k:string,n=1)=>{s.inv[k]=has(k)+n};
   const ambil=(k:string,n=1)=>{s.inv[k]=has(k)-n;if(s.inv[k]<=0)delete s.inv[k]};
   // sembunyikan pohon/semak yang menimpa zona baru agar tidak kehalang
-  const zona:[number,number,number,number][]=[[2050,180,560,520],[2680,120,700,760],[3000,2920,400,380],[380,850,320,180],[480,2320,320,220],[940,2300,300,220]];
+  const zona:[number,number,number,number][]=[[2050,180,560,520],[2680,120,700,760],[3000,2920,400,380],[380,850,320,180],[330,2140,1500,300]];
   for(const o of sc.children.list)if(o instanceof Phaser.GameObjects.Image&&o.x<3420&&/^(tree|bush|palm|bamboo|pisang)$/.test(o.texture.key)){
     const l=o.x-o.displayWidth*o.originX,t=o.y-o.displayHeight*o.originY;
     if(zona.some(([x,y,w,h])=>l<x+w&&l+o.displayWidth>x&&t<y+h&&t+o.displayHeight>y))o.setAlpha(0)}
@@ -59,27 +68,45 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   for(let i=0;i<40;i++)ground.fillStyle(0xffffff,.5).fillEllipse(3010+(i*53)%360,2990+(i*71)%290,16,5);
   // lapangan hajatan + jalan pos ronda
   ground.fillStyle(0xd8c8a0).fillEllipse(360,2330,430,190);
+  // butiran material area baru: teh/tambang/pantai/gunung tidak plat
+  for(let i=0;i<2600;i++){const x=2000+Math.random()*1400,y=Math.random()*900;
+    ground.fillStyle(i%3?0xffffff:0x1d3008,.07).fillEllipse(x,y,3,2)}
+  for(let i=0;i<1400;i++){const x=2900+Math.random()*520,y=2900+Math.random()*430;
+    ground.fillStyle(i%3?0xffffff:0x8a6a42,.1).fillEllipse(x,y,3,2)}
   const bld=(key:string,w:number,h:number,wall:string,roof:string,sign:string,signCol:string,extra?:(c:CanvasRenderingContext2D)=>void)=>{
     tex(sc,key,w,h,c=>{
-      soft(c,w/2,h-6,w*.52,12);
-      c.fillStyle=wall;c.fillRect(14,h*.42,w-28,h*.52);
-      for(let i=0;i<w*h/900;i++)dab(c,18+Math.random()*(w-36),h*.45+Math.random()*h*.45,4,2,'#ffffff',.09);
-      c.fillStyle='#8f8878';c.fillRect(10,h-16,w-20,10);
-      for(const x of[w*.18,w*.72]){c.fillStyle='#5b3b22';c.fillRect(x,h*.52,w*.16,h*.24);
-        c.fillStyle='#a9dcea';c.fillRect(x+3,h*.52+3,w*.16-6,h*.24-6);
-        c.fillStyle='#ffffff88';c.beginPath();c.moveTo(x+6,h*.76);c.lineTo(x+w*.1,h*.52);c.lineTo(x+w*.13,h*.52);c.lineTo(x+12,h*.76);c.fill()}
+      soft(c,w/2,h-4,w*.54,13);
+      const wy=h*.42,wh=h*.52;
+      // dinding depan + sisi kanan faset (ketentuan bangunan Claude awal: tidak plat)
+      c.fillStyle=wall;c.fillRect(14,wy,w-42,wh);
+      material(c,14,wy,w-42,wh,sign.includes('BANK')||sign.includes('PUSKESMAS')?'beton':'bata');
+      poly(c,[w-28,wy,w-8,wy+16,w-8,h-6,w-28,h-6],wall);
+      poly(c,[w-28,wy,w-8,wy+16,w-8,h-6,w-28,h-6],'#1a0e2e45');
+      c.strokeStyle='#2a160a44';c.lineWidth=1.2;for(let i=0;i<5;i++){c.beginPath();c.moveTo(w-28,wy+22+i*20);c.lineTo(w-8,wy+36+i*20);c.stroke()}
+      windowPane(c,w-24,wy+34,13,22,'#2a7a8a99');
+      // fondasi batu berlapis + teras papan + tiang
+      for(let x=12;x<w-24;x+=19){c.fillStyle=x%38?'#8f8878':'#aaa391';c.beginPath();c.roundRect(x,h-17,18,11,4);c.fill();c.fillStyle='#fff4';c.fillRect(x+3,h-16,11,2.4)}
+      c.fillStyle=grad(c,h-30,h-14,'#b98a55','#6f4a2a');c.fillRect(8,h-28,w-32,12);
+      for(let x=8;x<w-24;x+=20){c.fillStyle='#0003';c.fillRect(x,h-28,1.6,12)}
+      for(const x of[20,w-52]){c.fillStyle='#6a4526';c.fillRect(x,wy+8,7,wh-16);c.fillStyle='#fff3';c.fillRect(x,wy+8,2,wh-16)}
+      // jendela berlapis + pintu panel + lampu teras + tanaman
+      windowPane(c,w*.13,wy+wh*.2,w*.17,wh*.34,'#c6452e99',true);
+      windowPane(c,w*.7,wy+wh*.2,w*.17,wh*.34,'#2a7a8a99',false);
+      c.fillStyle='#4a2f17';c.fillRect(w/2-23,h*.58-3,46,h*.36+3);
       c.fillStyle='#6a4526';c.fillRect(w/2-20,h*.58,40,h*.36);
       c.fillStyle='#8b5d33';c.fillRect(w/2-16,h*.58+3,14,h*.36-6);c.fillRect(w/2+2,h*.58+3,14,h*.36-6);
-      dab(c,w/2+10,h*.76,2.5,2.5,'#e6c26a');
-      facet(c,14,h*.42,w-28,h*.52); // sisi gelap + AO alas sebelum atap menimpa atasnya
-      // atap genteng berlapis + bubungan
-      c.fillStyle=roof;c.beginPath();c.moveTo(0,h*.46);c.lineTo(w*.22,h*.14);c.lineTo(w*.78,h*.14);c.lineTo(w,h*.46);c.lineTo(w-14,h*.5);c.lineTo(14,h*.5);c.closePath();c.fill();
-      c.strokeStyle='#00000033';c.lineWidth=2;
-      for(let y=h*.2;y<h*.46;y+=12){c.beginPath();c.moveTo(w*.2-(y-h*.14),y);c.lineTo(w*.8+(y-h*.14),y);c.stroke()}
-      for(let x=w*.24;x<w*.8;x+=16){c.beginPath();c.moveTo(x,h*.16);c.lineTo(x-18,h*.48);c.stroke()}
-      c.fillStyle='#5a2716';c.beginPath();c.roundRect(w*.2,h*.1,w*.6,12,6);c.fill();
-      c.fillStyle=signCol;c.beginPath();c.roundRect(w/2-Math.min(140,w/2-8),h*.3,Math.min(280,w-16),34,8);c.fill();
-      c.fillStyle='#fff7e0';c.font='bold 18px Verdana';c.textAlign='center';c.fillText(sign,w/2,h*.3+23,Math.min(270,w-24));
+      c.strokeStyle='#3a200c66';for(const x of[w/2-12,w/2-6,w/2+7,w/2+13]){c.beginPath();c.moveTo(x,h*.58+5);c.lineTo(x,h*.94-3);c.stroke()}
+      dab(c,w/2+13,h*.76,2.6,2.6,'#e6c26a');dab(c,w/2+12.4,h*.76-1,.9,.9,'#fff2c0');
+      c.fillStyle='#8f8878';c.beginPath();c.roundRect(w/2-26,h-14,52,8,3);c.fill();c.fillStyle='#cfc8b8';c.fillRect(w/2-22,h-14,44,2.6);
+      dab(c,w/2+34,h*.62,10,10,'#ffd27a',.35);c.fillStyle='#3a2a18';c.fillRect(w/2+31,h*.58,6,5);dab(c,w/2+34,h*.63,3.6,4.6,'#ffdf8a');
+      for(const x of[30,w-64]){dab(c,x,h-22,17,11,'#2f6a26');dab(c,x-4,h-30,12,9,'#4f8633');dab(c,x+6,h-34,3,3,'#e86a9a')}
+      facet(c,14,wy,w-42,wh);
+      // atap genteng sisik berlapis + papan nama kayu di bawah lisplang
+      roofTiles(c,0,h*.13,w,h*.34,roof);
+      c.fillStyle='#4d2f17';c.beginPath();c.roundRect(w/2-Math.min(142,w/2-8),h*.3,Math.min(284,w-16),36,8);c.fill();
+      material(c,w/2-Math.min(142,w/2-8),h*.3,Math.min(284,w-16),36,'papan');
+      c.fillStyle=signCol;c.beginPath();c.roundRect(w/2-Math.min(138,w/2-12),h*.3+4,Math.min(276,w-24),28,6);c.fill();
+      c.fillStyle='#fff7e0';c.font='bold 17px Verdana';c.textAlign='center';c.fillText(sign,w/2,h*.3+24,Math.min(268,w-32));
       extra?.(c);
     });};
   bld('d2_puskesmas',300,240,'#eef4ee','#2f8a6a','PUSKESMAS SUKAMAJU','#2f8a6a',c=>{
@@ -378,11 +405,11 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   const hotspots:[number,number,string,()=>void][]=[
     [2320,700,'Kebun Teh Sukamaju',tehPanel],[2920,760,'Tambang Sukamaju',tambangPanel],
     [3120,3060,'Pantai Sukamaju',pantaiPanel],[3120,530,'Gunung & Camping',gunungPanel],
-    [620,2500,'Puskesmas Sukamaju',puskesmasPanel],[350,1000,'Homestay Sukamaju',homestayPanel],
-    [860,2920,'Ojek Desa',ojekPanel],[1080,2470,'Bank Desa',bankDesaPanel],
-    [1420,2450,'Bengkel Modif',modifPanel],[360,2400,'Hajatan Warga',hajatanPanel],
+    [420,2440,'Puskesmas Sukamaju',puskesmasPanel],[350,1000,'Homestay Sukamaju',homestayPanel],
+    [860,2920,'Ojek Desa',ojekPanel],[1240,2440,'Bank Desa',bankDesaPanel],
+    [1620,2440,'Bengkel Modif',modifPanel],[360,2280,'Hajatan Warga',hajatanPanel],
     [880,970,'Pos Ronda',rondaPanel],[690,860,'Masjid Besar Sukamaju',masjidPanel],
-    [900,2460,'Balai Desa Baru: misi & festival',balaiPanel],[300,2680,'SD Sukamaju Baru',sekolahPanel],
+    [860,2440,'Balai Desa Baru: misi & festival',balaiPanel],[2150,3340,'SD Sukamaju Baru',sekolahPanel],
     [3000,1820,'Danau Besar: perahu & piknik',danauPanel]];
   function find(x:number,y:number):{label:string;run:()=>void}|undefined{
     if(u.kota)return;

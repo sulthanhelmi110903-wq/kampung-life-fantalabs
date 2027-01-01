@@ -6,16 +6,52 @@ import {settingsPanel} from './panel';
 import {ico} from './icons';
 const landscape=()=>{if(!matchMedia('(pointer:coarse)').matches)return;void document.documentElement.requestFullscreen?.().then(()=>(screen.orientation as unknown as {lock?:(o:string)=>Promise<void>}).lock?.('landscape')).catch(()=>{})};
 // Tokoh + kucing SVG (tampilan awal referensi Sulthan), bukan emoji/aset luar.
-const tokoh=`<svg width="190" height="170" viewBox="0 0 190 170" aria-hidden="true">
-<ellipse cx="70" cy="162" rx="42" ry="7" fill="#00000033"/><ellipse cx="142" cy="162" rx="30" ry="6" fill="#00000033"/>
-<path d="M52 96h13v58H52zM76 96h13v58H76z" fill="#2d4a7a"/><path d="M48 152h20v8H46zM73 152h20v8H71z" fill="#3a3a42"/>
-<path d="M46 52c0-8 10-13 24-13s24 5 24 13l3 46H43z" fill="#f4f1e8"/><path d="M46 52l-9 26 12 4 5-18M94 52l9 26-12 4-5-18" fill="#f0c8a0"/>
-<rect x="52" y="46" width="36" height="44" rx="9" fill="#2b2f3a"/><rect x="60" y="56" width="20" height="24" rx="5" fill="#3d4356"/>
-<circle cx="70" cy="24" r="21" fill="#f0c8a0"/><path d="M49 22c0-14 9-21 21-21s21 7 21 21c0 4-2 7-4 8-1-9-6-13-17-13S53 21 52 30c-2-1-3-4-3-8z" fill="#23232b"/>
-<g><path d="M118 158c-2-22 6-36 20-36s22 14 20 36z" fill="#e8862e"/><path d="M124 128l-4-14 12 7M152 128l4-14-12 7" fill="#e8862e"/>
-<circle cx="138" cy="122" r="15" fill="#f0963a"/><path d="M126 112l-3-11 10 6M150 112l3-11-10 6" fill="#f0963a"/>
-<path d="M158 152c14 2 20-6 17-18" fill="none" stroke="#e8862e" stroke-width="7" stroke-linecap="round"/>
-<path d="M124 140h28M123 150h30" stroke="#c96a1e" stroke-width="4" stroke-linecap="round"/></g></svg>`;
+const tokoh=`<svg width="230" height="205" viewBox="0 0 230 205" aria-hidden="true">
+<defs><linearGradient id="tkSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7d3ac"/><stop offset="1" stop-color="#e0a878"/></linearGradient>
+<linearGradient id="tkShirt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d8d2c2"/></linearGradient>
+<linearGradient id="tkCat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7a84a"/><stop offset="1" stop-color="#d96f1e"/></linearGradient></defs>
+<ellipse cx="82" cy="196" rx="52" ry="8" fill="#00000038"/><ellipse cx="172" cy="196" rx="38" ry="7" fill="#00000038"/>
+<!-- kaki + sepatu -->
+<path d="M62 118h17l2 62H63zM88 118h17l4 62H90z" fill="#2d4a7a"/><path d="M62 118h17l1 62h-8l-4-58zM88 118h17l2 62h-8l-5-58z" fill="#3d5f96"/>
+<path d="M58 178h28q8 2 6 10H54q-2-8 4-10M86 178h30q9 2 7 10H82q-2-8 4-10" fill="#3a3a42"/><path d="M54 186h38M82 186h41" stroke="#fff" stroke-width="3"/>
+<!-- lengan -->
+<path d="M54 66q-20 22-24 52l16 5q6-26 16-40z" fill="url(#tkSkin)"/><path d="M112 66q22 20 28 48l-16 7q-8-25-18-38z" fill="url(#tkSkin)"/>
+<circle cx="38" cy="126" r="10" fill="url(#tkSkin)"/><circle cx="132" cy="124" r="10" fill="url(#tkSkin)"/>
+<path d="M32 122q6 6 12 2M126 120q6 6 12 2" stroke="#c98a5a" stroke-width="2.4" fill="none"/>
+<!-- badan kemeja + ransel -->
+<path d="M52 62q0-14 31-14t31 14l5 62H47z" fill="url(#tkShirt)"/><path d="M83 48v76M52 74q14 8 31 2M114 74q-14 8-31 2" stroke="#b8b0a0" stroke-width="3" fill="none"/>
+<path d="M68 50l15 14 15-14-6-8H74z" fill="#e8e2d2" stroke="#b8b0a0" stroke-width="2.4"/>
+<circle cx="83" cy="82" r="3" fill="#8a93a8"/><circle cx="83" cy="96" r="3" fill="#8a93a8"/><circle cx="83" cy="110" r="3" fill="#8a93a8"/>
+<rect x="92" y="86" width="20" height="18" rx="3" fill="#f0ead8" stroke="#b8b0a0" stroke-width="2.4"/><path d="M92 92h20" stroke="#b8b0a0" stroke-width="2.4"/>
+<path d="M56 58q-8 34-2 62M110 58q8 34 2 62" stroke="#2b2f3a" stroke-width="11" fill="none"/><path d="M56 58q-8 34-2 62M110 58q8 34 2 62" stroke="#4a5064" stroke-width="4" fill="none"/>
+<rect x="47" y="120" width="72" height="10" fill="#5a3a1e"/><rect x="76" y="121" width="15" height="8" rx="2" fill="#ffd23f"/>
+<!-- kepala detail -->
+<rect x="74" y="38" width="18" height="16" rx="6" fill="url(#tkSkin)"/>
+<circle cx="57" cy="28" r="8" fill="url(#tkSkin)"/><circle cx="109" cy="28" r="8" fill="url(#tkSkin)"/>
+<ellipse cx="83" cy="27" rx="27" ry="29" fill="url(#tkSkin)"/>
+<path d="M55 26q-3-30 28-32 32 2 28 32-2 8-7 10-1-16-9-21-14-7-28-1-8 4-9 15-3-1-3-3" fill="#23232b"/>
+<path d="M62 8q10-8 24-6M70 3q12-4 24 2" stroke="#4a4a58" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+<path d="M64 26q6-4 12 0M90 26q6-4 12 0" stroke="#3a2a1e" stroke-width="3" fill="none" stroke-linecap="round"/>
+<ellipse cx="70" cy="33" rx="4.6" ry="5.6" fill="#fff"/><ellipse cx="96" cy="33" rx="4.6" ry="5.6" fill="#fff"/>
+<circle cx="70" cy="34" r="3" fill="#2b1c12"/><circle cx="96" cy="34" r="3" fill="#2b1c12"/><circle cx="71.4" cy="32.4" r="1.1" fill="#fff"/><circle cx="97.4" cy="32.4" r="1.1" fill="#fff"/>
+<path d="M83 36q3 6-1 9" stroke="#c98a5a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<path d="M72 49q11 9 22 0" stroke="#8a4a3a" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+<circle cx="62" cy="44" r="6" fill="#f0a08a" opacity=".55"/><circle cx="104" cy="44" r="6" fill="#f0a08a" opacity=".55"/>
+<!-- kucing detail -->
+<g><path d="M196 184q24 4 26-20" fill="none" stroke="#d96f1e" stroke-width="11" stroke-linecap="round"/><path d="M210 178q10-2 12-14" fill="none" stroke="#fff3e0" stroke-width="6" stroke-linecap="round"/>
+<path d="M142 192q-4-44 14-66 12-14 30 0 18 22 14 66z" fill="url(#tkCat)"/>
+<path d="M158 192q-2-34 13-52 15 18 13 52z" fill="#ffe8cc"/>
+<path d="M146 150q12 6 24 1M144 168q14 7 28 1M196 150q-12 6-24 1M198 168q-14 7-28 1" stroke="#b85a14" stroke-width="5" fill="none" stroke-linecap="round"/>
+<ellipse cx="158" cy="192" rx="15" ry="8" fill="#e8862e"/><ellipse cx="186" cy="192" rx="15" ry="8" fill="#e8862e"/>
+<path d="M150 190v5M158 189v6M178 189v6M186 190v5" stroke="#b85a14" stroke-width="2.6"/>
+<path d="M148 108l-8-28 26 14M194 108l8-28-26 14" fill="#e8862e"/><path d="M148 100l-4-16 15 8M194 100l4-16-15 8" fill="#ffb8c8"/>
+<circle cx="171" cy="112" r="31" fill="url(#tkCat)"/>
+<path d="M156 88q4 10 2 18M171 84v18M186 88q-4 10-2 18" stroke="#b85a14" stroke-width="4.4" fill="none" stroke-linecap="round"/>
+<ellipse cx="159" cy="112" rx="6" ry="7.4" fill="#fff"/><ellipse cx="183" cy="112" rx="6" ry="7.4" fill="#fff"/>
+<circle cx="159" cy="113" r="3.8" fill="#1d4a2a"/><circle cx="183" cy="113" r="3.8" fill="#1d4a2a"/><circle cx="160.6" cy="110.6" r="1.3" fill="#fff"/><circle cx="184.6" cy="110.6" r="1.3" fill="#fff"/>
+<path d="M165 124h12l-6 7z" fill="#e86a8a"/><path d="M171 131q0 7-9 6M171 131q0 7 9 6" stroke="#8a4a3a" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M146 122l-24-5M147 130l-23 4M196 122l24-5M195 130l23 4" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>
+<circle cx="150" cy="126" r="6" fill="#f0a08a" opacity=".5"/><circle cx="192" cy="126" r="6" fill="#f0a08a" opacity=".5"/></g></svg>`;
 export class Menu extends Phaser.Scene{
   constructor(){super('menu')}
   create(){this.events.once('shutdown',menuBg());this.main()}
@@ -59,7 +95,7 @@ export class Menu extends Phaser.Scene{
     q('n').onclick=()=>saved?this.start():baru();
     if(saved)q('baru').onclick=baru;
     q('mabar').onclick=()=>this.start('mabar');
-    q('prestasi').onclick=()=>this.start('menu');
+    q('prestasi').onclick=()=>this.start('prestasi');
     q('misi').onclick=()=>this.start('jurnal');
     q('toko').onclick=()=>this.start('usaha');
     q('event').onclick=()=>this.start('harian');

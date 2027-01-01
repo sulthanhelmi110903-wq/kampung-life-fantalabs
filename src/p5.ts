@@ -22,7 +22,14 @@ const HOUSE=[['Rumah kayu',1200000],['Rumah tembok',2500000],['Rumah gedong',500
 const UPS:Record<string,[string,number]>={teras:['Teras',200000],dapur:['Dapur',300000],kamar:['Kamar tambahan',400000]};
 const BUILD:Record<string,[string,number]>={ayam:['Kandang ayam (+4 hewan)',150000],sapi:['Kandang sapi (+4 hewan)',400000],kebun:['Petak tani (+8)',200000],pagar:['Pagar',50000],saung:['Saung',100000],sumur:['Sumur',150000],warung:['Warung sendiri',1200000]};
 const ROOF=['#d0522a','#2f6a7a','#3f7a3a','#6a3f7a'],WALL=['#f2e2bd','#c99760','#c9d4d8','#e8b4a0'];
-export const lotSolids=(s:Save):Rect[]=>[...(s.p5.house?[{x:2190,y:2150,w:200,h:90}]:[]),...(s.p5.b.includes('warung')?[{x:2410,y:2590,w:170,h:70}]:[])];
+export const lotSolids=(s:Save):Rect[]=>[
+ ...(s.p5.house?[{x:2290-150*(.7+s.p5.house*.12),y:2240-200*(.7+s.p5.house*.12),w:300*(.7+s.p5.house*.12),h:194*(.7+s.p5.house*.12)}]:[]),
+ ...(s.p5.up.includes('dapur')?[{x:2132,y:2132,w:84,h:120}]:[]),
+ ...(s.p5.up.includes('kamar')?[{x:2364,y:2162,w:84,h:90}]:[]),
+ ...(s.p5.b.includes('warung')?[{x:2389,y:2534,w:212,h:124}]:[]),
+ ...(s.p5.b.includes('ayam')?[{x:2485,y:2292,w:120,h:52},{x:2485,y:2292,w:8,h:90},{x:2597,y:2292,w:8,h:90}]:[]),
+ ...(s.p5.b.includes('sapi')?[{x:2485,y:2402,w:120,h:52},{x:2485,y:2402,w:8,h:90},{x:2597,y:2402,w:8,h:90}]:[]),
+ ...(s.p5.b.includes('sumur')?[{x:2300,y:2600,w:60,h:44}]:[])];
 export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,rest:()=>void,recipes:()=>void,sit:(x:number,y:number)=>void=()=>rest()){
   const q=s.p5;q.land=Math.max(0,Math.min(4,q.land|0));const save=()=>storeSave(s),has=(k:string)=>s.inv[k]??0;
   const log=(t:string)=>{s.log=[`H${s.day} ${t}`,...s.log].slice(0,12)};

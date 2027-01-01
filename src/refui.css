@@ -100,3 +100,35 @@
 }
 #rgrid #bag,#rgrid #act,#rgrid #run{background-image:linear-gradient(180deg,#8a5a2e,#5d3a1c)!important}
 #rgrid #act{background-image:linear-gradient(180deg,#a8682a,#6e3f14)!important}
+/* --- 1.27: latar menu desa hidup + dialog NPC kecil + geser Hidup/Harian --- */
+#desabg{background:linear-gradient(#5fb2e8,#ffe2a8 62%,#4f8a38)}
+#desabg>div{inset:-24px}
+#desabg svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mb-cloud{animation:mbdrift linear infinite alternate}
+@keyframes mbdrift{from{translate:-26px 0}to{translate:42px 0}}
+.mb-bird{animation:mbdrift linear infinite alternate}
+.mb-sway{transform-origin:bottom center;animation:mbsway 3.6s ease-in-out infinite alternate}
+@keyframes mbsway{from{rotate:-.7deg}to{rotate:.9deg}}
+.mb-bob{animation:mbbob 1.15s ease-in-out infinite alternate}
+@keyframes mbbob{from{translate:0 0}to{translate:0 -5px}}
+.mb-flag{transform-origin:left center;animation:mbflag 1.6s ease-in-out infinite alternate}
+@keyframes mbflag{from{transform:skewY(-2.4deg)}to{transform:skewY(2.6deg)}}
+.mb-lamp{animation:mblamp 2.2s ease-in-out infinite alternate}
+@keyframes mblamp{from{opacity:.55}to{opacity:1}}
+.mb-water{stroke-dasharray:26 18;animation:mbwater 2.6s linear infinite}
+@keyframes mbwater{to{stroke-dashoffset:-88}}
+@media(prefers-reduced-motion:reduce){.mb-cloud,.mb-bird,.mb-sway,.mb-bob,.mb-flag,.mb-water{animation:none}}
+#mainmenu .logo{background:repeating-linear-gradient(3deg,#8a5a30 0 13px,#7d4f28 13px 26px);border:3px solid #4d2f17;border-radius:16px;box-shadow:0 7px 0 #2a190b,inset 0 2px #ffe9bd66}
+#mainmenu .tokoh{left:44%;bottom:4%}
+#mainmenu .papan{right:5%;bottom:40%;padding:5px 12px;font-size:clamp(12px,2vw,19px)}
+#rgrid #hidup,#rgrid #evb{transform:translateX(-16px)}
+#dlg:not(.sheet){width:min(420px,68vw);max-height:52dvh;min-height:0;padding:8px 11px 8px 86px;font-size:12.5px;line-height:1.35;bottom:64px;border-radius:16px}
+#dlg:not(.sheet) h3{font-size:15px;margin:1px 0 3px;text-align:left}
+#dlg:not(.sheet) p{margin:2px 0 7px;text-align:left}
+#dlg:not(.sheet) .portrait{width:66px;height:66px;left:12px;top:12px}
+#dlg:not(.sheet) .btn{width:calc(33.333% - 6px);min-height:33px;padding:5px 4px;font-size:12px;margin:2px 0}
+@media(max-height:430px){
+ #dlg:not(.sheet){width:min(440px,72vw);max-height:58dvh;bottom:58px;padding-left:82px}
+ #dlg:not(.sheet) .portrait{width:58px;height:58px}
+ #mainmenu .tokoh{transform:scale(.78);transform-origin:bottom left;bottom:2%}
+}

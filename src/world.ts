@@ -22,7 +22,7 @@ export const clearZones:Rect[]=[
   {x:2140,y:2080,w:980,h:760}, // lahan pemain tingkat maksimum
   {x:2620,y:1660,w:760,h:460}, // usaha pemancingan + tepi selatan danau
   {x:1320,y:540,w:340,h:240},{x:1210,y:2670,w:340,h:240},{x:400,y:1980,w:340,h:240}, // cabang pasar/terminal/lapangan
-  {x:1610,y:2220,w:220,h:330}, // tower sinyal
+  {x:1710,y:2380,w:220,h:300}, // tower sinyal
   {x:1370,y:2490,w:380,h:280}, // kos
   {x:1510,y:1490,w:340,h:240}, // kolam budidaya
   {x:1310,y:900,w:380,h:270}, // pabrik tahu tempe
@@ -60,8 +60,8 @@ export function buildWorld(sc:Phaser.Scene){
     cast(g,x,y,sw,sh);
     sc.add.image(x,y,key).setOrigin(.5,.94).setDepth(y).setScale(1/DPR);solids.push({x:x-sw/2,y:y-sh,w:sw,h:sh})};
   const homes:[number,number,string,string,string?][]=[[240,340,'#c99760','#d0522a'],[1300,380,'#e8cf93','#b4452f','WARUNG BU SRI'],[900,2180,'#e9e1c8','#a4472f','BALAI DESA'],[1280,2180,'#b9b2a4','#7d5030','BENGKEL'],[1665,380,'#e8cf9c','#c85a2a','TOKO']];
-  homes.forEach(([x,y,wall,roof,sign],i)=>{tex(sc,'h'+i,sign?.startsWith('WARUNG')?385:330,sign?.startsWith('WARUNG')?322:276,c=>house(c,wall,roof,sign),DPR);put('h'+i,x,y,sign?.startsWith('WARUNG')?290:250,108)});
-  npcHouses.forEach(([x,y,wall,roof],i)=>{const k=y>3000?.85:1;tex(sc,'w'+i,330*k,276*k,c=>{c.scale(k,k);house(c,wall,roof)},DPR);put('w'+i,x,y,250*k,108*k)});
+  homes.forEach(([x,y,wall,roof,sign],i)=>{const w=sign?.startsWith('WARUNG');tex(sc,'h'+i,w?385:330,w?322:276,c=>house(c,wall,roof,sign),DPR);put('h'+i,x,y,w?360:306,w?238:204)});
+  npcHouses.forEach(([x,y,wall,roof],i)=>{const k=y>3000?.85:1;tex(sc,'w'+i,330*k,276*k,c=>{c.scale(k,k);house(c,wall,roof)},DPR);put('w'+i,x,y,306*k,204*k)});
   tex(sc,'tree',286,333,tree,DPR);
   const trees:[number,number][]=[[80,160],[500,150],[1080,240],[1090,700],[80,560],[1740,200],[1720,1030],[80,1040],[760,1010],[1220,1020]];
   for(let x=2100;x<2580;x+=150)for(let y=180;y<1760;y+=190)if(y<780||y>1450)trees.push([x+rnd()*40,y]);
@@ -82,7 +82,7 @@ export function buildWorld(sc:Phaser.Scene){
   cast(g,420,1360,150,60);sc.add.image(420,1362,'saung').setOrigin(.5,.94).setDepth(1362);
   const art=(k:string,w:number,h:number,p:(c:CanvasRenderingContext2D)=>void,pos:[number,number][],sw=0,sh=0)=>{
     tex(sc,k,w,h,p,DPR);for(const[x,y]of pos){if(sw)put(k,x,y,sw,sh);else sc.add.image(x,y,k).setOrigin(.5,.94).setDepth(y).setScale(1/DPR)}};
-  art('masjid',220,210,masjid,[[690,760]],160,80);
+  art('masjid',220,210,masjid,[[690,760]],200,150);
   art('palm',140,200,palm,[[160,500],[1100,500],[1740,600],[2140,900],[740,2080],[60,2040]],18,16);
   art('bamboo',100,160,bamboo,[[1730,120],[2140,120],[2450,1060],[80,760],[1750,1780]],60,20);
   art('lamp',40,100,lamp,[[470,830],[1100,830],[1500,830],[660,1890],[1150,1890],[415,3640],[1405,3640],[2100,3640],[2775,3640],[3435,3640],[3580,1780]]);
@@ -90,14 +90,14 @@ export function buildWorld(sc:Phaser.Scene){
   art('fence',200,42,fence,[[1550,2090],[1550,2340],[220,800],[960,800]],196,10);
   const v:[string,number,number][]=[['bus',1150,1000],['sepeda',330,760],['motor',1380,480],['matic',1450,480],['pickup',1430,2200],['mobil',1060,2200]];
   for(const[k,x,y]of v)art(k,200,104,c=>vehicle(c,k),[[x,y]],k==='bus'?180:k==='pickup'||k==='mobil'?130:60,24);
-  art('tent0',150,130,c=>tent(c,'#c6402f'),[[1210,720]],120,30);art('tent1',150,130,c=>tent(c,'#2f7a9a'),[[1350,740]],120,30);art('tent2',150,130,c=>tent(c,'#d99a2b'),[[1650,720]],120,30);
+  art('tent0',150,130,c=>tent(c,'#c6402f'),[[1210,720]],140,86);art('tent1',150,130,c=>tent(c,'#2f7a9a'),[[1350,740]],140,86);art('tent2',150,130,c=>tent(c,'#d99a2b'),[[1650,720]],140,86);
   tex(sc,'bush',80,60,bush,DPR);
   for(let i=0;i<150;i++){const x=40+rnd()*2500,y=40+rnd()*2400;
     const road=(y>820&&y<1000)||(x>480&&x<640)||(y>1870&&y<2020)||(x>1390&&x<1550&&y<870)||(y>490&&y<610&&x<1180);
     if(!road&&!(x>2120&&y>2060)&&Math.abs(x-riverX(y))>150&&!(y>1050&&y<1750&&x<1700)&&!(y>2050&&x<680))sc.add.image(x,y,'bush').setOrigin(.5,.85).setDepth(y).setScale((.7+rnd()*.5)/DPR)}
   decorate(sc);
   const big:[string,number,number,string,string][]=[['SD SUKAMAJU',300,2770,'#f2e2bd','#c4432c'],['TERMINAL',1060,2720,'#c9d4d8','#2f6a7a']];
-  big.forEach(([sign,x,y,wall,roof],i)=>{tex(sc,'b'+i,385,322,c=>{c.scale(1.17,1.17);house(c,wall,roof,sign)},DPR);put('b'+i,x,y,300,110)});
+  big.forEach(([sign,x,y,wall,roof],i)=>{tex(sc,'b'+i,385,322,c=>{c.scale(1.17,1.17);house(c,wall,roof,sign)},DPR);put('b'+i,x,y,360,238)});
   art('bus2',200,104,c=>vehicle(c,'bus'),[[860,2850],[1240,2850]],180,30);
   for(let i=0;i<130;i++){const x=2640+rnd()*740,y=200+rnd()*600,k=i%5?'tree':i%2?'bamboo':'palm';if(y>780||Math.abs(x-3000)<60)continue;cast(g,x,y,34,16);sc.add.image(x,y,k).setOrigin(.5,.94).setDepth(y).setScale(1/DPR);solids.push({x:x-12,y:y-16,w:24,h:16})}
   for(let x=1850;x<3400;x+=170)for(let y=2050;y<2800;y+=210)if(Math.abs(x-riverX(y))>200&&!(x>2040&&x<2660&&y>2050&&y<2820))put('tree',x+rnd()*60,y+rnd()*40,28,20);
