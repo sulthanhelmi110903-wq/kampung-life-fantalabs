@@ -35,8 +35,8 @@ export function makeMabar(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getNpc:()=
   const url=(p:string)=>`${base()}/kampungLife/rooms/${code}/${p}.json${cfg()?.apiKey?`?key=${encodeURIComponent(cfg()!.apiKey!)}`:''}`;
   const req=async(p:string,method:string,body?:unknown)=>{const r=await fetch(url(p),{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
     if(!r.ok){const bodyText=await r.text().catch(()=>'');
-      if(r.status===401||r.status===403||/permission denied/i.test(bodyText))throw new Error('Firebase menolak akses (Permission denied): rules Realtime Database belum mengizinkan baca/tulis kampungLife/rooms. Pasang rules persis di docs/MABAR-FIREBASE.md lewat Firebase Console > Realtime Database > Rules, lalu coba lagi.');
-      throw new Error('Firebase '+r.status+(bodyText?': '+bodyText.slice(0,120):''))}
+      if(r.status===401||r.status===403||/permission denied/i.test(bodyText))throw new Error('akses ditolak');
+      throw new Error('gagal '+r.status)}
     return r};
   const me=():MabarPlayer=>({id,name:s.name,x:Math.round(s.x),y:Math.round(s.y),dir:0,frame:0,shirt:s.shirt,pants:s.pants,hair:s.hair,area:s.usaha.kota?'kota':'desa',house:s.p5.house,land:s.p5.land,roof:s.p5.roof,wall:s.p5.wall,emote:'',emoteAt:0,joined:joinedAt,seen:Date.now()});
   let joinedAt=Date.now(),myEmote='',myEmoteAt=0;
@@ -49,7 +49,7 @@ export function makeMabar(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getNpc:()=
     renderChat();syncSprites();
   }
   function merge(path:string,data:unknown){
-    // patch SSE Firebase: gabung dangkal per cabang agar hemat dan tidak menimpa cabang lain
+    // patch SSE: gabung dangkal per cabang agar hemat dan tidak menimpa cabang lain
     const cur:RoomData={players:Object.fromEntries(players),chats:Object.fromEntries(chats.map(c=>[c.id,c])),event};
     if(path==='/'&&data&&typeof data==='object')return setRoom(data as RoomData);
     const parts=path.split('/').filter(Boolean);let o:any=cur;
@@ -65,7 +65,7 @@ export function makeMabar(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getNpc:()=
     const c:Chat={id:uid(),from:id,name:s.name,text:text.slice(0,120),at:Date.now()};
     chats=[...chats,c].slice(-30);renderChat();
     if(mode==='demo')bc?.postMessage({t:'chat',c});
-    else if(mode==='firebase')await req('chats/'+c.id,'PUT',c).catch(e=>say('Chat gagal terkirim. '+(e instanceof Error?e.message:'Periksa aturan Firebase.')));
+    else if(mode==='firebase')await req('chats/'+c.id,'PUT',c).catch(e=>say('Chat gagal terkirim. Periksa koneksi internet.'));
   }
   async function sendEvent(kind:string,label:string,x:number,y:number){
     const e={id:uid(),kind,label,x,y,at:Date.now(),from:s.name};event=e;showEvent();
@@ -85,7 +85,7 @@ export function makeMabar(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getNpc:()=
       if(m.t==='hello')void sendPlayer(state(0,0));
     };
     bc.postMessage({t:'hello',id});void sendPlayer(state(0,0));
-    say(`Mode demo lokal aktif, kode ${c}. Buka tab/perangkat browser yang sama untuk pemain kedua, atau nyalakan pemain demo. Ini bukan online Firebase.`);
+    say(`Kode ${c}. Bagikan ke teman.`);
   }
   async function connectFirebase(c:string,create:boolean){
     disconnect(false);mode='firebase';code=c;joinedAt=Date.now();players=new Map([[id,me()]]);
@@ -95,9 +95,9 @@ export function makeMabar(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getNpc:()=
       es=new EventSource(url('').replace('/.json','/.json'));
       const on=(ev:MessageEvent)=>{try{const d=JSON.parse(ev.data);merge(d.path||'/',d.data)}catch{}};
       es.addEventListener('put',on as EventListener);es.addEventListener('patch',on as EventListener);
-      es.onerror=()=>say('Koneksi Firebase terputus atau rules menolak baca kampungLife/rooms (Permission denied). Pasang rules di docs/MABAR-FIREBASE.md lewat Firebase Console > Realtime Database > Rules. Data lokal tetap aman.');
-      say(`Mabar Firebase aktif. Kode room ${c}, bagikan ke teman.`);
-    }catch(e){mode='off';say('Gagal masuk Firebase. '+(e instanceof Error&&/Permission denied|Firebase \d/.test(e.message)?e.message:'Periksa koneksi, databaseURL, dan aturan Realtime Database.'))}
+      es.onerror=()=>say('Koneksi mabar terputus. Periksa internet, lalu masuk lagi pakai kode yang sama.');
+      say(`Mabar aktif. Kode ${c}, bagikan ke teman.`);
+    }catch(e){mode='off';say('Gagal masuk mabar. Periksa koneksi internet lalu coba lagi.')}
   }
   function disconnect(notify=true){
     if(mode==='demo')bc?.postMessage({t:'leave',id});
@@ -147,51 +147,28 @@ export function makeMabar(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getNpc:()=
   function renderChat(){
     const el=document.getElementById('mabar-chat');if(el)el.innerHTML=chats.length?chats.map(c=>`<div><b>${esc(c.name)}:</b> ${esc(c.text)}</div>`).join(''):'<div>Belum ada chat.</div>';
     const st=document.getElementById('mabar-status');
-    if(st)st.textContent=mode==='off'?'Belum masuk room':`${mode==='firebase'?'Online Firebase':'Demo lokal (bukan online)'} · kode ${code} · ${players.size} pemain · ${host?'kamu host NPC':'host pemain lain'}`;
+    if(st)st.textContent=mode==='off'?'Buat kode baru atau masukkan kode teman.':`Kode ${code} · ${players.size} pemain`;
     const list=document.getElementById('mabar-players');
     if(list)list.innerHTML=[...players.values()].sort((a,b)=>a.joined-b.joined).map(p=>`<span class="mabar-chip">${esc(p.name)}${p.id===id?' (kamu)':''}</span>`).join('')||'<span>Belum ada pemain.</span>';
   }
   function panel(){
-    const c=cfg(),bawaan=usingDefaultConfig();
-    dialog('Mabar Kampung Life',`<div class="mabar-box">
+    dialog('Mabar',`<div class="mabar-box">
       <p id="mabar-status"></p><div id="mabar-players" class="mabar-players"></div>
-      <label>Kode room<input id="mabar-code" maxlength="6" value="${esc(code||newCode())}" autocomplete="off"></label>
+      <label>Kode<input id="mabar-code" maxlength="6" value="${esc(code)}" placeholder="Masukkan kode" autocomplete="off" autocapitalize="characters"></label>
       <div class="mabar-grid">
-        <button class="btn" id="mabar-create">Buat room Firebase</button>
-        <button class="btn" id="mabar-join">Gabung Firebase</button>
-        <button class="btn" id="mabar-demo">Demo lokal 2 pemain</button>
-        <button class="btn" id="mabar-bot">${botOn?'Matikan':'Nyalakan'} pemain demo</button>
+        <button class="btn" id="mabar-create">Bikin kode</button>
+        <button class="btn" id="mabar-join">Masuk kode</button>
       </div>
       <div id="mabar-chat" class="mabar-chat" aria-live="polite"></div>
-      <label>Chat<input id="mabar-text" maxlength="120" placeholder="Tulis pesan untuk room"></label>
-      <div class="mabar-grid"><button class="btn" id="mabar-send">Kirim chat</button>
-      ${['Halo!','Ayo mancing','Mantap','Sini kumpul'].map(e=>`<button class="btn mabar-emote" data-e="${e}">${e}</button>`).join('')}</div>
-      <h3>Aktivitas bareng</h3><div class="mabar-grid">
-        <button class="btn" data-act="mancing">Mancing bareng</button>
-        <button class="btn" data-act="api">Api unggun gunung</button>
-        <button class="btn" data-act="balai">Kumpul balai desa</button>
-        <button class="btn" data-act="kota">Jalan ke kota</button>
-      </div>
-      <details><summary>Konfigurasi Firebase gratis</summary>
-      <p>${bawaan?'Config bawaan aktif: project kampung-life sudah terintegrasi, langsung buat atau gabung room tanpa menempel config. Tempel JSON di bawah hanya bila ingin override ke project Firebase lain.':'Config override aktif dari perangkat ini (window/localStorage), menggantikan config bawaan kampung-life. Kosongkan kotak di bawah lalu simpan untuk kembali ke config bawaan.'}</p>
-      <label>Config JSON override<textarea id="mabar-cfg" rows="4" placeholder='{"databaseURL":"https://NAMA-default-rtdb.firebaseio.com","apiKey":"..."}'>${bawaan?'':esc(JSON.stringify(c))}</textarea></label>
-      <button class="btn" id="mabar-savecfg">Simpan config override</button>
-      <p><small>Mabar online butuh rules Realtime Database yang mengizinkan baca/tulis hanya jalur kampungLife/rooms. Jika muncul Permission denied, rules itu belum dipasang: contoh persisnya ada di docs/MABAR-FIREBASE.md. Jangan pakai aturan terbuka untuk data pribadi.</small></p></details>
-      </div>`,[['Tutup',()=>{}],...(mode!=='off'?[['Keluar room',()=>disconnect()] as [string,()=>void]]:[])]);
+      <label>Chat<input id="mabar-text" maxlength="120" placeholder="Tulis chat"></label>
+      <div class="mabar-grid"><button class="btn" id="mabar-send">Kirim chat</button></div>
+      </div>`,[['Tutup',()=>{}],...(mode!=='off'?[['Keluar',()=>disconnect()] as [string,()=>void]]:[])]);
     const q=<T extends HTMLElement>(x:string)=>document.querySelector<T>('#'+x)!;
-    const codeVal=()=>cleanCode(q<HTMLInputElement>('mabar-code').value)||newCode();
-    q('mabar-create').onclick=()=>{close();void connectFirebase(codeVal(),true)};
-    q('mabar-join').onclick=()=>{close();void connectFirebase(codeVal(),false)};
-    q('mabar-demo').onclick=()=>{connectDemo(codeVal());panel()};
-    q('mabar-bot').onclick=()=>{if(mode!=='demo')connectDemo(codeVal());botOn=!botOn;if(!botOn){players.delete('demo-bot');syncSprites()}panel()};
-    q('mabar-send').onclick=()=>{const i=q<HTMLInputElement>('mabar-text');if(mode==='off')return say('Masuk room dulu untuk chat.');if(i.value.trim()){void sendChat(i.value.trim());i.value=''}};
-    document.querySelectorAll<HTMLElement>('.mabar-emote').forEach(b=>b.onclick=()=>{myEmote=b.dataset.e||'';myEmoteAt=Date.now();void sendChat(myEmote);void sendPlayer(state(0,0))});
-    document.querySelectorAll<HTMLElement>('[data-act]').forEach(b=>b.onclick=()=>{if(mode==='off')return say('Masuk room dulu untuk aktivitas bareng.');
-      const a=b.dataset.act;const spot=a==='mancing'?['Mancing bareng di dermaga',3000,1400]:a==='api'?['Api unggun di gunung',3100,360]:a==='kota'?['Kumpul di terminal, jalan ke kota',1060,2690]:['Kumpul di balai desa',920,2140];
-      void sendEvent(a!,spot[0] as string,spot[1] as number,spot[2] as number);close()});
-    q('mabar-savecfg').onclick=()=>{const raw=q<HTMLTextAreaElement>('mabar-cfg').value.trim();
-      if(!raw){localStorage.removeItem('kl.firebase');say('Override dihapus. Config bawaan kampung-life aktif lagi, langsung buat atau gabung room.');panel();return}
-      try{const v=JSON.parse(raw);if(!String(v.databaseURL||'').startsWith('https://'))throw 0;localStorage.setItem('kl.firebase',JSON.stringify(v));say('Config override tersimpan di perangkat ini, menggantikan config bawaan. Sekarang buat atau gabung room.');panel()}catch{say('Config tidak valid. Wajib JSON dengan databaseURL https, atau kosongkan untuk config bawaan.')}};
+    q('mabar-create').onclick=()=>{close();void connectFirebase(newCode(),true)};
+    q('mabar-join').onclick=()=>{const c=cleanCode(q<HTMLInputElement>('mabar-code').value);if(!c)return say('Masukkan kode dulu.');close();void connectFirebase(c,false)};
+    const kirim=()=>{const i=q<HTMLInputElement>('mabar-text');if(mode==='off')return say('Bikin kode atau masuk kode dulu untuk chat.');if(i.value.trim()){void sendChat(i.value.trim());i.value=''}};
+    q('mabar-send').onclick=kirim;
+    q<HTMLInputElement>('mabar-text').onkeydown=e=>{if(e.key==='Enter')kirim()};
     renderChat();
   }
   function tick(dt:number,dir:number,frame:number){

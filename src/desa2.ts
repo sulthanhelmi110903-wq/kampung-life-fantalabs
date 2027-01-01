@@ -29,9 +29,9 @@ export const CALON_KOS:string[]=NPCD.map(n=>n[0].replace(/\s*\(.*\)/,''));
 /** Registry bangunan desa2: jarak antar-bangunan >=70px, satu sumber gambar+tabrakan.
  * [key,x,baseY,w,h] — tabrakan menutup dinding+atap bawah, pintu selatan tetap terjangkau. */
 export const DESA2_BLD:[string,number,number,number,number][]=[
- ['d2_puskesmas',340,2460,300,240],['d2_homestay',350,950,300,250],['d2_bank',1240,2460,280,240],
+ ['d2_puskesmas',340,2460,300,240],['d2_homestay',315,950,300,250],['d2_bank',1240,2460,280,240],
  ['d2_balai',800,2460,340,260],['d2_sekolah',2150,3280,320,240],['d2_modif',1740,2820,280,230],
- ['d2_masjid',690,800,340,330],['d2_tambang',2880,720,320,260],['d2_ronda',900,990,190,190],
+ ['d2_masjid',630,800,340,330],['d2_tambang',2880,720,320,260],['d2_ronda',900,990,190,190],
  ['d2_hajatan',340,2080,360,240],['d2_pantai',3120,3120,300,220],['d2_camping',3200,420,300,230]];
 export const DESA2_SOLIDS:Rect[]=DESA2_BLD.map(([,x,y,w,h])=>({x:x-w/2+6,y:y-h*.78,w:w-12,h:h*.78-6}));
 export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
@@ -418,10 +418,10 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   const hotspots:[number,number,string,()=>void][]=[
     [2320,700,'Kebun Teh Sukamaju',tehPanel],[2880,780,'Tambang Sukamaju',tambangPanel],
     [3120,3060,'Pantai Sukamaju',pantaiPanel],[3200,480,'Gunung & Camping',gunungPanel],
-    [340,2520,'Puskesmas Sukamaju',puskesmasPanel],[350,1000,'Homestay Sukamaju',homestayPanel],
+    [340,2520,'Puskesmas Sukamaju',puskesmasPanel],[315,1000,'Homestay Sukamaju',homestayPanel],
     [860,2920,'Ojek Desa',ojekPanel],[1240,2520,'Bank Desa',bankDesaPanel],
     [1740,2880,'Bengkel Modif',modifPanel],[340,2140,'Hajatan Warga',hajatanPanel],
-    [900,1030,'Pos Ronda',rondaPanel],[690,860,'Masjid Besar Sukamaju',masjidPanel],
+    [900,1030,'Pos Ronda',rondaPanel],[630,860,'Masjid Besar Sukamaju',masjidPanel],
     [800,2520,'Balai Desa Baru: misi & festival',balaiPanel],[2150,3340,'SD Sukamaju Baru',sekolahPanel],
     [3000,1820,'Danau Besar: perahu & piknik',danauPanel]];
   function find(x:number,y:number):{label:string;run:()=>void}|undefined{

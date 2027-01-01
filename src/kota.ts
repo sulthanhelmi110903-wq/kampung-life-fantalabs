@@ -89,6 +89,15 @@ const knKey=(i:number,d:number,f:number)=>{const k=`kn${i}${d}${f}`;
         if(w>h)for(let i=10;i<w;i+=90)c.fillRect(x+i,y+h/2-3,48,6);else for(let i=10;i<h;i+=90)c.fillRect(x+w/2-3,y+i,6,48);
       };
       road(0,590,CW,110);road(0,1095,CW,100);road(1760,0,100,CH);road(2960,0,100,CH);
+      // jalur masuk tiap gedung ke jalan terdekat (trotoar terang + tepi)
+      const masuk=(x1:number,y1:number,x2:number,y2:number)=>{c.strokeStyle='#7d8388';c.lineWidth=52;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+        c.strokeStyle='#c9c2b2';c.lineWidth=42;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+        c.strokeStyle='#e3dcc8';c.lineWidth=26;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()};
+      for(const x of[180,580,1080,1460,2050,2450,2800,3220])masuk(x,520,x,590); // baris mal/kantor/hotel + apartemen dkk ke jalan tengah
+      masuk(280,900,280,1095);masuk(850,900,850,1095); // warteg + cabang warung kota
+      for(const x of[320,920,1360,2400])masuk(x,1220,x,1095); // stasiun/ruko/kos kota/dealer ke jalan selatan
+      masuk(1900,240,3500,240); // trotoar depan baris utara (bank/RS/sekolah/kampus)
+      for(const x of[2230,2655,3450])masuk(x,240,x,590); // gang antar-gedung baris utara ke jalan tengah
       for(let i=0;i<6;i++)c.fillRect(430+i*26,596,16,98);
       for(let i=0;i<6;i++)c.fillRect(2430+i*26,596,16,98);
       c.fillStyle='#c9b896';c.fillRect(60,800,300,150); // plaza terminal

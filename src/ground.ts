@@ -14,13 +14,19 @@ export const paths:Seg[]=[
  [1470,2890,1900,2890,54],[1740,2820,1740,2890,46], // bengkel modif
  [1405,3340,2320,3340,54],[2150,3280,2150,3340,46],[2150,3340,2150,3660,46], // sekolah baru
  [340,2080,340,2240,46],[340,2140,560,2140,46], // hajatan ke lapangan/jalan
- [350,950,350,1030,46],[900,990,900,1080,44],[690,800,690,900,46], // homestay/ronda/masjid besar
+ [315,950,315,1030,46],[900,990,900,1080,44],[630,800,630,900,46], // homestay/ronda/masjid besar
  [2880,720,2880,900,46],[3200,420,3200,900,44],[3120,2950,3120,3120,46], // tambang/camping/pantai
  [240,340,240,470,44],[1300,380,1300,550,46],[1665,380,1665,550,46],[900,2180,900,2260,46],[1280,2180,1280,2260,46], // rumah/warung/toko/balai lama/bengkel
  [300,2770,300,2950,46],[1060,2720,1060,2950,54], // SD lama/terminal
  [820,340,820,470,42],[280,720,280,830,42],[970,720,970,830,42], // rumah warga utara
  ...[250,580,910,1240,1570,2280,2610,2940,3270,3600].map(x=>[x,3600,x,3660,42] as Seg), // Kampung Baru
  [3580,1600,3580,1700,42],
+ [1490,690,1490,900,46],[570,2130,570,2140,46],[1420,2880,1420,2950,46], // cabang warung pasar/lapangan/terminal
+ [1820,2620,1820,2950,44], // tower sinyal ke jalan utama
+ [1460,2680,1610,2680,44],[1610,2680,1610,2950,44], // kos: jalur timur menghindari cabang terminal
+ [1500,1080,1500,900,46],[1680,1620,1470,1620,44], // pabrik ke jalan utara, kolam ke jalan vertikal
+ [3000,1870,3000,2950,48],[2730,1900,3000,1900,40],[3270,1900,3000,1900,40],[2850,1960,3000,1960,40],[3160,1960,3000,1960,40], // pemancingan + fasilitas ke jalan utama
+ [2150,5600,2150,5900,44],[2150,6200,2150,6500,44], // sumur bor & gardu ke jalan grid selatan
  // jalur masuk tiap lot perumahan/ruko distrik baru (pintu ke jalan di selatan lot)
  ...[4400,5000,5600,6200,6800].flatMap(y=>[215,715,1315,2680,3280].map(x=>[x,y,x,y+300,44] as Seg))];
 export function paintGround(c:C,W:number,H:number,riverX:(y:number)=>number,keep:[number,number,number,number][]){

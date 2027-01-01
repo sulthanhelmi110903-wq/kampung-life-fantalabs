@@ -35,6 +35,8 @@ export const clearZones:Rect[]=[
   {x:3400,y:1380,w:400,h:460}, // rumah tepi danau + jalan timur
   {x:560,y:2980,w:760,h:380},{x:2260,y:2980,w:380,h:380}, // bengkel las/salon/laundry + jalur jalannya
   {x:0,y:3750,w:3800,h:3750}, // distrik perumahan/ruko baru: pohon hanya yang ditanam tertata
+  {x:1440,y:660,w:100,h:260},{x:1370,y:2860,w:100,h:110},{x:1770,y:2600,w:100,h:370},{x:1560,y:2640,w:100,h:330},
+  {x:1450,y:880,w:100,h:220},{x:1450,y:1580,w:260,h:80},{x:2940,y:1840,w:120,h:1140},{x:2680,y:1860,w:640,h:130}, // jalur masuk usaha bebas pohon
 ];
 export const spots:Spot[]=[
   {x:620,y:560,label:'Sumur',text:'Air sumur segar. Haus dan stamina pulih.',rest:true},
@@ -92,7 +94,7 @@ export function buildWorld(sc:Phaser.Scene){
   cast(g,420,1360,150,60);sc.add.image(420,1362,'saung').setOrigin(.5,.94).setDepth(1362);
   const art=(k:string,w:number,h:number,p:(c:CanvasRenderingContext2D)=>void,pos:[number,number][],sw=0,sh=0)=>{
     tex(sc,k,w,h,p,DPR);for(const[x,y]of pos){if(sw)put(k,x,y,sw,sh);else sc.add.image(x,y,k).setOrigin(.5,.94).setDepth(y).setScale(1/DPR)}};
-  art('masjid',220,210,masjid,[[690,760]],200,150);
+  // masjid lama dihapus: tertimpa Masjid Besar (d2_masjid) di titik yang sama
   art('palm',140,200,palm,[[160,500],[1100,500],[1740,600],[2140,900],[740,2080],[60,2040]],18,16);
   art('bamboo',100,160,bamboo,[[1730,120],[2140,120],[2450,1060],[80,760],[1750,1780]],60,20);
   art('lamp',40,100,lamp,[[470,830],[1100,830],[1500,830],[660,1890],[1150,1890],[415,3640],[1405,3640],[2100,3640],[2775,3640],[3435,3640],[3580,1780]]);
@@ -107,7 +109,7 @@ export function buildWorld(sc:Phaser.Scene){
     if(!road&&!(x>2120&&y>2060)&&Math.abs(x-riverX(y))>150&&!(y>1050&&y<1750&&x<1700)&&!(y>2050&&x<680))sc.add.image(x,y,'bush').setOrigin(.5,.85).setDepth(y).setScale((.7+rnd()*.5)/DPR)}
   decorate(sc);
   const big:[string,number,number,string,string][]=[['SD SUKAMAJU',300,2770,'#f2e2bd','#c4432c'],['TERMINAL',1060,2720,'#c9d4d8','#2f6a7a']];
-  big.forEach(([sign,x,y,wall,roof],i)=>{tex(sc,'b'+i,385,322,c=>{c.scale(1.17,1.17);house(c,wall,roof,sign)},DPR);put('b'+i,x,y,360,238)});
+  big.forEach(([sign,x,y,wall,roof],i)=>{tex(sc,'b'+i,385,322,c=>{c.scale(1.17,1.17);house(c,wall,roof,sign)},DPR);put('b'+i,x,y,330,238)}); // tabrakan lebih ramping dari visual: jalur depan Bank Desa (x1240) tidak tertutup sudut Terminal
   art('bus2',200,104,c=>vehicle(c,'bus'),[[860,2850],[1240,2850]],180,30);
   for(let i=0;i<130;i++){const x=2640+rnd()*740,y=200+rnd()*600,k=i%5?'tree':i%2?'bamboo':'palm';if(y>780||Math.abs(x-3000)<60)continue;cast(g,x,y,34,16);sc.add.image(x,y,k).setOrigin(.5,.94).setDepth(y).setScale(1/DPR);solids.push({x:x-12,y:y-16,w:24,h:16})}
   for(let x=1850;x<3400;x+=170)for(let y=2050;y<2800;y+=210)if(Math.abs(x-riverX(y))>200&&!(x>2040&&x<2660&&y>2050&&y<2820))put('tree',x+rnd()*60,y+rnd()*40,28,20);

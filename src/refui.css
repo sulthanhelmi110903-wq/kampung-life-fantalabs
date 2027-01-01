@@ -140,3 +140,49 @@
 #dlg.pilih-warga p{font-size:12px;margin:0 0 8px}
 #dlg.pilih-warga .btn{width:calc(50% - 5px);min-height:36px;padding:6px 4px;font-size:12.5px;margin:2px 0}
 @media(max-height:430px){#dlg.pilih-warga:not(.sheet){width:min(330px,60vw);bottom:62px}}
+
+/* --- 1.36: halaman Informasi lengkap di menu awal --- */
+.panel.info-panel{width:min(780px,96vw);height:min(94dvh,560px);max-height:94dvh;display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;align-items:stretch;text-align:left;padding:10px 14px;overflow:hidden}
+.info-kepala{display:flex;gap:12px;align-items:center;width:100%}
+.info-kepala h2{margin:0;font-size:21px}
+.info-kepala p{margin:2px 0 0;font-size:12.5px;opacity:.92}
+.panel .btn.info-kembali{width:auto;flex:none;margin:0;padding:9px 14px}
+#info-cari{width:100%;box-sizing:border-box;margin:9px 0 7px;padding:9px 12px;border-radius:999px;border:2px solid #d9a441;background:#fff7dc;color:#3d220d;font:inherit;font-size:14px}
+.info-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.info-chips::-webkit-scrollbar{display:none}
+.info-chip{flex:none;padding:7px 11px;border-radius:999px;border:2px solid #d9a44188;background:#2a190bcc;color:#ffe7a8;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.info-chip.aktif{background:linear-gradient(180deg,#f0a13c,#b8661c);color:#fff;border-color:#ffe9bd}
+.info-isi{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:2px 4px 10px;scrollbar-color:#d9a441 #2a190b}
+.info-bagian{scroll-margin-top:4px;margin:0 0 14px}
+.info-bagian h3{margin:8px 0 7px;font-size:16px;color:#ffd23f}
+.info-item{background:#2a190b99;border:1px solid #d9a44155;border-radius:12px;padding:8px 11px;margin:0 0 6px}
+.info-item b{color:#ffe7a8;font-size:13.5px}
+.info-item p{margin:3px 0 0;font-size:13px;line-height:1.45;font-weight:600}
+.info-kosong{text-align:center;padding:18px}
+@media(max-height:430px){
+ .panel.info-panel{height:96dvh;padding:7px 11px}
+ .info-kepala h2{font-size:17px}.info-kepala p{font-size:11px}
+ #info-cari{margin:6px 0 5px;padding:7px 11px;font-size:13px}
+ .info-chip{padding:5px 9px;font-size:11px}
+ .info-item p{font-size:12px}
+}
+
+/* --- 1.36: panel Mabar ringkas, kode + chat muat di layar HP --- */
+#dlg.mabar-panel:not(.sheet){width:min(520px,74vw);max-height:84dvh;bottom:56px;padding:10px 14px;overflow-y:auto}
+#dlg.mabar-panel h3,#dlg.mabar-panel p{text-align:center}
+#dlg.mabar-panel .mabar-box label{margin:5px 0;font-size:13px}
+#dlg.mabar-panel .mabar-box input{box-sizing:border-box;padding:8px 11px;border-radius:10px;border:2px solid #d9a441;background:#fff7dc;color:#3d220d}
+#dlg.mabar-panel .mabar-grid{grid-template-columns:1fr 1fr;gap:7px}
+#dlg.mabar-panel .mabar-grid .btn{width:100%;min-height:38px;margin:0}
+#dlg.mabar-panel .mabar-chat{max-height:74px;margin:7px 0 2px;padding:7px 10px;font-size:13px}
+#dlg.mabar-panel>.btn{width:calc(50% - 5px)}
+@media(max-height:430px){#dlg.mabar-panel:not(.sheet){max-height:88dvh;bottom:50px}#dlg.mabar-panel .mabar-chat{max-height:52px}}
+#dlg.mabar-panel:not(.sheet){top:50%;bottom:auto;transform:translate(-50%,-50%);max-height:96dvh;padding:8px 14px}
+#dlg.mabar-panel h3{margin:0}
+#dlg.mabar-panel p{margin:3px 0}
+#dlg.mabar-panel .mabar-players{margin:2px 0;min-height:0}
+#dlg.mabar-panel .mabar-box label{margin:3px 0}
+#dlg.mabar-panel .mabar-box input{padding:6px 10px;margin-top:2px}
+#dlg.mabar-panel .mabar-grid .btn{min-height:34px;padding:5px}
+#dlg.mabar-panel .mabar-chat{max-height:44px;margin:5px 0 1px;padding:5px 9px}
+#dlg.mabar-panel>.btn{min-height:34px;padding:5px;margin-top:6px}

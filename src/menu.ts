@@ -4,6 +4,7 @@ import {loadSave,newSave} from './save';
 import {unlock} from './audio';
 import {settingsPanel} from './panel';
 import {muatLalu} from './ui';
+import {informasiHtml,pasangInformasi} from './informasi';
 const landscape=()=>{if(!matchMedia('(pointer:coarse)').matches)return;void document.documentElement.requestFullscreen?.().then(()=>(screen.orientation as unknown as {lock?:(o:string)=>Promise<void>}).lock?.('landscape')).catch(()=>{})};
 export class Menu extends Phaser.Scene{
   constructor(){super('menu')}
@@ -11,10 +12,16 @@ export class Menu extends Phaser.Scene{
   private show(html:string){const ui=document.getElementById('ui')!;ui.innerHTML=`<div class="panel">${html}</div>`;return <T extends HTMLElement>(id:string)=>ui.querySelector<T>('#'+id)!}
   private main(){
     const saved=loadSave();
-    const q=this.show(`<div class="logo"><h1>KAMPUNG LIFE</h1><small>Simulasi Kehidupan Desa Indonesia</small></div><p>Desa Sukamaju · FANTA · versi ${__VERSI__}</p><div class="menu-sub"><span>Desa + Kota</span><span>Usaha lengkap</span><span>Mabar kode room</span></div><button class="btn" id="n">Permainan Baru</button><button class="btn" id="c" ${saved?'':'disabled'}>Lanjutkan</button><button class="btn" id="s">Pengaturan</button>`);
+    const q=this.show(`<div class="logo"><h1>KAMPUNG LIFE</h1><small>Simulasi Kehidupan Desa Indonesia</small></div><p>Desa Sukamaju · FANTA · versi ${__VERSI__}</p><div class="menu-sub"><span>Desa + Kota</span><span>Usaha lengkap</span><span>Mabar kode room</span></div><button class="btn" id="n">Permainan Baru</button><button class="btn" id="c" ${saved?'':'disabled'}>Lanjutkan</button><button class="btn" id="i">Informasi</button><button class="btn" id="s">Pengaturan</button>`);
     q('n').onclick=()=>{if(!saved)return this.creator(false);const c=this.show('<h2>Permainan Baru?</h2><p>Simpanan lama akan ditimpa dan tidak bisa kembali.</p><button class="btn" id="ya">Ya, mulai baru</button><button class="btn" id="tidak">Batal</button>');c('ya').onclick=()=>this.creator(true);c('tidak').onclick=()=>this.main()};
     q('c').onclick=()=>{unlock();landscape();const sv=loadSave()!;muatLalu('Memuat desa…',()=>this.scene.start('game',sv))};
     q('s').onclick=()=>this.settings();
+    q('i').onclick=()=>this.informasi();
+  }
+  private informasi(){
+    const ui=document.getElementById('ui')!;
+    ui.innerHTML=`<div class="panel info-panel">${informasiHtml()}</div>`;
+    pasangInformasi(ui,()=>this.main());
   }
   private creator(overwrite:boolean){
     const opt=(l:[string,string][])=>l.map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
