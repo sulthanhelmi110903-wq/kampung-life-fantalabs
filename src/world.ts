@@ -127,6 +127,10 @@ export function buildWorld(sc:Phaser.Scene){
   if(!cached)for(const off of[0,3750]){const c=halves[off/3750].getContext('2d')!;c.save();c.translate(0,-off);dress(c,W,H,riverX,keep);c.restore()}
   bakePond(g,sc);
   tex(sc,'ground',W/4,H/4,c=>{c.drawImage(halves[0],0,0,W/4,3750/4);c.drawImage(halves[1],0,3750/4,W/4,3750/4)});
+  // 1.45 anti map gelap kosong: tanah cadangan dari tekstur 'ground' (skala 4x)
+  // selalu tampil di bawah ubin; bila ubin tanah disembunyikan culling sesaat
+  // atau kanvasnya dibuang browser HP karena memori, map tidak jadi gelap kosong.
+  sc.add.image(0,0,'ground').setOrigin(0).setScale(4).setDepth(-11).setData('nocull',1);
   for(let y=0;y<H;y+=512)for(let x=0;x<W;x+=512){tex(sc,`g${x}_${y}`,Math.min(512,W-x),Math.min(512,H-y),c=>{
       c.drawImage(halves[0],-x,-y);c.drawImage(halves[1],-x,3750-y)});sc.add.image(x,y,`g${x}_${y}`).setOrigin(0).setDepth(-10)}
   halves.forEach(cv=>cv.width=0);

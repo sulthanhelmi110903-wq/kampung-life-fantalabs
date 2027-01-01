@@ -94,6 +94,7 @@ const BAGIAN:Bagian[]=[
 ['Pengaturan','Suara, musik, suasana, efek, grafis Hemat/Sedang/Tinggi, mesin gambar Canvas/WebGL, penghitung FPS. Canvas disarankan untuk HP kentang. Mode hemat otomatis menyala sendiri bila FPS turun. Bila masih lag, turunkan grafis ke Hemat.'],
 ['Offline','Setelah sekali dibuka, game bisa dimainkan offline. Mabar online tetap butuh internet.'],
 ['Tampilan tombol','Tombol hijau adalah aksi utama, cokelat pilihan biasa, merah bata tindakan yang menimpa/menghapus, dan cokelat pudar untuk Tutup/Kembali/Batal. Warna tidak lagi bergantian tanpa makna.'],
+['Map dan tombol kanan','Map desa selalu tampil penuh (ada tanah cadangan di bawah ubin tanah), jadi tidak ada lagi area gelap kosong sebagian. Tombol kanan Hidup, Harian, Tas, dan lainnya sejajar dalam grid dua kolom dengan ukuran sama; Aksi dan Lari lebar penuh di bawahnya.'],
 ['Bila ada masalah','Tutup tab lama lalu buka lagi untuk versi web terbaru. Bila panel menutupi layar, tekan Tutup/Kembali. Bila tombol tidak bereaksi, dekati lagi objeknya lalu tekan Aksi.'],
 ]},
 ];

@@ -220,7 +220,15 @@ export class Game extends Phaser.Scene{
     return new Phaser.Geom.Rectangle(x0+g.x,y0+g.y,x1-x0,y1-y0);
   }
   private cull(){
-    const v=this.cameras.main.worldView;
+    // 1.45 anti map gelap: worldView baru diperbarui saat render, jadi bisa
+    // tertinggal dari kamera asli (teleport/resize/putar layar) dan ubin tanah
+    // di layar ikut disembunyikan. Hitung area dari scroll+zoom kini dan beri
+    // margin 320px agar ubin/objek tepi layar tidak pernah kosong.
+    const cam=this.cameras.main,vw=cam.width/cam.zoom,vh=cam.height/cam.zoom;
+    if(!vw||!vh||!isFinite(vw+vh))return;
+    const wx=cam.scrollX+cam.width/2-vw/2,wy=cam.scrollY+cam.height/2-vh/2,wv=cam.worldView;
+    const v={x:Math.min(wx,wv.x)-320,y:Math.min(wy,wv.y)-320,
+      right:Math.max(wx+vw,wv.right)+320,bottom:Math.max(wy+vh,wv.bottom)+320};
     for(const c of this.cullables){
       // objek bergerak (NPC/mobil/hewan): bounds diperbarui dari posisi kini
       if(c.o.type!=='Graphics'&&(c.o.x!==c.px||c.o.y!==c.py)){c.px=c.o.x;c.py=c.o.y;

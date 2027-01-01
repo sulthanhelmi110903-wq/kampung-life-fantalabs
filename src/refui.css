@@ -29,10 +29,10 @@
 #questcard .qbar i{display:block;height:100%;background:linear-gradient(90deg,#9ccc4a,#ffd23f);border-radius:4px}
 /* --- grid tombol kanan sejajar (referensi) --- */
 #rgrid{position:absolute;right:calc(8px + env(safe-area-inset-right));top:100px;display:grid;grid-template-columns:67px 67px;gap:5px;z-index:5}
-#rgrid .btn{position:relative!important;inset:auto!important;width:67px!important;height:44px!important;min-height:0;margin:0;padding:2px 1px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:10.5px;line-height:1.05;border-radius:13px;text-transform:capitalize;background:linear-gradient(180deg,#8a5a2e,#5d3a1c);border:2px solid var(--emas2);box-shadow:0 4px 0 #241305,inset 0 1px #ffe9bd77}
+#rgrid .btn{position:relative!important;inset:auto!important;box-sizing:border-box;width:100%!important;height:44px!important;transform:none!important;min-height:0;margin:0;padding:2px 1px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:10.5px;line-height:1.05;border-radius:13px;text-transform:capitalize;background:linear-gradient(180deg,#8a5a2e,#5d3a1c);border:2px solid var(--emas2);box-shadow:0 4px 0 #241305,inset 0 1px #ffe9bd77}
 #rgrid .btn::before{content:'';width:19px;height:19px;background:center/contain no-repeat}
 #rgrid #mabar{background:linear-gradient(180deg,#2e6f8f,#1d4e66);border-color:#a8d4e6}
-#rgrid #act,#rgrid #run,#rgrid #horn{grid-column:1/-1;width:139px!important;height:43px!important;flex-direction:row;gap:8px;font-size:14.5px;font-weight:800}
+#rgrid #act,#rgrid #run,#rgrid #horn{grid-column:1/-1;width:100%!important;height:43px!important;flex-direction:row;gap:8px;font-size:14.5px;font-weight:800}
 #rgrid #act{background:linear-gradient(180deg,#a8682a,#6e3f14)!important}
 #rgrid #run{background:linear-gradient(180deg,#8a5a2e,#4a2c10)!important}
 #rgrid #act::before,#rgrid #run::before,#rgrid #horn::before{width:24px;height:24px}
@@ -62,8 +62,8 @@
 @media(max-height:430px){
  .hud{width:150px}.hud .bar{height:9px}.face{width:46px;height:46px}#lv{top:48px}
  .mini{width:76px;height:76px}#mzin,#mzout{top:58px}
- #rgrid{top:90px;grid-template-columns:62px 62px}#rgrid .btn{width:62px!important;height:42px!important;font-size:10px}
- #rgrid #act,#rgrid #run,#rgrid #horn{width:129px!important;height:44px!important}
+ #rgrid{top:90px;grid-template-columns:62px 62px}#rgrid .btn{height:42px!important;font-size:10px}
+ #rgrid #act,#rgrid #run,#rgrid #horn{height:44px!important}
  #questcard{top:92px;width:204px;padding:6px 9px}
  #p4nav .btn{width:60px;min-height:44px}
  #mainmenu .kiri{gap:5px}#mainmenu .mbtn{padding:6px 13px;font-size:14.5px}#mainmenu .mbtn.utama{padding:9px 13px;font-size:17px}
@@ -121,7 +121,6 @@
 #mainmenu .logo{background:repeating-linear-gradient(3deg,#8a5a30 0 13px,#7d4f28 13px 26px);border:3px solid #4d2f17;border-radius:16px;box-shadow:0 7px 0 #2a190b,inset 0 2px #ffe9bd66}
 #mainmenu .tokoh{left:44%;bottom:4%}
 #mainmenu .papan{right:5%;bottom:40%;padding:5px 12px;font-size:clamp(12px,2vw,19px)}
-#rgrid #hidup,#rgrid #evb{transform:translateX(-16px)}
 #dlg:not(.sheet){width:min(420px,68vw);max-height:52dvh;min-height:0;padding:8px 11px 8px 86px;font-size:12.5px;line-height:1.35;bottom:64px;border-radius:16px}
 #dlg:not(.sheet) h3{font-size:15px;margin:1px 0 3px;text-align:left}
 #dlg:not(.sheet) p{margin:2px 0 7px;text-align:left}
@@ -186,3 +185,6 @@
 #dlg.mabar-panel .mabar-grid .btn{min-height:34px;padding:5px}
 #dlg.mabar-panel .mabar-chat{max-height:44px;margin:5px 0 1px;padding:5px 9px}
 #dlg.mabar-panel>.btn{min-height:34px;padding:5px;margin-top:6px}
+
+/* 1.45: Tas/Hidup/Harian sejajar sama ukuran, tanpa geser */
+#rgrid{align-items:stretch;justify-items:stretch}

@@ -5,9 +5,9 @@ import {SKY} from './horizon';
 const mix=(a:number,b:number,t:number)=>[16,8,0].reduce((v,k)=>v|(Math.round(((a>>k)&255)*(1-t)+((b>>k)&255)*t)<<k),0);
 export function makeSky(sc:Phaser.Scene,W:number,H:number,particles:boolean,sound:boolean){
   // grading hangat per waktu: lapisan warna biasa beralfa, tanpa blend mode
-  const grade=sc.add.rectangle(0,-SKY,W,H+SKY,0xffd59a).setOrigin(0).setDepth(4985).setAlpha(0);
-  const night=sc.add.rectangle(0,-SKY,W,H+SKY,0x2c3a6e).setOrigin(0).setDepth(5000).setAlpha(0);
-  const cloud=sc.add.rectangle(0,-SKY,W,H+SKY,0x6b7480).setOrigin(0).setDepth(4990).setAlpha(0);
+  const grade=sc.add.rectangle(0,-SKY,W,H+SKY,0xffd59a).setOrigin(0).setDepth(4985).setAlpha(0).setData('nocull',1);
+  const night=sc.add.rectangle(0,-SKY,W,H+SKY,0x2c3a6e).setOrigin(0).setDepth(5000).setAlpha(0).setData('nocull',1);
+  const cloud=sc.add.rectangle(0,-SKY,W,H+SKY,0x6b7480).setOrigin(0).setDepth(4990).setAlpha(0).setData('nocull',1);
   tex(sc,'drop',2,14,c=>{c.fillStyle='#d5e8f5';c.fillRect(0,0,2,14)});
   tex(sc,'puff',120,60,c=>{const g=c.createRadialGradient(60,30,2,60,30,58);g.addColorStop(0,'#ffffffaa');g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.fillRect(0,0,120,60)});
   const rain=sc.add.particles(0,0,'drop',{x:{min:-100,max:1800},y:{min:-60,max:900},lifespan:450,speedY:620,speedX:-90,alpha:.6,quantity:5,emitting:false}).setDepth(4995);

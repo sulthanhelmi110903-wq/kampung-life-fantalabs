@@ -14,7 +14,7 @@ function range(c:C,w:number,h:number,base:number,amp:number,top:string,bottom:st
 export function makeHorizon(sc:Phaser.Scene,W:number,eco:boolean){
   for(let i=0;i<4;i++)tex(sc,'sky'+i,4,SKY,c=>{c.fillStyle=grad(c,0,SKY-60,...skies[i]);c.fillRect(0,0,4,SKY)});
   const layers:{o:Phaser.GameObjects.Image;x:number;y:number;kx:number;ky:number}[]=[];
-  const sky=sc.add.image(0,-SKY,'sky2').setOrigin(0).setScale(W/4,1).setDepth(-20);
+  const sky=sc.add.image(0,-SKY,'sky2').setOrigin(0).setScale(W/4,1).setDepth(-20).setData('nocull',1);
   tex(sc,'sun',90,90,c=>{const g=c.createRadialGradient(45,45,8,45,45,45);g.addColorStop(0,'#fffbe0');g.addColorStop(.3,'#ffe27a');g.addColorStop(1,'#ffc04000');c.fillStyle=g;c.fillRect(0,0,90,90)});
   tex(sc,'moon',50,50,c=>{dab(c,25,25,24,24,'#cfe0ff',.18);dab(c,25,25,13,13,'#eef3ff');dab(c,20,22,3,3,'#c3cde6');dab(c,29,30,2,2,'#c3cde6')});
   tex(sc,'star',5,5,c=>{dab(c,2.5,2.5,1.8,1.8,'#fff')});
