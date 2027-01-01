@@ -9,10 +9,24 @@ import {LOTS,PINDAH,jumlahPindah,RUKO_PEMAIN,SUMUR_BOR,GARDU,JALAN_Y,JALAN_X} fr
 const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
 // Distrik baru 1.35.0: perumahan + ruko tertata, lahan kosong, NPC pindah
 // rumah & buka usaha sendiri, usaha ruko pemain, sumur bor, listrik masuk.
-export const RUKO_HARGA=[2500000,4000000,6500000];
-export const SUMUR_HARGA=[800000,1500000,2500000];
-export const LISTRIK_HARGA=[2000000,3500000,5500000];
-export const PENYEWA=['Toko Sembako','Kedai Kopi','Laundry Kiloan','Bengkel Motor','Salon Kecantikan','Toko Elektronik'];
+// 1.42: ruko desa, fasilitas, sumur bor, listrik semua sampai level 5.
+// Harga=[bangun,ke Lv2,ke Lv3,ke Lv4,ke Lv5], tiap upgrade ~1,44-1,47x
+// upgrade sebelumnya. Pendapatan memakai tabel MENURUN (diminishing) di
+// bawah agar tidak linear meledak di level tinggi.
+export const RUKO_HARGA=[2500000,4000000,6000000,8700000,12600000];
+export const SUMUR_HARGA=[800000,1500000,2200000,3200000,4600000];
+export const LISTRIK_HARGA=[2000000,3500000,5100000,7400000,10700000];
+export const RUKO_UNIT=[0,2,4,6,8,10]; // unit per level ruko
+export const FASILITAS=['parkir paving','papan menyala','toilet umum','gudang bersama','keamanan & CCTV'];
+export const FASILITAS_HARGA=[600000,900000,1350000,1950000,2800000]; // ~1,44-1,5x per tahap
+export const SEWA_UNIT=[0,58000,69000,78000,85000,90000]; // sewa dasar/unit/hari per level ruko, tambahan menurun
+export const SEWA_FASILITAS=[0,4000,7000,9500,11500,13000]; // bonus/unit/hari kumulatif per level fasilitas
+export const SEWA_LISTRIK=[0,6000,9000,11000,12500,13500]; // bonus/unit/hari kumulatif per level listrik
+export const SUMUR_HARI=[0,35000,62000,84000,101000,114000]; // jual air/hari, tambahan menurun
+export const LISTRIK_TAGIHAN=[0,25000,42000,56000,67000,76000]; // tagihan dasar/hari per level, tambahan menurun
+export const PENYEWA=['Toko Sembako','Kedai Kopi','Laundry Kiloan','Bengkel Motor','Salon Kecantikan','Toko Elektronik','Warung Makan','Toko Pertanian','Jasa Fotokopi','Kedai Es & Roti'];
+const NPC_PREMIUM=[1,1,1.08,1.14,1.19,1.23]; // usaha NPC pindah Lv1-5, diminishing
+const npcLvl=(u:Save['usaha'],day:number,i:number)=>{const umur=Math.max(0,day-(u.desaBaruHari||day)-i*2);const skor=umur*2+(u.u5jual['pindah'+i]??0)*5;return skor>=280?5:skor>=150?4:skor>=70?3:skor>=25?2:1};
 export function makeDesa3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   const u=s.usaha,save=()=>storeSave(s);
   const log=(t:string)=>{s.log=[`H${s.day} ${t}`,...s.log].slice(0,12)};
@@ -56,11 +70,11 @@ export function makeDesa3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
       if(u.listrik){c.fillStyle='#ffd34d';c.beginPath();c.arc(170,128,7,0,7);c.fill();dab(c,170,128,20,12,'#ffd34d',.28)}
     },DPR);
     sc.add.image(l.x,l.y,'pindah'+i).setOrigin(.5,.97).setDepth(l.y).setScale(1/DPR);
-    papan(l.x,l.y+26,`Rumah ${p.nama}`);
+    papan(l.x,l.y+26,`Rumah ${p.nama} · ${p.usaha} Lv${npcLvl(u,s.day,i)}/5`);
   }
   // ---- ruko pemain ----
   if(u.rukoDesa){
-    const unit=[0,2,4,6][u.rukoDesa];
+    const unit=RUKO_UNIT[Math.min(5,u.rukoDesa)];
     tex(sc,`rukodesa${u.rukoDesa}_${u.rukoDesaPenyewa}_${u.rukoDesaFasilitas}_${u.listrik}`,460,280,c=>{
       soft(c,230,266,214,13);
       c.fillStyle='#e8dcc8';c.fillRect(20,86,420,164);material(c,20,86,420,164,'bata');facet(c,20,86,420,164);
@@ -68,16 +82,19 @@ export function makeDesa3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
       roofTiles(c,4,30,452,64,'#a03a2a');
       c.fillStyle='#4d2f17';c.beginPath();c.roundRect(70,52,320,38,6);c.fill();c.fillStyle='#f6e3b0';c.fillRect(75,57,310,28);
       c.fillStyle='#3d220d';c.font='bold 19px Verdana';c.textAlign='center';c.fillText(`RUKO SUKAMAJU LV${u.rukoDesa} • ${unit} UNIT`,230,79,300);
-      for(let k=0;k<6;k++){
-        const x=36+k*68,isi=k<u.rukoDesaPenyewa,ada=k<unit;
-        c.fillStyle=ada?(isi?'#bfe0ea':'#5a6068'):'#9a938a';c.fillRect(x,140,56,104);material(c,x,140,56,104,ada?'kaca':'beton');
-        c.fillStyle='#3d220d';c.font='bold 10px Verdana';c.fillText(ada?(isi?PENYEWA[k].split(' ')[0].toUpperCase():'KOSONG'):'BELUM',x+28,132,54);
-        if(isi){for(let j=0;j<4;j++)dab(c,x+12+(j%2)*26,176+Math.floor(j/2)*30,8,7,['#e8b63a','#d4503c','#5aa7c9','#8cc24b'][j])}
-        if(u.listrik&&isi){dab(c,x+28,150,24,10,'#ffd34d',.35)}
+      for(let k=0;k<10;k++){
+        const x=26+k*42,isi=k<u.rukoDesaPenyewa,ada=k<unit;
+        c.fillStyle=ada?(isi?'#bfe0ea':'#5a6068'):'#9a938a';c.fillRect(x,140,36,104);material(c,x,140,36,104,ada?'kaca':'beton');
+        c.fillStyle='#3d220d';c.font='bold 8px Verdana';c.fillText(ada?(isi?PENYEWA[k].split(' ')[0].toUpperCase():'KOSONG'):'BELUM',x+18,132,36);
+        if(isi){for(let j=0;j<4;j++)dab(c,x+10+(j%2)*16,176+Math.floor(j/2)*30,6,6,['#e8b63a','#d4503c','#5aa7c9','#8cc24b'][j])}
+        if(u.listrik&&isi){dab(c,x+18,150,16,8,'#ffd34d',.35)}
       }
       if(u.rukoDesaFasilitas>=1){c.fillStyle='#2f5a44';c.fillRect(16,252,428,8)} // parkir paving
       if(u.rukoDesaFasilitas>=2){c.fillStyle='#ffd34d';for(const x of[40,230,420]){c.beginPath();c.arc(x,112,6,0,7);c.fill()}} // papan menyala
-      if(u.rukoDesaFasilitas>=3){c.fillStyle='#7a4e28';c.fillRect(196,252,68,16);c.fillStyle='#fff';c.font='bold 11px Verdana';c.fillText('TOILET',230,264)}
+      if(u.rukoDesaFasilitas>=3){c.fillStyle='#7a4e28';c.fillRect(150,252,68,16);c.fillStyle='#fff';c.font='bold 11px Verdana';c.fillText('TOILET',184,264)}
+      if(u.rukoDesaFasilitas>=4){c.fillStyle='#8a6238';c.fillRect(226,250,86,20);material(c,226,250,86,20,'papan');c.fillStyle='#fff';c.font='bold 11px Verdana';c.fillText('GUDANG',269,264)}
+      if(u.rukoDesaFasilitas>=5){c.fillStyle='#2b2b33';c.fillRect(24,96,10,34);c.beginPath();c.roundRect(18,86,26,14,4);c.fill();c.fillStyle='#ff5a4d';c.beginPath();c.arc(38,93,3.5,0,7);c.fill();
+        c.fillStyle='#3a3f46';c.fillRect(398,252,44,18);c.fillStyle='#fff';c.font='bold 10px Verdana';c.fillText('SATPAM',420,265)}
     },DPR);
     sc.add.image(RUKO_PEMAIN.x,RUKO_PEMAIN.y,'rukodesa'+`${u.rukoDesa}_${u.rukoDesaPenyewa}_${u.rukoDesaFasilitas}_${u.listrik}`).setOrigin(.5,.97).setDepth(RUKO_PEMAIN.y).setScale(1/DPR);
     papan(RUKO_PEMAIN.x,RUKO_PEMAIN.y+84,'Ruko milikmu','#8a2a1a');
@@ -138,22 +155,23 @@ export function makeDesa3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     sc.add.image(x,y,'pohontaman').setOrigin(.5,.97).setDepth(y).setScale(1/DPR);
   const spend=(n:number,why:string,modal:'rukoDesaModal'|'sumurBorModal'|'listrikModal')=>{
     if(s.money<n){say('Uang kurang.');return false}s.money-=n;s.spent+=n;u[modal]+=n;log(`${why} -${rp(n)}`);return true};
-  const sewaHarian=()=>u.rukoDesaPenyewa*(45000+u.rukoDesa*15000+u.rukoDesaFasilitas*8000+(u.listrik?12000:0));
+  const sewaHarian=()=>u.rukoDesaPenyewa*(SEWA_UNIT[Math.min(5,u.rukoDesa)]+SEWA_FASILITAS[Math.min(5,u.rukoDesaFasilitas)]+SEWA_LISTRIK[Math.min(5,u.listrik)]);
   function panel(){
-    const unit=[0,2,4,6][u.rukoDesa];
+    const unit=RUKO_UNIT[Math.min(5,u.rukoDesa)];
     sheet('Perumahan, Ruko, Sumur Bor & Listrik',`
       <p>Desa kini <b>2x lebih besar</b>: perumahan + ruko tertata grid jalan di selatan, ${LOTS.length-nPindah-1} lahan kosong tersisa (+1 lahan ruko untukmu). Warga pindah bertahap: <b>${nPindah}/${PINDAH.length}</b> sudah pindah rumah & buka usaha sendiri${nPindah<PINDAH.length?` — berikutnya ${PINDAH[nPindah].nama} (${PINDAH[nPindah].usaha}) sekitar hari ${u.desaBaruHari+nPindah*2}`:' — semua sudah pindah'}.</p>
-      <p><b>Ruko Sukamaju</b> ${u.rukoDesa?`Lv${u.rukoDesa} • ${unit} unit • penyewa ${u.rukoDesaPenyewa}/${unit} • sewa ${rp(sewaHarian())}/hari • fasilitas Lv${u.rukoDesaFasilitas}`:'belum dibangun di lahan ruko blok F2'}<br>
-      <b>Sumur bor</b> ${u.sumurBor?`Lv${u.sumurBor} • jual air + irigasi sawah/kebun`:'belum ada'} • <b>Listrik</b> ${u.listrik?`Lv${u.listrik} • tagihan ${rp(u.listrikTagihan)}`:'belum masuk desa'}</p>`,[
-      ...(u.rukoDesa<3?[[`${u.rukoDesa?'Upgrade':'Bangun'} ruko Lv${u.rukoDesa+1} (${[0,2,4,6][u.rukoDesa+1]} unit) — ${rp(RUKO_HARGA[u.rukoDesa])}`,()=>{
-        if(spend(RUKO_HARGA[u.rukoDesa],'Bangun ruko desa','rukoDesaModal')){u.rukoDesa++;u.rukoDesaPenyewa=Math.min([0,2,4,6][u.rukoDesa],u.rukoDesaPenyewa+1);say('Ruko Sukamaju berdiri! Penyewa pertama masuk.');redo()}}] as [string,()=>void]]:[]),
-      ...(u.rukoDesa&&u.rukoDesaPenyewa<unit?[[`Cari penyewa baru (promosi ${rp(150000)})`,()=>{
-        if(spend(150000,'Promosi ruko','rukoDesaModal')){u.rukoDesaPenyewa++;say(`${PENYEWA[u.rukoDesaPenyewa-1]} menyewa unit ruko!`);redo()}}] as [string,()=>void]]:[]),
-      ...(u.rukoDesa&&u.rukoDesaFasilitas<3?[[`Fasilitas ruko: ${['parkir paving','papan menyala','toilet umum'][u.rukoDesaFasilitas]} — ${rp(600000+u.rukoDesaFasilitas*500000)}`,()=>{
-        if(spend(600000+u.rukoDesaFasilitas*500000,'Fasilitas ruko','rukoDesaModal')){u.rukoDesaFasilitas++;say('Fasilitas ruko ditambah, sewa naik.');redo()}}] as [string,()=>void]]:[]),
-      ...(u.sumurBor<3?[[`${u.sumurBor?'Upgrade':'Bor'} sumur Lv${u.sumurBor+1} — ${rp(SUMUR_HARGA[u.sumurBor])}`,()=>{
+      <p><b>Ruko Sukamaju</b> ${u.rukoDesa?`Lv${u.rukoDesa}/5 • ${unit} unit • penyewa ${u.rukoDesaPenyewa}/${unit} • sewa ${rp(sewaHarian())}/hari (rawat 8%) • fasilitas Lv${u.rukoDesaFasilitas}/5${u.rukoDesaFasilitas?` (${FASILITAS.slice(0,u.rukoDesaFasilitas).join(', ')})`:''}`:'belum dibangun di lahan ruko blok F2, bisa naik sampai Lv5 (10 unit)'}<br>
+      <b>Sumur bor</b> ${u.sumurBor?`Lv${u.sumurBor}/5 • jual air ${rp(SUMUR_HARI[Math.min(5,u.sumurBor)])}/hari + irigasi sawah/kebun`:'belum ada, bisa naik sampai Lv5'} • <b>Listrik</b> ${u.listrik?`Lv${u.listrik}/5 • tagihan dasar ${rp(LISTRIK_TAGIHAN[Math.min(5,u.listrik)])}/hari + per penyewa, tertagih ${rp(u.listrikTagihan)}`:'belum masuk desa, bisa naik sampai Lv5'}<br>
+      <small>Semua bisa level 5; tambahan pendapatan tiap level menurun (anti-inflasi), biaya upgrade naik ~1,44x per tahap.</small></p>`,[
+      ...(u.rukoDesa<5?[[`${u.rukoDesa?'Upgrade':'Bangun'} ruko Lv${u.rukoDesa+1} (${RUKO_UNIT[u.rukoDesa+1]} unit) — ${rp(RUKO_HARGA[u.rukoDesa])}`,()=>{
+        if(spend(RUKO_HARGA[u.rukoDesa],'Bangun ruko desa','rukoDesaModal')){u.rukoDesa++;u.rukoDesaPenyewa=Math.min(RUKO_UNIT[u.rukoDesa],u.rukoDesaPenyewa+1);say(u.rukoDesa===1?'Ruko Sukamaju berdiri! Penyewa pertama masuk.':`Ruko naik Lv${u.rukoDesa}, unit bertambah jadi ${RUKO_UNIT[u.rukoDesa]}.`);redo()}}] as [string,()=>void]]:[]),
+      ...(u.rukoDesa&&u.rukoDesaPenyewa<unit?[[`Cari penyewa baru (promosi ${rp(120000+u.rukoDesaPenyewa*30000)})`,()=>{
+        if(spend(120000+u.rukoDesaPenyewa*30000,'Promosi ruko','rukoDesaModal')){u.rukoDesaPenyewa++;say(`${PENYEWA[u.rukoDesaPenyewa-1]} menyewa unit ruko!`);redo()}}] as [string,()=>void]]:[]),
+      ...(u.rukoDesa&&u.rukoDesaFasilitas<5?[[`Fasilitas ruko Lv${u.rukoDesaFasilitas+1}: ${FASILITAS[u.rukoDesaFasilitas]} — ${rp(FASILITAS_HARGA[u.rukoDesaFasilitas])} (sewa +${rp(SEWA_FASILITAS[u.rukoDesaFasilitas+1]-SEWA_FASILITAS[u.rukoDesaFasilitas])}/unit/hari)`,()=>{
+        if(spend(FASILITAS_HARGA[u.rukoDesaFasilitas],'Fasilitas ruko','rukoDesaModal')){u.rukoDesaFasilitas++;say(`Fasilitas ${FASILITAS[u.rukoDesaFasilitas-1]} jadi, sewa naik.`);redo()}}] as [string,()=>void]]:[]),
+      ...(u.sumurBor<5?[[`${u.sumurBor?'Upgrade':'Bor'} sumur Lv${u.sumurBor+1} — ${rp(SUMUR_HARGA[u.sumurBor])} (jual air ${rp(SUMUR_HARI[u.sumurBor+1])}/hari)`,()=>{
         if(spend(SUMUR_HARGA[u.sumurBor],'Sumur bor','sumurBorModal')){u.sumurBor++;say('Sumur bor mengalir deras!');redo()}}] as [string,()=>void]]:[]),
-      ...(u.listrik<3?[[`${u.listrik?'Upgrade jaringan':'Listrik masuk desa'} Lv${u.listrik+1} — ${rp(LISTRIK_HARGA[u.listrik])}`,()=>{
+      ...(u.listrik<5?[[`${u.listrik?'Upgrade jaringan':'Listrik masuk desa'} Lv${u.listrik+1} — ${rp(LISTRIK_HARGA[u.listrik])} (sewa ruko +${rp(SEWA_LISTRIK[u.listrik+1]-SEWA_LISTRIK[u.listrik])}/unit/hari)`,()=>{
         if(spend(LISTRIK_HARGA[u.listrik],'Listrik desa','listrikModal')){u.listrik++;say('Listrik menyala di perumahan & ruko baru!');redo()}}] as [string,()=>void]]:[]),
       ...(u.listrik&&u.listrikTagihan>0?[[`Bayar tagihan listrik ${rp(u.listrikTagihan)}`,()=>{
         if(s.money<u.listrikTagihan){say('Uang kurang untuk tagihan.');return}
@@ -175,23 +193,23 @@ export function makeDesa3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     return null;
   }
   function panelNpc(i:number){
-    const p=PINDAH[i],sudah=u.servisHari['pindah'+i]===s.day;
-    sheet(p.usaha,`<p>${p.nama} sudah pindah rumah ke perumahan baru dan membuka usaha sendiri di sini.</p>
-      <p>Layanan: <b>${p.layanan}</b> — ${rp(p.harga)}${sudah?' (sudah dipakai hari ini)':''}</p>`,[
-      ...(!sudah?[[`${p.layanan} — ${rp(p.harga)}`,()=>{
-        if(s.money<p.harga){say('Uang kurang.');return}
-        s.money-=p.harga;s.spent+=p.harga;u.servisHari['pindah'+i]=s.day;
+    const p=PINDAH[i],sudah=u.servisHari['pindah'+i]===s.day,lvl=npcLvl(u,s.day,i),harga=Math.round(p.harga*NPC_PREMIUM[lvl]/500)*500;
+    sheet(p.usaha,`<p>${p.nama} sudah pindah rumah ke perumahan baru dan membuka usaha sendiri di sini. Usaha level <b>${lvl}/5</b> — naik sendiri seiring umur usaha dan pelanggan (ambang skor 25/70/150/280), harga layanan premium maks +23%.</p>
+      <p>Layanan: <b>${p.layanan}</b> — ${rp(harga)}${sudah?' (sudah dipakai hari ini)':''}</p>`,[
+      ...(!sudah?[[`${p.layanan} — ${rp(harga)}`,()=>{
+        if(s.money<harga){say('Uang kurang.');return}
+        s.money-=harga;s.spent+=harga;u.u5jual['pindah'+i]=(u.u5jual['pindah'+i]??0)+1;u.servisHari['pindah'+i]=s.day;
         if(p.hasil==='tidur'){s.hp=100;s.stamina=100;s.minutes=360;s.day++;say('Menginap nyaman, badan segar pagi ini.')}
         else if(p.hasil==='sehat'){s.hp=Math.min(100,s.hp+35);s.stamina=Math.min(100,s.stamina+20);say('Badan diperiksa, vitamin diminum. Sehat!')}
         else if(p.hasil==='kenyang'){s.food=Math.min(100,s.food+40);s.water=Math.min(100,s.water+35);say('Teh kebun + gorengan hangat. Kenyang!')}
         else if(p.hasil==='besi'){s.inv['Besi']=(s.inv['Besi']??0)+2;say('Dapat 2 Besi dari toko material.')}
         else if(p.hasil==='wisata'){s.xp+=40;say('Wisata desa seru! +40 XP, reputasi naik.')}
         else{s.xp+=25;say('Layanan selesai. +25 XP.')}
-        log(`${p.layanan} -${rp(p.harga)}`);save();panelNpc(i)}] as [string,()=>void]]:[]),
+        log(`${p.layanan} -${rp(harga)}`);save();panelNpc(i)}] as [string,()=>void]]:[]),
       ]);
   }
   function panelSumur(){
-    sheet('Sumur Bor Desa',u.sumurBor?`<p>Sumur bor Lv${u.sumurBor}: air bersih untuk warga, irigasi sawah/kebun, dan jual galon. Pendapatan tercatat ${rp(u.sumurBorPendapatan)}.</p>`
+    sheet('Sumur Bor Desa',u.sumurBor?`<p>Sumur bor Lv${u.sumurBor}/5: jual air ${rp(SUMUR_HARI[Math.min(5,u.sumurBor)])}/hari, air bersih untuk warga, irigasi sawah/kebun, dan jual galon. Pendapatan tercatat ${rp(u.sumurBorPendapatan)}.</p>`
       :'<p>Titik bor di taman sungai. Bangun sumur bor lewat panel Usaha → Perumahan, Ruko, Sumur Bor & Listrik.</p>',[
       ...(u.sumurBor?[['Minum & isi botol (gratis)',()=>{s.water=100;s.stamina=Math.min(100,s.stamina+25);save();say('Air sumur bor segar. Haus hilang!');panelSumur()}] as [string,()=>void],
         ['Siram irigasi sawah & kebun',()=>{s.xp+=15;save();say('Irigasi mengalir ke sawah & kebun. Tanaman segar! +15 XP');panelSumur()}] as [string,()=>void]]:[]),
@@ -205,10 +223,10 @@ export function makeDesa3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
         u.rukoDesaHari=s.day;const sewa=sewaHarian(),rawat=Math.round(sewa*.08);
         s.money+=sewa-rawat;s.earned+=sewa;u.rukoDesaPendapatan+=sewa;
         log(`Sewa ruko +${rp(sewa)} (rawat -${rp(rawat)})`);
-        if(u.rukoDesaPenyewa<[0,2,4,6][u.rukoDesa]&&Math.random()<.35){u.rukoDesaPenyewa++;log(`Penyewa ruko baru: ${PENYEWA[u.rukoDesaPenyewa-1]}`)}
+        if(u.rukoDesaPenyewa<RUKO_UNIT[Math.min(5,u.rukoDesa)]&&Math.random()<.35){u.rukoDesaPenyewa++;log(`Penyewa ruko baru: ${PENYEWA[u.rukoDesaPenyewa-1]}`)}
       }
-      if(u.sumurBor){const jual=u.sumurBor*35000;s.money+=jual;s.earned+=jual;u.sumurBorPendapatan+=jual;log(`Jual air galon +${rp(jual)}`)}
-      if(u.listrik&&u.listrikHari<s.day){u.listrikHari=s.day;u.listrikTagihan+=u.listrik*25000+(u.rukoDesaPenyewa*6000);
+      if(u.sumurBor){const jual=SUMUR_HARI[Math.min(5,u.sumurBor)];s.money+=jual;s.earned+=jual;u.sumurBorPendapatan+=jual;log(`Jual air galon +${rp(jual)}`)}
+      if(u.listrik&&u.listrikHari<s.day){u.listrikHari=s.day;u.listrikTagihan+=LISTRIK_TAGIHAN[Math.min(5,u.listrik)]+(u.rukoDesaPenyewa*5000);
         if(u.listrikTagihan>300000)say('Tagihan listrik menumpuk! Bayar di panel Usaha agar tidak diputus.')}
     }
     const now=jumlahPindah(s);

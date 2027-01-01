@@ -11,13 +11,19 @@ const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
 // tiap bangunan ada jalur jalan ke jalan utama, tabrakan persis visual,
 // pembukuan terpisah per usaha (pendapatan/modal/gaji/laba).
 type K='las'|'salon'|'laundry';
-interface Def{k:K;n:string;x:number;y:number;harga:[number,number];warna:string;atap:string;jasa:[string,number][];desc:string}
+// 1.42: semua usaha sampai level 5. harga=[bangun,ke Lv2,ke Lv3,ke Lv4,ke Lv5],
+// tiap upgrade ~1,43-1,47x upgrade sebelumnya. Manfaat MENURUN (diminishing):
+// faktor pelanggan per level dan premium harga jasa kumulatif di bawah, jadi
+// level tinggi tetap untung tetapi tidak meledakkan ekonomi jangka panjang.
+export const FAKTOR_PELANGGAN=[1,1,1.22,1.4,1.55,1.68]; // indeks=level
+export const PREMIUM_JASA=[0,0,.10,.18,.24,.29]; // indeks=level, kumulatif
+interface Def{k:K;n:string;x:number;y:number;harga:[number,number,number,number,number];warna:string;atap:string;jasa:[string,number][];desc:string}
 export const USAHA4:Def[]=[
- {k:'las',n:'Bengkel Las',x:750,y:3260,harga:[1400000,2200000],warna:'#d8d0c0',atap:'#5a5f6a',desc:'Las pagar, teralis, kanopi, dan perbaikan alat tani warga.',
+ {k:'las',n:'Bengkel Las',x:750,y:3260,harga:[1400000,2200000,3200000,4600000,6700000],warna:'#d8d0c0',atap:'#5a5f6a',desc:'Las pagar, teralis, kanopi, dan perbaikan alat tani warga.',
   jasa:[['Las pagar',85000],['Las teralis jendela',120000],['Las kanopi',180000],['Perbaiki alat tani',60000]]},
- {k:'salon',n:'Salon Kecantikan',x:1100,y:3260,harga:[1200000,1900000],warna:'#f0d8e8',atap:'#a03a6a',desc:'Potong rambut, creambath, smoothing, dan makeup hajatan.',
+ {k:'salon',n:'Salon Kecantikan',x:1100,y:3260,harga:[1200000,1900000,2800000,4000000,5800000],warna:'#f0d8e8',atap:'#a03a6a',desc:'Potong rambut, creambath, smoothing, dan makeup hajatan.',
   jasa:[['Potong rambut',35000],['Creambath',75000],['Smoothing',200000],['Makeup hajatan',150000]]},
- {k:'laundry',n:'Laundry Kiloan',x:2450,y:3260,harga:[1000000,1600000],warna:'#d8ecf4',atap:'#2a7ac0',desc:'Cuci kiloan, karpet, setrika ekspres, dan cuci sepatu.',
+ {k:'laundry',n:'Laundry Kiloan',x:2450,y:3260,harga:[1000000,1600000,2300000,3300000,4800000],warna:'#d8ecf4',atap:'#2a7ac0',desc:'Cuci kiloan, karpet, setrika ekspres, dan cuci sepatu.',
   jasa:[['Cuci kiloan 5kg',25000],['Cuci karpet',90000],['Setrika ekspres',40000],['Cuci sepatu',50000]]},
 ];
 export const USAHA4_SOLIDS=(u:Save['usaha']):Rect[]=>USAHA4.filter(d=>u[d.k]>0).map(d=>({x:d.x-124,y:d.y-196,w:248,h:190}));
@@ -66,7 +72,7 @@ export function makeUsaha4(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
         c.strokeStyle='#4d3a2a';c.lineWidth=2;c.beginPath();c.moveTo(36,104);c.lineTo(244,104);c.stroke();
         ['#2f6f8f','#d9a13b','#b8433a','#3a9a5a'].forEach((col,i)=>{c.fillStyle=col;c.fillRect(150+i*22,106,16,24)});
       }
-      if(u[d.k]>=2){c.fillStyle='#f0c430';c.font='bold 13px Verdana';c.textAlign='center';c.fillText('★ LEVEL 2 ★',140,60)}
+      if(u[d.k]>=2){c.fillStyle='#f0c430';c.font='bold 13px Verdana';c.textAlign='center';c.fillText('★'.repeat(u[d.k]-1)+' LEVEL '+u[d.k]+' '+'★'.repeat(u[d.k]-1),140,60)}
     });
     if(u[d.k])sc.add.image(d.x,d.y,'u4-'+d.k).setOrigin(.5,.95).setDepth(d.y);
     else{const g0=sc.add.graphics().setDepth(d.y-4);g0.fillStyle(0x12200a,.2).fillEllipse(d.x+8,d.y+4,150,16,10);
@@ -85,7 +91,8 @@ export function makeUsaha4(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   // percikan las hidup saat dekat (partikel ringan, hanya bengkel las dibangun)
   const percik=u.las?[0,1,2,3,4,5].map(i=>sc.add.circle(750+60,3260-70,2.5,0xffd34d,.9).setDepth(3262).setData('i',i)):[];
   // ---- panel ----
-  const kapasitas=(d:Def)=>2+u[d.k]*2+(asistenAda(s)?2:0);
+  const kapasitas=(d:Def)=>[0,4,6,7,8,9][Math.min(5,u[d.k])]+(asistenAda(s)?2:0); // kuota manual naik menurun, mentok
+  const hargaJasa=(d:Def,harga:number)=>Math.round(harga*(1+PREMIUM_JASA[Math.min(5,u[d.k])])/500)*500;
   const manualHari=(d:Def)=>{const v=s.stock['u4'+d.k]??0;return Math.floor(v/100)===s.day?v%100:0};
   function panelUsaha(d:Def){
     const f=F(d);
@@ -94,21 +101,21 @@ export function makeUsaha4(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
       [['Kembali',panel]]);
     const sisa=kapasitas(d)-manualHari(d),laba=f.pend-f.modal-f.gaji;
     sheet(d.n,
-      `Level ${f.lvl}/2 · asisten pribadi ${asistenAda(s)?'membantu semua usaha':'belum direkrut'} · layani manual sisa ${Math.max(0,sisa)}/${kapasitas(d)} hari ini<br>`+
+      `Level ${f.lvl}/5 · pelanggan x${FAKTOR_PELANGGAN[f.lvl].toLocaleString('id-ID')} · harga jasa +${Math.round(PREMIUM_JASA[f.lvl]*100)}% · asisten pribadi ${asistenAda(s)?'membantu semua usaha':'belum direkrut'} · layani manual sisa ${Math.max(0,sisa)}/${kapasitas(d)} hari ini<br>`+
       `<b>Pembukuan ${d.n.toLowerCase()}</b> — pendapatan ${rp(f.pend)} · modal ${rp(f.modal)} · gaji total ${rp(f.gaji)} · <b>laba ${rp(laba)}</b><br>`+
       `<small>Buka 07.00–20.00, pelanggan datang sendiri (lebih ramai bila level/karyawan naik). Melayani manual: stamina -10, waktu +1 jam.</small>`,
-      d.jasa.map(([n,harga])=>({label:`Layani: ${n}<br>${rp(harga)}`,off:sisa<=0,fn:()=>{
+      d.jasa.map(([n,harga])=>{const bayar=hargaJasa(d,harga);return{label:`Layani: ${n}<br>${rp(bayar)}`,off:sisa<=0,fn:()=>{
         if(manualHari(d)>=kapasitas(d))return say('Kuota layani manual hari ini habis. Besok lagi.');
         if(s.stamina<10)return say('Stamina kurang untuk melayani.');
         s.stamina-=10;advance(60);s.stock['u4'+d.k]=s.day*100+manualHari(d)+1;
-        earn(d,harga,`${d.n}: ${n}`);s.xp+=8;save();say(`${n} selesai: +${rp(harga)}.`);panelUsaha(d)}})),
-      [...(f.lvl<2?[[`Naikkan level 2 ${rp(d.harga[1])} (pelanggan lebih ramai)`,()=>{if(spend(d,d.harga[1],'Naikkan '+d.n)){u[d.k]=2;s.p5.rep+=4;redo()}}] as [string,()=>void]]:[]),
+        earn(d,bayar,`${d.n}: ${n}`);s.xp+=8;save();say(`${n} selesai: +${rp(bayar)}.`);panelUsaha(d)}}}),
+      [...(f.lvl<5?[[`Naikkan level ${f.lvl+1} ${rp(d.harga[f.lvl])} (pelanggan x${FAKTOR_PELANGGAN[f.lvl+1].toLocaleString('id-ID')}, harga jasa +${Math.round(PREMIUM_JASA[f.lvl+1]*100)}%)`,()=>{if(spend(d,d.harga[f.lvl],'Naikkan '+d.n)){u[d.k]=f.lvl+1;s.p5.rep+=f.lvl<3?3:2;redo()}}] as [string,()=>void]]:[]),
        ['Asisten pribadi',()=>panelKaryawan(sc,s,say,d.k,redo,()=>panelUsaha(d))],
        ['Kembali',panel]]);
   }
   function panel(){
     sheet('Usaha baru: las, salon, laundry',
-      USAHA4.map(d=>{const f=F(d);return`${d.n}: ${f.lvl?`level ${f.lvl} · asisten pribadi ${asistenAda(s)?'membantu':'belum ada'} · laba ${rp(f.pend-f.modal-f.gaji)}`:'belum dibangun'}`}).join('<br>')+
+      USAHA4.map(d=>{const f=F(d);return`${d.n}: ${f.lvl?`level ${f.lvl}/5 · asisten pribadi ${asistenAda(s)?'membantu':'belum ada'} · laba ${rp(f.pend-f.modal-f.gaji)}`:'belum dibangun'}`}).join('<br>')+
       `<br><small>Pembukuan tiap usaha terpisah; rincian gabungan di Usaha → Pembukuan keuangan.</small>`,[],
       USAHA4.map(d=>[d.n,()=>panelUsaha(d)] as [string,()=>void]));
   }
@@ -129,12 +136,12 @@ export function makeUsaha4(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
       while(u[hariK]<s.day){u[hariK]++;save()}
       const h=s.minutes/60;
       if(h>=7&&h<20){
-        const gap=Math.max(34,120-u[d.k]*26-(asistenAda(s)?18:0));
+        const gap=Math.max(44,Math.round(85/FAKTOR_PELANGGAN[Math.min(5,u[d.k])])-(asistenAda(s)?8:0));
         for(let i=0;now()-u[lastK]>=gap;i++){
           if(i>=14){u[lastK]=now();break}
           u[lastK]+=gap;if(Math.random()>.82)continue;
           const[n,harga]=d.jasa[Math.floor(Math.random()*d.jasa.length)];
-          const bayar=Math.round(harga*.85);
+          const bayar=Math.round(harga*.85*(1+PREMIUM_JASA[Math.min(5,u[d.k])]));
           earn(d,bayar,`${d.n}: ${n}`);s.xp+=2;save();
           say(`Pelanggan ${d.n.toLowerCase()} (${n}): +${rp(bayar)}.`);
         }

@@ -22,7 +22,7 @@ export const zones:[string,Rect][]=[['Kebun Teh',{x:2020,y:120,w:580,h:700}],['G
 export const glows:[number,number][]=[[240,300],[820,300],[280,680],[970,680],[1300,340],[1665,340],[900,2140],[1280,2140],[300,2700],[1060,2690],[1910,850],[470,790],[1100,790],[1500,790],[660,1850],[1150,1850],[800,2890],[2300,2890],[415,3660],[1405,3660],[2100,3660],[2775,3660],[3435,3660],[3580,1780],...[4100,4700,5300,5900,6500,7100].flatMap(y=>[415,1015,1615,2380,2980,3580].map(x=>[x-58,y-70] as [number,number]))];
 /** Zona bebas pohon: lahan & usaha pemain tidak boleh kehalang pohon/kanopi (koordinat mengikuti p5/usaha/usaha2/usaha3). */
 export const clearZones:Rect[]=[
-  {x:2140,y:2080,w:980,h:760}, // lahan pemain tingkat maksimum
+  {x:2140,y:2080,w:1180,h:760}, // lahan pemain tingkat maksimum (5: strip timur x3120-3320 taman estate, bebas pohon sejak awal agar tidak muncul/hilang saat upgrade)
   {x:2620,y:1660,w:760,h:460}, // usaha pemancingan + tepi selatan danau
   {x:1320,y:540,w:340,h:240},{x:1210,y:2670,w:340,h:240},{x:400,y:1980,w:340,h:240}, // cabang pasar/terminal/lapangan
   {x:1710,y:2380,w:220,h:300}, // tower sinyal

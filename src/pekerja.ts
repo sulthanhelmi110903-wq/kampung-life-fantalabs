@@ -45,6 +45,17 @@ export const daftarUsaha=(s:Save)=>BIZP.filter(b=>b.built(s));
 export const adaPekerja=(s:Save,id:string)=>id==='toko'?!!s.usaha.tokoKar:!!s.usaha.pekerja[id];
 export const namaPekerja=(s:Save,id:string)=>s.usaha.pekerjaNama[id]||NAMA[Math.max(0,BIZP.findIndex(b=>b.id===id))%NAMA.length];
 export const rumahPekerja=(b:BizP)=>b.kota?'Kos Kota Bu Endah':'Kos Sukamaju dekat Terminal';
+// 1.42 level 5: hasil layanan pekerja naik diminishing mengikuti level usaha
+// (x1 → x1,68), gaji ikut naik lebih kecil (maks +26%) agar tidak inflasi.
+const bintang=(n:number)=>'★'.repeat(n);
+const FAKTOR_LEVEL=[0,1,1.22,1.4,1.55,1.68];
+const GAJI_F=[1,1,1.08,1.15,1.21,1.26];
+const PMC_KAP=[0,200,450,650,850,1050],KOS_KAMAR=[0,4,8,12,18,24],PABRIK_BATCH=[0,5,10,14,18,22];
+const PABRIK_EKSTRA=[0,0,.15,.25,.32,.38];
+export const levelPekerja=(s:Save,b:BizP)=>b.id==='cabangKota'?U(s).cabangKota:b.id==='tower'?U(s).tower
+  :b.id==='kos'?U(s).kos:b.id==='kolam'?U(s).kolam:b.id==='pabrik'?U(s).pabrik:b.id==='pmc'?U(s).pmc:1;
+export const gajiPekerja=(s:Save,b:BizP)=>Math.round(b.gaji*GAJI_F[levelPekerja(s,b)]/500)*500;
+export const layaniPekerja=(s:Save,b:BizP)=>Math.round(b.layani*FAKTOR_LEVEL[levelPekerja(s,b)]/500)*500;
 const KOS_DESA={x:1460,y:2765},KOS_KOTA={x:5560,y:1705};
 type Tugas='layani'|'refill'|'bersih'|'produksi'|'antar'|'promosi'|'catat';
 const TUGAS_NAMA:Record<Tugas,string>={layani:'Melayani pelanggan',refill:'Refill bahan/stok',bersih:'Bersih-bersih',produksi:'Produksi / memberi pakan',antar:'Antar pesanan',promosi:'Promosi',catat:'Kasir, pembukuan & jaga'};
@@ -59,7 +70,7 @@ function rekrut(s:Save,b:BizP,say:(t:string)=>void){
   s.usaha.pekerjaNama[b.id]=namaPekerja(s,b.id);
   catat(s,`Rekrut pekerja ${b.n} (${s.usaha.pekerjaNama[b.id]})`,-biaya);
   storeSave(s);panelCtx?.refresh();
-  say(`${s.usaha.pekerjaNama[b.id]} mulai kerja di ${b.n}: melayani, refill, bersih-bersih, dan semua tugas usaha. Ia ngekos di ${rumahPekerja(b)}. Gaji ${rp(b.gaji)}/hari.`);
+  say(`${s.usaha.pekerjaNama[b.id]} mulai kerja di ${b.n}: melayani, refill, bersih-bersih, dan semua tugas usaha. Ia ngekos di ${rumahPekerja(b)}. Gaji ${rp(gajiPekerja(s,b))}/hari.`);
 }
 function lepas(s:Save,b:BizP,say:(t:string)=>void){
   if(b.id==='toko')s.usaha.tokoKar=0;else delete s.usaha.pekerja[b.id];
@@ -67,23 +78,24 @@ function lepas(s:Save,b:BizP,say:(t:string)=>void){
 }
 function detail(s:Save,b:BizP,say:(t:string)=>void){
   const ada=adaPekerja(s,b.id);
-  sheet(b.n,ada?`Pekerja: <b>${namaPekerja(s,b.id)}</b> · gaji ${rp(b.gaji)}/hari<br>Tinggal: ${rumahPekerja(b)} (pulang jalan tiap malam, berangkat pagi)<br>Tugasnya semua: melayani pelanggan, refill bahan/stok (jalan ke toko/pasar lalu kembali), bersih-bersih, produksi/memberi pakan, antar pesanan, promosi, kasir & pembukuan, jaga. Hasil masuk setelah ia sampai dan selesai bekerja.`
-    :`<b>BELUM ADA PEKERJA.</b> Rekrut ${rp(b.id==='toko'?150000:REKRUT_PEKERJA)}, gaji ${rp(b.gaji)}/hari. Pekerja bisa semua tugas: melayani, refill bahan/stok (jalan sungguhan), bersih-bersih, produksi/memberi pakan, antar pesanan, promosi, kasir & pembukuan, jaga. Ia ngekos di ${rumahPekerja(b)}.`,
+  const lvl=levelPekerja(s,b);
+  sheet(b.n+(lvl>1?` ${bintang(lvl)} level ${lvl}/5`:''),ada?`Pekerja: <b>${namaPekerja(s,b.id)}</b> · gaji ${rp(gajiPekerja(s,b))}/hari${lvl>1?` (level usaha ${lvl}/5: hasil layanan x${FAKTOR_LEVEL[lvl].toFixed(2)}, gaji +${Math.round((GAJI_F[lvl]-1)*100)}%)`:''}<br>Tinggal: ${rumahPekerja(b)} (pulang jalan tiap malam, berangkat pagi)<br>Tugasnya semua: melayani pelanggan, refill bahan/stok (jalan ke toko/pasar lalu kembali), bersih-bersih, produksi/memberi pakan, antar pesanan, promosi, kasir & pembukuan, jaga. Hasil masuk setelah ia sampai dan selesai bekerja.`
+    :`<b>BELUM ADA PEKERJA.</b> Rekrut ${rp(b.id==='toko'?150000:REKRUT_PEKERJA)}, gaji ${rp(gajiPekerja(s,b))}/hari${lvl>1?` (level usaha ${lvl}/5)`:''}. Pekerja bisa semua tugas: melayani, refill bahan/stok (jalan sungguhan), bersih-bersih, produksi/memberi pakan, antar pesanan, promosi, kasir & pembukuan, jaga. Ia ngekos di ${rumahPekerja(b)}.`,
     [],[...(ada?[['Lepas pekerja ini',()=>{lepas(s,b,say);panelPekerja(s,say)}] as [string,()=>void]]:[[`Rekrut pekerja ${rp(b.id==='toko'?150000:REKRUT_PEKERJA)}`,()=>{rekrut(s,b,say);panelPekerja(s,say)}] as [string,()=>void]]),
     ['Kembali ke Pekerja Semua Usaha',()=>panelPekerja(s,say)]]);
 }
 export function panelPekerja(s:Save,say:(t:string)=>void){
   const list=daftarUsaha(s),belum=list.filter(b=>!adaPekerja(s,b.id)),ada=list.length-belum.length;
-  const gajiTotal=list.filter(b=>adaPekerja(s,b.id)).reduce((a,b)=>a+b.gaji,0);
+  const gajiTotal=list.filter(b=>adaPekerja(s,b.id)).reduce((a,b)=>a+gajiPekerja(s,b),0);
   const biayaSemua=belum.reduce((a,b)=>a+(b.id==='toko'?150000:REKRUT_PEKERJA),0);
   sheet('Pekerja Semua Usaha',
    list.length?`<b>${ada} dari ${list.length} usaha ada pekerjanya.</b> Total gaji pekerja ${rp(gajiTotal)}/hari (dibayar tiap pagi).`+
     (belum.length?`<br><b>Belum ada pekerja (${belum.length}):</b> ${belum.map(b=>b.n).join(', ')}. Ketuk usaha untuk rekrut.`:'<br>Semua usaha sudah ada pekerjanya.')+
     `<br>Asisten pribadi${s.usaha.asisten?' (aktif, membantu semua usaha)':' belum direkrut'} terpisah dari pekerja tetap tiap usaha.`+
-    (s.usaha.waralaba?`<br>Waralaba ${s.usaha.waralaba} gerai dikelola mitra (pekerja mitra sendiri), tidak perlu pekerja darimu.`:'')+
+    (s.usaha.waralaba?`<br>Waralaba ${s.usaha.waralaba}/5 gerai dikelola mitra (pekerja mitra sendiri), tidak perlu pekerja darimu.`:'')+
     `<br><br><b>Tempat tinggal semua NPC:</b> 42 warga desa tinggal di 14 rumah keluarga (papan nama di tiap rumah, pulang malam/hujan). 10 warga perluasan ngekos di Kos Sukamaju dekat Terminal sebelum pindah ke rumah & usaha sendiri. 30 NPC kota tinggal di Apartemen Asri / Kos Kota Bu Endah, pulang jalan tiap malam. Pemilik usaha warga tinggal di rumah belakang usahanya, anak warga di rumah keluarganya. Pekerja usahamu ngekos di Kos Sukamaju (pekerja kota di Kos Kota), asisten pribadi di rumah asisten/kos. Tidak ada NPC tanpa rumah/kos.`
     :'Belum ada usaha yang dibangun. Bangun usaha dulu, lalu rekrut pekerjanya di panel ini.',
-   list.map(b=>({label:`${adaPekerja(s,b.id)?'✓':'✗ BELUM ADA PEKERJA — '}${b.n}<br><small>${adaPekerja(s,b.id)?`${namaPekerja(s,b.id)} · gaji ${rp(b.gaji)}/hari · ngekos ${b.kota?'Kos Kota':'Kos Sukamaju'}`:`gaji ${rp(b.gaji)}/hari · rekrut ${rp(b.id==='toko'?150000:REKRUT_PEKERJA)}`}</small>`,fn:()=>detail(s,b,say)})),
+   list.map(b=>{const lvl=levelPekerja(s,b);return{label:`${adaPekerja(s,b.id)?'✓':'✗ BELUM ADA PEKERJA — '}${b.n}${lvl>1?` ${bintang(lvl)} level ${lvl}/5`:''}<br><small>${adaPekerja(s,b.id)?`${namaPekerja(s,b.id)} · gaji ${rp(gajiPekerja(s,b))}/hari · ngekos ${b.kota?'Kos Kota':'Kos Sukamaju'}`:`gaji ${rp(gajiPekerja(s,b))}/hari · rekrut ${rp(b.id==='toko'?150000:REKRUT_PEKERJA)}`}</small>`,fn:()=>detail(s,b,say)}}),
    [...(belum.length>1?[[`Rekrut semua yang belum (${belum.length} pekerja, ${rp(biayaSemua)})`,()=>{
       if(s.money<biayaSemua)return say(`Uang kurang untuk rekrut semua: butuh ${rp(biayaSemua)}, uangmu ${rp(s.money)}. Rekrut satu-satu dari daftar.`);
       for(const b of belum){const biaya=b.id==='toko'?150000:REKRUT_PEKERJA;s.money-=biaya;s.spent+=biaya;
@@ -123,31 +135,36 @@ export function makePekerja(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav:Nav,
     if(b.id==='warung'||b.id.startsWith('cabang'))return Object.values(s.p5.shop).reduce((a,v)=>a+v,0)<25;
     if(b.id==='pabrik')return (s.inv.kedelai??0)<10;
     if(b.id==='kolam')return (s.inv.pakan??0)<2;
-    if(b.id==='pmc')return u.pmcStok<[0,200,450][u.pmc]*.4;
+    if(b.id==='pmc')return u.pmcStok<PMC_KAP[u.pmc]*.4;
     return true;
   }
   function hasil(a:Aktor,tugas:Tugas){
     const b=a.b,kunci=`${b.id}:${tugas}`;
     if(u.pekerjaTugas[kunci]===s.day)return; // tiap tugas sekali sehari: ekonomi seimbang
     u.pekerjaTugas[kunci]=s.day;
-    if(tugas==='layani'&&b.layani)kredit(s,`Pekerja ${b.n} melayani pelanggan`,b.layani);
+    if(tugas==='layani'&&b.layani)kredit(s,`Pekerja ${b.n} melayani pelanggan`,layaniPekerja(s,b));
     else if(tugas==='refill'){
       if(USAHA5.some(d=>d.k===b.id)){const tambah=Math.max(0,30-(u.u5stok[b.id]??0));if(tambah&&s.money>=tambah*900){s.money-=tambah*900;s.spent+=tambah*900;u.u5stok[b.id]=(u.u5stok[b.id]??0)+tambah;u.u5modal[b.id]=(u.u5modal[b.id]??0)+tambah*900;catat(s,`Pekerja ${b.n} refill bahan`,-tambah*900)}}
       else if(b.id==='warung'||b.id.startsWith('cabang')){if(s.money>=20000){s.money-=20000;s.spent+=20000;for(const k of['teh','kopi','nasi','gorengan'])s.p5.shop[k]=(s.p5.shop[k]??0)+6;catat(s,`Pekerja ${b.n} refill stok warung`,-20000)}}
       else if(b.id==='pabrik'){if(s.money>=12000){s.money-=12000;s.spent+=12000;s.inv.kedelai=(s.inv.kedelai??0)+8;catat(s,'Pekerja pabrik beli kedelai',-12000)}}
       else if(b.id==='kolam'){if(s.money>=8000){s.money-=8000;s.spent+=8000;s.inv.pakan=(s.inv.pakan??0)+3;catat(s,'Pekerja kolam beli pakan',-8000)}}
-      else if(b.id==='pmc'){const maks=[0,200,450][u.pmc];if(s.money>=15000&&u.pmcStok<maks){s.money-=15000;s.spent+=15000;u.pmcStok=Math.min(maks,u.pmcStok+40);catat(s,'Pekerja pemancingan refill stok ikan',-15000)}}
+      else if(b.id==='pmc'){const maks=PMC_KAP[u.pmc],tambah=[0,40,50,58,64,68][u.pmc],biaya=[0,15000,18000,21000,23000,25000][u.pmc];if(s.money>=biaya&&u.pmcStok<maks){s.money-=biaya;s.spent+=biaya;u.pmcStok=Math.min(maks,u.pmcStok+tambah);catat(s,'Pekerja pemancingan refill stok ikan',-biaya)}}
       else if(s.money>=10000){s.money-=10000;s.spent+=10000;catat(s,`Pekerja ${b.n} refill bahan`,-10000);kredit(s,`Pekerja ${b.n} stok siap jual`,14000)}
     }
     else if(tugas==='bersih'){u.rating=Math.min(5,u.rating+.02)}
     else if(tugas==='produksi'){
-      if(b.id==='pabrik'&&(s.inv.kedelai??0)>=2){s.inv.kedelai-=2;if(!s.inv.kedelai)delete s.inv.kedelai;s.inv.tahu=(s.inv.tahu??0)+3;s.inv.tempe=(s.inv.tempe??0)+3}
-      else if(b.id==='kolam'&&(s.inv.pakan??0)>0&&u.ikanJumlah){s.inv.pakan--;if(!s.inv.pakan)delete s.inv.pakan;u.ikanTumbuh=Math.min(100,u.ikanTumbuh+8)}
+      if(b.id==='pabrik'){if(u.produksiHari!==s.day){u.produksiHari=s.day;u.produksi=0}
+        const batch=Math.min(PABRIK_BATCH[u.pabrik]-u.produksi,2);
+        if(batch>0&&(s.inv.kedelai??0)>=batch){s.inv.kedelai-=batch;if(!s.inv.kedelai)delete s.inv.kedelai;u.produksi+=batch;
+          const ekstra=Math.random()<PABRIK_EKSTRA[u.pabrik]?1:0;
+          s.inv.tahu=(s.inv.tahu??0)+batch+(u.merek?1:0)+ekstra;s.inv.tempe=(s.inv.tempe??0)+batch+(u.merek?1:0)}
+        else kredit(s,`Pekerja ${b.n} produksi/pakan`,6000)}
+      else if(b.id==='kolam'&&(s.inv.pakan??0)>0&&u.ikanJumlah){s.inv.pakan--;if(!s.inv.pakan)delete s.inv.pakan;u.ikanTumbuh=Math.min(100,u.ikanTumbuh+[0,8,9,10,10,11][u.kolam])}
       else kredit(s,`Pekerja ${b.n} produksi/pakan`,6000);
     }
     else if(tugas==='antar')kredit(s,`Pekerja ${b.n} antar pesanan`,7000);
     else if(tugas==='promosi'){u.rating=Math.min(5,u.rating+.03);
-      if(b.id==='kos'&&u.penghuni<[0,4,8,12,18][u.kos])u.penghuni++}
+      if(b.id==='kos'&&u.penghuni<KOS_KAMAR[u.kos])u.penghuni++}
     else if(tugas==='catat')kredit(s,`Pekerja ${b.n} kasir & pembukuan`,5000);
     storeSave(s);
   }
@@ -178,7 +195,8 @@ export function makePekerja(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav:Nav,
     if(!list.length)return;
     let total=0;const berhenti:string[]=[];
     for(const b of list){
-      if(s.money>=b.gaji){s.money-=b.gaji;s.spent+=b.gaji;total+=b.gaji;u.pekerjaGajiTotal+=b.gaji;catat(s,`Gaji pekerja ${b.n} (${namaPekerja(s,b.id)})`,-b.gaji)}
+      const gaji=gajiPekerja(s,b);
+      if(s.money>=gaji){s.money-=gaji;s.spent+=gaji;total+=gaji;u.pekerjaGajiTotal+=gaji;catat(s,`Gaji pekerja ${b.n} (${namaPekerja(s,b.id)})`,-gaji)}
       else{delete u.pekerja[b.id];berhenti.push(b.n)}
     }
     storeSave(s);

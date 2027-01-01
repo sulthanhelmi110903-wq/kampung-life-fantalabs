@@ -14,6 +14,13 @@ const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
 export const KOTA={x:4200,y:400,w:3600,h:1700};
 export const BUS_DESA={x:1050,y:2830},BUS_KOTA={x:4290,y:1120};
 const TIKET=25000;
+// 1.42 bisnis kota sampai Lv5: harga=[sewa awal,ke Lv2..5] ~1,44x per
+// upgrade, pendapatan/hari tabel MENURUN tambahannya (anti-inflasi), bukan
+// kelipatan linear level seperti sebelumnya.
+const TOKOKOTA_HARGA=[1500000,2500000,3700000,5400000,7800000];
+const RUKOKOTA_HARGA=[2000000,3500000,5100000,7400000,10700000];
+const TOKOKOTA_HARI=[0,180000,300000,390000,455000,505000];
+const RUKOKOTA_HARI=[0,250000,420000,550000,645000,720000];
 const LANGKA=['cokelat','parfum','jamtangan','sepatukota','kopikota','mainankota'];
 const LANTAI2=['hp_kota','laptop','jaket_kota','tas_kota','sneakers','kamera'];
 const JABATAN:[string,number,number][]=[['Magang',60000,0],['Staf',100000,3],['Staf Senior',150000,8],['Supervisor',210000,15],['Manajer',300000,25]];
@@ -294,7 +301,7 @@ const knKey=(i:number,d:number,f:number)=>{const k=`kn${i}${d}${f}`;
       [['Naik ke Lantai 2: elektronik, sneakers, arcade',mal2Panel],
        ['Food court: makan kenyang Rp35.000',()=>{if(bayar(35000,'Food court mal')){s.food=100;s.water=100;s.stamina=Math.min(100,s.stamina+30);save();say('Kenyang dan segar.')}}],
        [`Bioskop Rp40.000${labelCd(s,'bioskop')}`,()=>{if(!siapCd(s,'bioskop',say,'Film berikutnya belum mulai.'))return;if(bayar(40000,'Bioskop')){mulaiCd(s,'bioskop',360);advance(120);s.stamina=100;s.hp=Math.min(100,s.hp+10);save();say('Film selesai, badan rileks.')}}],
-       ...(u.tokoKota<3?[[`Sewa toko mal tingkat ${u.tokoKota+1} ${rp([1500000,2500000,4000000][u.tokoKota])}`,()=>{if(modal([1500000,2500000,4000000][u.tokoKota],'Sewa toko mal')){u.tokoKota++;save();say('Toko malmu buka! Klaim pendapatan harian di Ruko Bisnis.')}}] as [string,()=>void]]:[])]);
+       ...(u.tokoKota<5?[[`Sewa toko mal tingkat ${u.tokoKota+1}/5 ${rp(TOKOKOTA_HARGA[u.tokoKota])} (pendapatan ${rp(TOKOKOTA_HARI[u.tokoKota+1])}/hari)`,()=>{if(modal(TOKOKOTA_HARGA[u.tokoKota],'Sewa toko mal')){u.tokoKota++;save();say('Toko malmu buka! Klaim pendapatan harian di Ruko Bisnis.')}}] as [string,()=>void]]:[])]);
   }
   function mal2Panel(){
     sheet('Mal — Lantai 2',`Elektronik, jaket, tas, sneakers, kamera. Harga kota, jual mahal di desa.<br>Uang ${rp(s.money)}`,stokMal(LANTAI2),
@@ -419,12 +426,12 @@ const knKey=(i:number,d:number,f:number)=>{const k=`kn${i}${d}${f}`;
          advance(macet()?25:12);s.x=x;s.y=y;save();say(`Sampai di ${nama}.`)}] as [string,()=>void])]);
   }
   function bisnisPanel(){
-    const perHari=u.tokoKota*180000+u.ruko*250000,sudah=s.stock['bisnisKotaHari']===s.day;
-    sheet('Ruko Bisnis Kota',`Toko mal tingkat ${u.tokoKota}/3 · Ruko tingkat ${u.ruko}/3<br>Pendapatan bisnis kota ${rp(perHari)}/hari${sudah?' · sudah diklaim hari ini':''} · total bisnis ${rp(u.kotaBisnis)} · modal kota ${rp(u.kotaModal)}`,[],
+    const perHari=TOKOKOTA_HARI[Math.min(5,u.tokoKota)]+RUKOKOTA_HARI[Math.min(5,u.ruko)],sudah=s.stock['bisnisKotaHari']===s.day;
+    sheet('Ruko Bisnis Kota',`Toko mal tingkat ${u.tokoKota}/5 (${rp(TOKOKOTA_HARI[Math.min(5,u.tokoKota)])}/hari) · Ruko tingkat ${u.ruko}/5 (${rp(RUKOKOTA_HARI[Math.min(5,u.ruko)])}/hari)<br>Pendapatan bisnis kota ${rp(perHari)}/hari${sudah?' · sudah diklaim hari ini':''} · total bisnis ${rp(u.kotaBisnis)} · modal kota ${rp(u.kotaModal)}<br><small>Tambahan pendapatan tiap level menurun agar ekonomi seimbang jangka panjang.</small>`,[],
       [...(perHari>0&&!sudah?[[`Klaim pendapatan hari ini ${rp(perHari)}`,()=>{s.stock['bisnisKotaHari']=s.day;earn(perHari,'Pendapatan bisnis kota',true);save();say(`Pendapatan bisnis kota +${rp(perHari)}.`);bisnisPanel()}] as [string,()=>void]]:[]),
        ...(perHari>0?[['Asisten pribadi',()=>panelKaryawan(sc,s,say,'kota',()=>{save();muatLalu('Membangun…',()=>sc.scene.restart(s))},bisnisPanel)] as [string,()=>void]]:[]),
-       ...(u.ruko<3?[[`Sewa ruko tingkat ${u.ruko+1} ${rp([2000000,3500000,5500000][u.ruko])}`,()=>{if(modal([2000000,3500000,5500000][u.ruko],'Sewa ruko kota')){u.ruko++;save();say('Rukomu buka!');bisnisPanel()}}] as [string,()=>void]]:[]),
-       ...(u.tokoKota<3?[[`Sewa toko mal tingkat ${u.tokoKota+1} ${rp([1500000,2500000,4000000][u.tokoKota])}`,()=>{if(modal([1500000,2500000,4000000][u.tokoKota],'Sewa toko mal')){u.tokoKota++;save();say('Toko malmu buka!');bisnisPanel()}}] as [string,()=>void]]:[])]);
+       ...(u.ruko<5?[[`Sewa ruko tingkat ${u.ruko+1}/5 ${rp(RUKOKOTA_HARGA[u.ruko])} (pendapatan ${rp(RUKOKOTA_HARI[u.ruko+1])}/hari)`,()=>{if(modal(RUKOKOTA_HARGA[u.ruko],'Sewa ruko kota')){u.ruko++;save();say('Rukomu buka!');bisnisPanel()}}] as [string,()=>void]]:[]),
+       ...(u.tokoKota<5?[[`Sewa toko mal tingkat ${u.tokoKota+1}/5 ${rp(TOKOKOTA_HARGA[u.tokoKota])} (pendapatan ${rp(TOKOKOTA_HARI[u.tokoKota+1])}/hari)`,()=>{if(modal(TOKOKOTA_HARGA[u.tokoKota],'Sewa toko mal')){u.tokoKota++;save();say('Toko malmu buka!');bisnisPanel()}}] as [string,()=>void]]:[])]);
   }
   function eventPanel(){
     const acara=['Konser musik kota','Pameran UMKM kota','Pasar malam kota'][s.day%3],sudah=u.eventHari===s.day;

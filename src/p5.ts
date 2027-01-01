@@ -12,21 +12,33 @@ import type {Rect} from './world';
 import {hargaDinamis} from './usaha';
 const rp=(n:number)=>'Rp'+n.toLocaleString('id-ID');
 export const LOT:Rect={x:2140,y:2080,w:480,h:680};
-// lahan diperlebar bertahap ke timur/selatan; land lama=1 adalah tingkat 1
-export const LAND=[{w:480,h:680,harga:500000},{w:640,h:680,harga:750000},{w:800,h:760,harga:1200000},{w:980,h:760,harga:2000000}] as const;
-export const lotRect=(land:number):Rect=>{const l=LAND[Math.max(0,Math.min(3,land-1))];return{x:LOT.x,y:LOT.y,w:l.w,h:l.h}};
+// lahan diperlebar bertahap ke timur/selatan; land lama=1 adalah tingkat 1.
+// Tingkat 5 melebar 200px lagi ke timur (tepi 2140+1180=3320): strip baru
+// x3120-3320 kosong (hanya pohon, dibersihkan clearZones di world.ts) dan
+// tidak menyentuh jalan timur x3580/pantai di selatan jalan utama. Toko Serba
+// Ada (pusat 2860, solid 2625-3095) sudah berada di dalam petak tingkat 3-4,
+// jadi pelebaran ini tidak menambah tumpang tindih baru dengannya; strip baru
+// menjadi Taman Estate. Barat tidak dipakai (sungai), utara parkir
+// pemancingan, selatan jalan utama y2880.
+export const LAND=[{w:480,h:680,harga:500000},{w:640,h:680,harga:750000},{w:800,h:760,harga:1200000},{w:980,h:760,harga:2000000},{w:1180,h:760,harga:3200000}] as const;
+export const lotRect=(land:number):Rect=>{const l=LAND[Math.max(0,Math.min(4,land-1))];return{x:LOT.x,y:LOT.y,w:l.w,h:l.h}};
+// skala rumah: tumbuh penuh sampai tingkat 3, lalu melambat agar tingkat 4-5
+// tidak menelan sayap dapur/kamar dan tepi barat lahan; visual & tabrakan sama
+const houseScale=(house:number)=>.7+Math.min(house,3)*.12+Math.max(0,house-3)*.05;
 // nama, harga, kecepatan, bensin per 1000px, posisi roda dari titik kendaraan
 const V:Record<string,{n:string;price:number;speed:number;use:number;w:[number,number][];r:number}>={
  sepeda:{n:'Sepeda',price:150000,speed:210,use:0,r:18,w:[[-28,-24],[28,-24]]},
  motor:{n:'Motor bebek',price:600000,speed:300,use:3,r:14,w:[[-28,-19],[30,-19]]},
  matic:{n:'Motor matic',price:900000,speed:330,use:3.5,r:14,w:[[-28,-19],[30,-19]]},
  mobil:{n:'Mobil',price:4000000,speed:370,use:6,r:13,w:[[-40,-16],[48,-16]]}};
-const HOUSE=[['Rumah kayu',1200000],['Rumah tembok',2500000],['Rumah gedong',5000000]] as const;
+const HOUSE=[['Rumah kayu',1200000],['Rumah tembok',2500000],['Rumah gedong',5000000],['Rumah mewah',7500000],['Rumah megah',11000000]] as const;
 const UPS:Record<string,[string,number]>={teras:['Teras',200000],dapur:['Dapur',300000],kamar:['Kamar tambahan',400000]};
 const BUILD:Record<string,[string,number]>={ayam:['Kandang ayam (+4 hewan)',150000],sapi:['Kandang sapi (+4 hewan)',400000],kebun:['Petak tani (+8)',200000],pagar:['Pagar',50000],saung:['Saung',100000],sumur:['Sumur',150000],warung:['Warung sendiri',1200000]};
 const ROOF=['#d0522a','#2f6a7a','#3f7a3a','#6a3f7a'],WALL=['#f2e2bd','#c99760','#c9d4d8','#e8b4a0'];
 export const lotSolids=(s:Save):Rect[]=>[
- ...(s.p5.house?[{x:2290-150*(.7+s.p5.house*.12),y:2240-200*(.7+s.p5.house*.12),w:300*(.7+s.p5.house*.12),h:194*(.7+s.p5.house*.12)}]:[]),
+ ...(s.p5.house?[{x:2290-150*houseScale(s.p5.house),y:2240-200*houseScale(s.p5.house),w:300*houseScale(s.p5.house),h:194*houseScale(s.p5.house)}]:[]),
+ ...(s.p5.house>=4?[{x:2116,y:2236,w:16,h:16},{x:2448,y:2236,w:16,h:16}]:[]), // tiang lampu rumah mewah/megah
+ ...(s.p5.land>=5?[{x:3192,y:2244,w:56,h:40},{x:3152,y:2172,w:16,h:16},{x:3272,y:2172,w:16,h:16}]:[]), // air mancur + tiang lampu Taman Estate
  ...(s.p5.up.includes('dapur')?[{x:2132,y:2132,w:84,h:120}]:[]),
  ...(s.p5.up.includes('kamar')?[{x:2364,y:2162,w:84,h:90}]:[]),
  ...(s.p5.b.includes('warung')?[{x:2389,y:2534,w:212,h:124}]:[]),
@@ -35,7 +47,7 @@ export const lotSolids=(s:Save):Rect[]=>[
  ...(s.p5.b.includes('sumur')?[{x:2300,y:2600,w:60,h:44}]:[]),
  ...(s.usaha.rumahKar&&s.p5.land?[{x:2225-118,y:2405-168,w:236,h:162}]:[])]; // rumah karyawan di lahan
 export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,rest:()=>void,recipes:()=>void,sit:(x:number,y:number)=>void=()=>rest()){
-  const q=s.p5;q.land=Math.max(0,Math.min(4,q.land|0));const save=()=>storeSave(s),has=(k:string)=>s.inv[k]??0;
+  const q=s.p5;q.land=Math.max(0,Math.min(5,q.land|0));q.house=Math.max(0,Math.min(5,q.house|0));const save=()=>storeSave(s),has=(k:string)=>s.inv[k]??0;
   const log=(t:string)=>{s.log=[`H${s.day} ${t}`,...s.log].slice(0,12)};
   const spend=(n:number,why:string)=>{if(s.money<n){say('Uang kurang.');return false}s.money-=n;s.spent+=n;log(`${why} -${rp(n)}`);return true};
   const redo=()=>{save();muatLalu('Membangun…',()=>sc.scene.restart(s))};
@@ -149,6 +161,38 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
     for(let x=cx-56;x<=cx+56;x+=28)post(f,x,cy+42,24);
     text(cx,cy+40,kind==='ayam'?'Kandang ayam':'Kandang sapi');
   };
+  // Taman Estate (lahan tingkat 5, strip timur x3120-3320): paving, air
+  // mancur, petak bunga, lampu taman, bangku duduk (interaksi di find()).
+  const estate=()=>{
+    const d=sc.add.graphics().setDepth(2);
+    d.fillStyle(0xd8c9a3,1);d.fillEllipse(3220,2300,176,196,24);
+    d.fillStyle(0xc9b586,1);d.fillEllipse(3220,2300,148,168,24);
+    for(const[bx,bw]of[[3148,26],[3268,36]] as [number,number][]){ // petak bunga barat & timur
+      d.fillStyle(0x6a4a26,1);d.fillRoundedRect(bx,2160,bw,220,10);
+      for(let i=0;i<26;i++){const x=bx+5+(i*17)%(bw-8),y=2168+(i*31)%204;
+        d.fillStyle(0x3f7a2e,1);d.fillCircle(x,y,4.5);
+        d.fillStyle([0xf26a6a,0xffd65c,0xffffff,0xc95a9a][i%4],1);d.fillCircle(x+2,y-3,2.6)}}
+    const g=sc.add.graphics().setDepth(2286);
+    g.fillStyle(0x000000,.2);g.fillEllipse(3220,2288,92,16,12);
+    g.fillStyle(0x8d8779,1);g.fillEllipse(3220,2272,88,34,20); // bak air mancur
+    g.fillStyle(0x5fb4d0,1);g.fillEllipse(3220,2268,74,26,20);
+    g.fillStyle(0xbfe3ee,.8);g.fillEllipse(3206,2264,30,8,12);
+    rect(g,3214,2228,12,38,0x8d8779);g.fillStyle(0x8d8779,1);g.fillEllipse(3220,2230,40,14,16);
+    g.fillStyle(0x5fb4d0,1);g.fillEllipse(3220,2228,32,10,16);
+    for(const sgn of[-1,1])for(let i=0;i<6;i++){const tt=i/5; // semburan air melengkung
+      g.fillStyle(0xbfe3ee,.9);g.fillCircle(3220+sgn*(4+26*tt),2218-16*tt+34*tt*tt,2.4)}
+    g.fillStyle(0xe8f6ff,1);g.fillCircle(3220,2208,3.5);
+    for(const lx of[3160,3280]){ // lampu taman (tabrakan di lotSolids)
+      const lg=sc.add.graphics().setDepth(2188);
+      lg.fillStyle(0xffd98a,.28);lg.fillCircle(lx,2138,26);
+      rect(lg,lx-3,2144,6,40,0x3a3f4a);rect(lg,lx-7,2180,14,6,0x3a3f4a);
+      lg.fillStyle(0xffd98a,1);lg.fillCircle(lx,2138,8);
+      lg.lineStyle(2,0x3a3f4a,1);lg.strokeCircle(lx,2138,9)}
+    const b=sc.add.graphics().setDepth(2392); // bangku duduk menghadap air mancur
+    rect(b,3144,2368,56,8,0x8a5f30);rect(b,3144,2356,56,6,0xa57440);
+    for(const x of[3148,3188])rect(b,x,2376,6,12,0x5d3d1e);
+    text(3220,2432,'Taman Estate');
+  };
   const who=s.name.replace(/[<&]/g,'');
   if(q.land){const r=lotRect(q.land),gg=()=>sc.add.graphics().setDepth(1);
     // 1.40 anti-lag: tanah/jalan/patok lahan dipecah per bagian agar culling
@@ -165,6 +209,7 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
     road(r.x+16,2496,r.w-32,48); // jalan mendatar melintasi lahan
     road(2436,2080,48,2520-2080); // cabang utara ke rumah dan kandang
     if(q.land>=2)road(r.x+r.w-134,2496,48,r.y+r.h-2496); // cabang timur hasil pelebaran
+    if(q.land>=5)road(3208,2340,40,2496-2340); // jalur Taman Estate ke jalan mendatar lahan
     // patok batas lahan; pagar kayu penuh bila sudah dibangun, celah di gerbang selatan
     const pagar=q.b.includes('pagar');
     const g2=gg();const post=(x:number,y:number)=>{g2.fillStyle(0x5b3b22,1).fillRect(x-4,y-16,8,20);g2.fillStyle(0x8a5a30,1).fillRect(x-4,y-16,8,6)}; // rect biasa: roundedRect mahal diputar ulang (1.40)
@@ -173,8 +218,20 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
     if(pagar){g2.lineStyle(5,0x8a5a30,1);
       g2.lineBetween(r.x,r.y,r.x+r.w,r.y);g2.lineBetween(r.x,r.y,r.x,r.y+r.h);g2.lineBetween(r.x+r.w,r.y,r.x+r.w,r.y+r.h);
       g2.lineBetween(r.x,r.y+r.h,2352,r.y+r.h);g2.lineBetween(2408,r.y+r.h,r.x+r.w,r.y+r.h)}}
-  if(!q.land)text(2380,2110,'TANAH DIJUAL\n'+rp(500000));else text(2380,2095,`Tanah milik ${who} · tingkat ${q.land}`);
-  if(q.house){tex(sc,'myhouse',330,276,c=>house(c,WALL[q.wall],ROOF[q.roof],'RUMAH '+who.toUpperCase()));sc.add.image(2290,2240,'myhouse').setOrigin(.5,.94).setScale(.7+q.house*.12).setDepth(2240);
+  if(!q.land)text(2380,2110,'TANAH DIJUAL\n'+rp(500000));else text(2380,2095,`Tanah milik ${who} · tingkat ${q.land}${q.land>=5?' (estate)':''}`);
+  if(q.land>=5)estate();
+  if(q.house){tex(sc,'myhouse',330,276,c=>house(c,WALL[q.wall],ROOF[q.roof],'RUMAH '+who.toUpperCase()));sc.add.image(2290,2240,'myhouse').setOrigin(.5,.94).setScale(houseScale(q.house)).setDepth(2240);
+    if(q.house>=4){const g=sc.add.graphics().setDepth(2260); // lampu depan + label tingkat; tingkat 5 tambah petak bunga & lis emas
+      for(const lx of[2124,2456]){g.fillStyle(0xffd98a,.28);g.fillCircle(lx,2206,24);
+        rect(g,lx-3,2212,6,34,0x3a3f4a);rect(g,lx-7,2242,14,6,0x3a3f4a);
+        g.fillStyle(0xffd98a,1);g.fillCircle(lx,2206,7.5);
+        g.lineStyle(2,0x3a3f4a,1);g.strokeCircle(lx,2206,8.5)}
+      if(q.house>=5){rect(g,2148,2246,284,5,0xd8a83a);
+        for(const bx of[2152,2372]){g.fillStyle(0x6a4a26,1);g.fillRoundedRect(bx,2254,56,16,6);
+          for(let i=0;i<9;i++){const x=bx+7+(i*13)%44,y=2259+(i*7)%8;
+            g.fillStyle(0x3f7a2e,1);g.fillCircle(x,y,4);
+            g.fillStyle([0xf26a6a,0xffd65c,0xffffff][i%3],1);g.fillCircle(x+2,y-3,2.4)}}}
+      text(2290,2284,`${HOUSE[q.house-1][0]} · tingkat ${q.house}`)}
     if(q.up.includes('dapur'))annex(2174,'dapur');
     if(q.up.includes('kamar'))annex(2406,'kamar');
     if(q.up.includes('teras'))teras()}
@@ -187,12 +244,13 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
   function property(){
     const cells:{label:string;off?:boolean;fn:()=>void}[]=[];
     if(!q.land)cells.push({label:`Tanah kosong tingkat 1 (${LAND[0].w}x${LAND[0].h})<br>${rp(LAND[0].harga)}`,fn:()=>{if(spend(LAND[0].harga,'Beli tanah')){q.land=1;q.rep+=5;redo()}}});
-    else if(q.land<4){const nx=LAND[q.land];cells.push({label:`Perlebar lahan ke tingkat ${q.land+1} (${nx.w}x${nx.h})<br>${rp(nx.harga)}`,fn:()=>{if(spend(nx.harga,'Perlebar lahan tingkat '+(q.land+1))){q.land++;q.rep+=3;s.xp+=20;redo()}}})}
-    else cells.push({label:`Lahan tingkat 4 (${LAND[3].w}x${LAND[3].h})<br>paling luas`,off:true,fn:()=>{}});
-    const h=HOUSE[q.house];if(h)cells.push({label:q.land?`${q.house?'Naik ke':'Beli'} ${h[0]}<br>${rp(h[1])}`:`${h[0]}<br>beli tanah dulu`,off:!q.land,fn:()=>{if(spend(h[1],h[0])){q.house++;q.rep+=10;redo()}}});
+    else if(q.land<5){const nx=LAND[q.land];cells.push({label:`Perlebar lahan ke tingkat ${q.land+1} (${nx.w}x${nx.h})${q.land+1>=5?'<br>Taman Estate + tamu menginap +Rp15.000/malam':''}<br>${rp(nx.harga)}`,fn:()=>{if(spend(nx.harga,'Perlebar lahan tingkat '+(q.land+1))){q.land++;q.rep+=q.land>=5?6:3;s.xp+=q.land>=5?40:20;redo()}}})}
+    else cells.push({label:`Lahan tingkat 5 estate (${LAND[4].w}x${LAND[4].h})<br>paling luas, ada Taman Estate`,off:true,fn:()=>{}});
+    const h=HOUSE[q.house];if(h)cells.push({label:q.land?`${q.house?'Naik ke':'Beli'} ${h[0]} tingkat ${q.house+1}<br>bayaran tamu menginap +Rp20.000/malam<br>${rp(h[1])}`:`${h[0]}<br>beli tanah dulu`,off:!q.land,fn:()=>{if(spend(h[1],h[0])){q.house++;q.rep+=10;redo()}}});
+    else cells.push({label:`${HOUSE[4][0]} tingkat 5<br>paling megah`,off:true,fn:()=>{}});
     if(q.house){for(const[k,[n,p]]of Object.entries(UPS))if(!q.up.includes(k))cells.push({label:`${n}<br>${rp(p)}`,fn:()=>{if(spend(p,n)){q.up.push(k);q.rep+=3;redo()}}});
       cells.push({label:`Cat atap<br>${rp(50000)}`,fn:()=>{if(spend(50000,'Cat atap')){q.roof=(q.roof+1)%4;redo()}}},{label:`Cat dinding<br>${rp(50000)}`,fn:()=>{if(spend(50000,'Cat dinding')){q.wall=(q.wall+1)%4;redo()}}})}
-    sheet('Properti',`Uang ${rp(s.money)} · lahan ${q.land?`tingkat ${q.land} (${lotRect(q.land).w}x${lotRect(q.land).h})`:'belum punya'} · ${q.house?HOUSE[q.house-1][0]:'belum punya rumah'}`,cells);
+    sheet('Properti',`Uang ${rp(s.money)} · lahan ${q.land?`tingkat ${q.land} (${lotRect(q.land).w}x${lotRect(q.land).h})`:'belum punya'} · ${q.house?HOUSE[q.house-1][0]+' tingkat '+q.house:'belum punya rumah'}`,cells);
   }
   const build=()=>q.land?sheet('Bangun',`Uang ${rp(s.money)} · lahan tingkat ${q.land} (${lotRect(q.land).w}x${lotRect(q.land).h}), ada jalan tanah dan gerbang selatan`,Object.entries(BUILD).map(([k,[n,p]])=>({label:`${n}<br>${q.b.includes(k)?'sudah ada':rp(p)}`,off:q.b.includes(k),fn:()=>{if(spend(p,'Bangun '+n)){q.b.push(k);s.xp+=30;q.rep+=3;redo()}}}))):sheet('Bangun','Beli tanah dulu lewat panel Properti.',[],[['Buka Properti',property]]);
   const price=(k:string)=>Math.round((items[k].sell??items[k].buy!)*1.3*hargaDinamis(s,k));
@@ -238,7 +296,7 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
       `Perabot berfungsi ${kenyamanan()}/${PERABOT.length} · kenyamanan rumah menentukan bayaran tamu menginap.<br>`+
       (u.tamuNama?`Tamu menginap: <b>${u.tamuNama}</b> sampai hari ${u.tamuSampai} · bayaran total ${rp(u.tamuBayar)} dibayar saat pulang pagi hari.`
         :s.usaha.perabot['kasurtamu']?'Belum ada tamu. Undang tamu menginap, bayaran per malam naik sesuai perabot & tingkat rumah.'
-        :'Beli kasur tamu dulu agar tamu bisa menginap.'),
+        :'Beli kasur tamu dulu agar tamu bisa menginap.')+(q.land>=5?'<br>Taman Estate (lahan tingkat 5): bayaran tamu +Rp15.000/malam.':''),
       PERABOT.map(([k,n,harga,fungsi])=>({label:`${n}<br>${u.perabot[k]?fungsi+' · ketuk pakai (1x/hari)':rp(harga)+' · '+fungsi}`,
         fn:()=>{if(u.perabot[k])return pakaiPerabot(k);
           if(!spend(harga,'Beli '+n))return;
@@ -248,7 +306,7 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
       [...(!u.tamuNama&&u.perabot['kasurtamu']?[['Undang tamu menginap',()=>{
           const nama=['Bu Tini','Pak Rahman','Mbak Dewi','Mas Andi','Bu Ratna','Pak Joko','Mbak Wulan','Mas Galih'][Math.floor(Math.random()*8)];
           const malam=1+Math.floor(Math.random()*3);
-          const perMalam=60000+kenyamanan()*15000+q.house*20000;
+          const perMalam=60000+kenyamanan()*15000+q.house*20000+(q.land>=5?15000:0); // bonus Taman Estate lahan tingkat 5
           u.tamuNama=nama;u.tamuSampai=s.day+malam;u.tamuBayar=perMalam*malam;
           save();say(`${nama} menginap ${malam} malam di rumahmu. Bayaran ${rp(u.tamuBayar)} saat pulang.`);redo()}] as [string,()=>void]]:[]),
        ...(u.tamuNama?[['Layani tamu (sarapan Rp20.000)',()=>{
@@ -319,6 +377,7 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
     if(q.b.includes('saung')&&near(x,y,2220,2640,90))return{label:'Saungku',run:()=>sit(2220,2660)};
     if(q.b.includes('sumur')&&near(x,y,2330,2640,60))return{label:'Sumur',run:()=>{s.can=10;s.water=Math.min(100,s.water+40);save();say('Minum dan isi penyiram.')}};
     if(q.b.includes('warung')&&near(x,y,2495,2680,90))return{label:'Warungku',run:business};
+    if(q.land>=5&&near(x,y,3172,2380,85))return{label:'Taman Estate',run:()=>sit(3172,2380)};
     if(near(x,y,2380,2130,70))return{label:q.land?'Kelola tanah':'Beli tanah',run:q.land?build:property};
   }
   const now=()=>s.day*1440+s.minutes;

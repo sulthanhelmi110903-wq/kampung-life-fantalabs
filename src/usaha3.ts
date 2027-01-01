@@ -8,7 +8,14 @@ import {DPR} from './hd';
 import {panelKaryawan,asistenAda} from './karyawan';
 const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
 export const PMC={x:3000,y:1870};
-const HARGA=[1800000,2500000],KAP=[0,200,450];
+// 1.42 level 5: kapasitas naik besar, tetapi tambahan tiket & keramaian
+// diminishing (gap pengunjung berlantai 36 menit) + perawatan harian naik.
+const bintang=(n:number)=>'★'.repeat(n);
+const HARGA=[1800000,2200000,2600000,3000000,3400000],KAP=[0,200,450,650,850,1050];
+const TIKET_LEVEL=[0,0,5000,9000,12000,15000];
+const GAP_LEVEL=[0,0,12,21,28,34]; // pengurang gap pengunjung, diminishing
+const PMC_RAWAT=[0,15000,30000,45000,58000,70000];
+const PMC_SKALA=[0,1,1.06,1.11,1.15,1.18],PMC_TAMU=[0,0,1,2,2,3];
 const BENIH:Record<string,{n:string;harga:number}>={lele:{n:'Lele',harga:2500},nila:{n:'Nila',harga:3000},mujair:{n:'Mujair',harga:2200},gurame:{n:'Gurame',harga:7000}};
 const FAS=[['pmcSaung','Saung teduh',500000,5000],['pmcKopi','Warung kopi',700000,5000],['pmcToilet','Toilet bersih',400000,3000],['pmcParkir','Area parkir',600000,5000]] as const;
 const SPOT:[number,number,number][]=[[2780,1785,-1],[2920,1795,-1],[3060,1795,-1],[3200,1785,-1],[2645,1300,1],[2645,1500,1],[3345,1300,-1],[3345,1500,-1]];
@@ -19,7 +26,7 @@ export function makeUsaha3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   const spend=(n:number,why:string)=>{if(s.money<n){say('Uang kurang.');return false}s.money-=n;s.spent+=n;u.pmcModal+=n;log(`${why} -${rp(n)}`);return true};
   const earn=(n:number,why:string)=>{s.money+=n;s.earned+=n;u.pmcPendapatan+=n;log(`${why} +${rp(n)}`)};
   const redo=()=>{save();muatLalu('Membangun…',()=>sc.scene.restart(s))};
-  const tiket=()=>20000+(u.pmc>1?10000:0)+FAS.reduce((a,[k,,,naik])=>a+(u[k]?naik:0),0);
+  const tiket=()=>20000+TIKET_LEVEL[u.pmc]+FAS.reduce((a,[k,,,naik])=>a+(u[k]?naik:0),0);
   const papan=(x:number,y:number,t:string)=>sc.add.text(x,y,t,{fontFamily:'Verdana',fontSize:'13px',color:'#ffedb8',backgroundColor:'#5b381c',padding:{x:6,y:3},align:'center'}).setOrigin(.5).setDepth(y+40);
   // ---- visual loket + gerbang + fasilitas ----
   tex(sc,'pmc-loket',300,230,c=>{
@@ -35,9 +42,9 @@ export function makeUsaha3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     // joran sewa bersandar
     c.strokeStyle='#3a2a16';c.lineWidth=3;for(let i=0;i<4;i++){c.beginPath();c.moveTo(224+i*7,210);c.lineTo(240+i*7,128);c.stroke()}
   });
-  if(u.pmc)sc.add.image(PMC.x,PMC.y,'pmc-loket').setOrigin(.5,.95).setDepth(PMC.y);
+  if(u.pmc)sc.add.image(PMC.x,PMC.y,'pmc-loket').setOrigin(.5,.95).setDepth(PMC.y).setScale(PMC_SKALA[u.pmc]);
   else{const g0=sc.add.graphics().setDepth(PMC.y-4);g0.fillStyle(0x12200a,.2).fillEllipse(PMC.x+8,PMC.y+6,170,18,10);g0.fillStyle(0x9a7a44).fillEllipse(PMC.x,PMC.y-8,220,64,10);g0.fillStyle(0x6a4526);for(const dx of[-100,100])g0.fillRect(PMC.x+dx-3,PMC.y-58,6,58);g0.fillStyle(0xc6452e).fillTriangle(PMC.x-97,PMC.y-58,PMC.x-66,PMC.y-48,PMC.x-97,PMC.y-38)}
-  papan(PMC.x,PMC.y+30,u.pmc?`Pemancingan ${s.name.replace(/[<&]/g,'')} · tiket ${rp(tiket())} · stok ${u.pmcStok} ekor`:'LAHAN PEMANCINGAN · tepi danau');
+  papan(PMC.x,PMC.y+30,u.pmc?`Pemancingan ${s.name.replace(/[<&]/g,'')} ${bintang(u.pmc)} level ${u.pmc}/5 · tiket ${rp(tiket())} · stok ${u.pmcStok} ekor`:'LAHAN PEMANCINGAN · tepi danau');
   if(u.pmcSaung){tex(sc,'pmc-saung',190,150,c=>{soft(c,95,140,84,9);c.fillStyle='#6a4526';c.fillRect(24,74,7,62);c.fillRect(159,74,7,62);c.fillStyle='#8a6a2e';c.beginPath();c.moveTo(6,80);c.lineTo(95,26);c.lineTo(184,80);c.closePath();c.fill();c.fillStyle='#a8843a';c.beginPath();c.moveTo(6,80);c.lineTo(95,26);c.lineTo(184,80);c.lineTo(164,80);c.lineTo(95,42);c.lineTo(26,80);c.closePath();c.fill();c.fillStyle='#96683a';c.fillRect(34,112,122,10);c.fillStyle='#7a4e28';c.fillRect(42,122,8,16);c.fillRect(140,122,8,16)});
     sc.add.image(2730,1900,'pmc-saung').setOrigin(.5,.95).setDepth(1900);sc.add.image(3270,1900,'pmc-saung').setOrigin(.5,.95).setDepth(1900)}
   if(u.pmcKopi){tex(sc,'pmc-kopi',170,150,c=>{soft(c,85,140,76,9);c.fillStyle='#7a4e28';c.fillRect(28,78,114,58);c.fillStyle='#c6452e';for(let i=0;i<6;i++){c.fillStyle=i%2?'#fbf6e4':'#c6452e';c.beginPath();c.moveTo(16+i*24,80);c.lineTo(40+i*24,80);c.lineTo(34+i*24,50);c.lineTo(10+i*24,50);c.closePath();c.fill()}c.fillStyle='#4d2f17';c.beginPath();c.roundRect(38,16,94,28,5);c.fill();c.fillStyle='#f6e3b0';c.fillRect(42,20,86,20);c.fillStyle='#3d220d';c.font='bold 14px Verdana';c.textAlign='center';c.fillText('WARUNG KOPI',85,35,82);c.fillStyle='#fff';c.fillRect(52,104,14,12);c.fillRect(78,104,14,12);c.fillRect(104,104,14,12)});
@@ -55,7 +62,7 @@ export function makeUsaha3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   for(let i=0;i<u.pmcKaryawan;i++)jaga.push(sc.add.image(PMC.x-120+i*90,PMC.y+64,'pmc-jaga').setOrigin(.5,.91).setScale(1/DPR).setDepth(PMC.y+66));
   const garis=sc.add.graphics().setDepth(1900);
   const aktifTamu=()=>{const h=s.minutes/60;if(!u.pmc||u.pmcStok<=0||h<6||h>=20)return 0;
-    return Math.min(8,2+(u.pmc>1?2:0)+FAS.filter(([k])=>u[k]).length+(asistenAda(s)?1:0)+(s.day%7===0?2:0))};
+    return Math.min(8,2+PMC_TAMU[u.pmc]+FAS.filter(([k])=>u[k]).length+(asistenAda(s)?1:0)+(s.day%7===0?2:0))};
   // ---- panel ----
   function tebarPanel(){
     const sisa=KAP[u.pmc]-u.pmcStok;
@@ -83,17 +90,17 @@ export function makeUsaha3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
        ['Kembali',panel]]);
   }
   function panel(){
-    if(!u.pmc)return sheet('Usaha pemancingan','Bangun kolam pemancingan besar di tepi danau Area Pemancingan. Pengunjung membayar tiket harian, sewa joran dan umpan; kamu menjaga stok ikan, fasilitas, dan karyawan.',
-      [{label:`Bangun pemancingan kapasitas stok ${KAP[1]} ekor<br>${rp(HARGA[0])}`,off:s.money<HARGA[0],fn:()=>{if(spend(HARGA[0],'Bangun pemancingan')){u.pmc=1;u.pmcStok=60;s.p5.rep+=6;redo()}}}],
+    if(!u.pmc)return sheet('Usaha pemancingan','Bangun kolam pemancingan besar di tepi danau Area Pemancingan (level 1/5, stok 200 ekor; bisa naik sampai level 5, 1.050 ekor). Pengunjung membayar tiket harian, sewa joran dan umpan; kamu menjaga stok ikan, fasilitas, perawatan harian, dan karyawan.',
+      [{label:`Bangun pemancingan level 1/5 kapasitas stok ${KAP[1]} ekor<br>${rp(HARGA[0])}`,off:s.money<HARGA[0],fn:()=>{if(spend(HARGA[0],'Bangun pemancingan')){u.pmc=1;u.pmcStok=60;s.p5.rep+=6;redo()}}}],
       [['Kembali',()=>{}]]);
     const laba=u.pmcPendapatan-u.pmcModal-u.pmcGajiTotal;
     sheet('Usaha pemancingan',
-      `Level ${u.pmc} · tiket ${rp(tiket())} · stok ${u.pmcStok}/${KAP[u.pmc]} ekor · pengunjung hari ini ${u.pmcTamuHari} · asisten pribadi ${asistenAda(s)?'menjaga semua usaha':'belum direkrut'}<br>`+
+      `${bintang(u.pmc)} Level ${u.pmc}/5 · tiket ${rp(tiket())} · stok ${u.pmcStok}/${KAP[u.pmc]} ekor · pengunjung hari ini ${u.pmcTamuHari} · perawatan ${rp(PMC_RAWAT[u.pmc])}/hari · asisten pribadi ${asistenAda(s)?'menjaga semua usaha':'belum direkrut'}<br>`+
       `Fasilitas: ${FAS.filter(([k])=>u[k]).map(([,n])=>n).join(', ')||'belum ada'}<br>`+
       `<b>Pembukuan pemancingan</b> — pendapatan ${rp(u.pmcPendapatan)} · modal ${rp(u.pmcModal)} · gaji total ${rp(u.pmcGajiTotal)} · laba ${rp(laba)}<br>`+
       `<small>Buka 06.00–20.00. Stok habis = sepi. Lomba tiap hari ke-7. Rincian gabungan di Usaha → Pembukuan.</small>`,[],
       [['Tebar stok ikan',tebarPanel],['Fasilitas',fasPanel],['Asisten pribadi',karyawanPanel],['Lomba mingguan',lombaPanel],
-       ...(u.pmc<2?[[`Perbesar kolam stok ${KAP[2]} ekor ${rp(HARGA[1])} (tiket +${rp(10000)})`,()=>{if(spend(HARGA[1],'Perbesar pemancingan')){u.pmc=2;s.p5.rep+=5;redo()}}] as [string,()=>void]]:[])]);
+       ...(u.pmc<5?[[`Naikkan pemancingan level ${u.pmc+1}/5 stok ${KAP[u.pmc+1]} ekor ${rp(HARGA[u.pmc])} (tiket +${rp(TIKET_LEVEL[u.pmc+1]-TIKET_LEVEL[u.pmc])} · lebih ramai · perawatan ${rp(PMC_RAWAT[u.pmc+1])}/hari)`,()=>{if(spend(HARGA[u.pmc],'Naikkan pemancingan')){u.pmc++;s.p5.rep+=5;redo()}}] as [string,()=>void]]:[])]);
   }
   // ---- tick: pengunjung, gaji, stok ----
   const now=()=>s.day*1440+s.minutes;
@@ -114,11 +121,13 @@ export function makeUsaha3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     if(!u.pmcHari){u.pmcHari=s.day;u.pmcLast=now();return}
     if(s.day-u.pmcHari>60)u.pmcHari=s.day-60;
     while(u.pmcHari<s.day){u.pmcHari++;u.pmcTamuHari=0;
+      const rawat=Math.min(s.money,PMC_RAWAT[u.pmc]);
+      if(rawat>0){s.money-=rawat;s.spent+=rawat;log(`Perawatan pemancingan -${rp(rawat)}`);say(`Perawatan pemancingan level ${u.pmc}: -${rp(rawat)}.`)}
       if(!asistenAda(s)&&u.pmcStok>0){u.pmcStok=Math.max(0,u.pmcStok-2)}
       save()}
     const h=s.minutes/60;
     if(u.pmcStok>0&&h>=6&&h<20){
-      const gap=Math.max(26,95-FAS.filter(([k])=>u[k]).length*10-(asistenAda(s)?9:0)-(u.pmc>1?14:0)-(s.day%7===0?20:0));
+      const gap=Math.max(36,98-FAS.filter(([k])=>u[k]).length*7-(asistenAda(s)?7:0)-GAP_LEVEL[u.pmc]-(s.day%7===0?14:0));
       for(let i=0;now()-u.pmcLast>=gap;i++){
         if(i>=16){u.pmcLast=now();break}
         u.pmcLast+=gap;if(u.pmcStok<=0||Math.random()>.85)continue;
@@ -134,7 +143,7 @@ export function makeUsaha3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     }else u.pmcLast=now();
   }
   function find(x:number,y:number):{label:string;run:()=>void}|undefined{
-    if(Math.hypot(x-PMC.x,y-PMC.y)<130)return{label:u.pmc?'Usaha pemancingan':'Bangun pemancingan',run:panel};
+    if(Math.hypot(x-PMC.x,y-PMC.y)<140)return{label:u.pmc?`Usaha pemancingan ${bintang(u.pmc)} level ${u.pmc}/5`:'Bangun pemancingan',run:panel};
   }
   function mini(m:CanvasRenderingContext2D,ox:number,oy:number,k:number){
     m.fillStyle=u.pmc?'#1f9ac8':'#9aa4ae';m.beginPath();m.arc((PMC.x-ox)*k,(PMC.y-oy)*k,4.5,0,7);m.fill();

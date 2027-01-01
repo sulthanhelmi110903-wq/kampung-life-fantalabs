@@ -216,6 +216,7 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav){
   });
   // gambar persis dari registry yang sama dengan tabrakan: tidak ada lagi geser
   for(const[k,x,y]of DESA2_BLD)sc.add.image(x,y,k).setOrigin(.5,1).setDepth(y);
+  if(u.homestay)sc.add.text(315,968,`Homestay milikmu · Lv${u.homestay}/5`,{fontFamily:'Verdana',fontSize:'13px',color:'#ffedb8',backgroundColor:'#8a2a1a',padding:{x:6,y:3}}).setOrigin(.5).setDepth(990);
   // keranjang teh + papan zona berbentuk
   const sign=(x:number,y:number,t:string)=>{const g=sc.add.graphics().setDepth(y);
     g.fillStyle(0x5b381c).fillRect(x-70,y-44,8,44).fillRect(x+62,y-44,8,44);
@@ -290,13 +291,17 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav){
       ['Donor darah (hadiah warga)',()=>{if(sekali('donor'))return say('Sudah donor hari ini.');
         tandai('donor');advance(60);s.hp=Math.max(50,s.hp-10);earn(50000,'Hadiah donor darah');save();say('Terima kasih! Hadiah +Rp50.000.')}]]);
   }
+  // 1.42 homestay sampai Lv5: biaya [bangun,ke Lv2..5] ~1,44x per upgrade,
+  // pendapatan/hari MENURUN tambahannya (90/78/64/52/42 ribu) anti-inflasi.
+  const HOMESTAY_HARGA=[1200000,2000000,3000000,4400000,6400000];
+  const HOMESTAY_HARI=[0,90000,168000,232000,284000,326000];
   function homestayPanel(){
-    const perHari=u.homestay*90000,sudah=sekali('homestayklaim');
-    sheet('Homestay Sukamaju',u.homestay?`Homestay tingkat ${u.homestay}/3 · pendapatan ${rp(perHari)}/hari${sudah?' · sudah diklaim hari ini':''} · modal desa ${rp(u.desaModal)} · pendapatan desa ${rp(u.desaPendapatan)}`
-      :'Bangun homestay untuk wisatawan pantai & kebun teh. Pendapatan harian bisa diklaim.',[],[
-      ...(u.homestay<3?[[`Bangun/naik homestay tingkat ${u.homestay+1} ${rp([1200000,2000000,3200000][u.homestay])}`,()=>{
-        const n=[1200000,2000000,3200000][u.homestay];if(!bayar(n,'Homestay'))return;u.desaModal+=n;u.homestay++;save();
-        say('Homestaymu buka menerima wisatawan!');homestayPanel()}] as [string,()=>void]]:[]),
+    const perHari=HOMESTAY_HARI[Math.min(5,u.homestay)],sudah=sekali('homestayklaim');
+    sheet('Homestay Sukamaju',u.homestay?`Homestay tingkat ${u.homestay}/5 · pendapatan ${rp(perHari)}/hari${u.homestay<5?` · Lv${u.homestay+1} jadi ${rp(HOMESTAY_HARI[u.homestay+1])}/hari`:''}${sudah?' · sudah diklaim hari ini':''} · modal desa ${rp(u.desaModal)} · pendapatan desa ${rp(u.desaPendapatan)}`
+      :'Bangun homestay untuk wisatawan pantai & kebun teh, bisa dinaikkan sampai level 5. Pendapatan harian bisa diklaim, tambahannya menurun tiap level agar ekonomi seimbang.',[],[
+      ...(u.homestay<5?[[`Bangun/naik homestay tingkat ${u.homestay+1} ${rp(HOMESTAY_HARGA[u.homestay])} (pendapatan ${rp(HOMESTAY_HARI[u.homestay+1])}/hari)`,()=>{
+        const n=HOMESTAY_HARGA[u.homestay];if(!bayar(n,'Homestay'))return;u.desaModal+=n;u.homestay++;save();
+        say(u.homestay===1?'Homestaymu buka menerima wisatawan!':`Homestay naik tingkat ${u.homestay}! Kamar dan layanan tamu makin bagus.`);homestayPanel()}] as [string,()=>void]]:[]),
       ...(perHari>0&&!sudah?[[`Klaim pendapatan tamu ${rp(perHari)}`,()=>{tandai('homestayklaim');
         earn(perHari,'Pendapatan homestay',true);save();say(`Tamu homestay membayar +${rp(perHari)}.`);homestayPanel()}] as [string,()=>void]]:[]),
       ['Menginap Rp40.000 (tidur)',()=>{if(!bayar(40000,'Menginap homestay'))return;
@@ -304,7 +309,7 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav){
         s.hp=s.stamina=100;save();say('Tidur nyenyak di homestay.')}],
       ...(u.homestay>0?[['Asisten pribadi',()=>panelKaryawan(sc,s,say,'homestay',()=>{save();muatLalu('Membangun…',()=>sc.scene.restart(s))},homestayPanel)] as [string,()=>void]]:[]),
       ['Promosi homestay Rp25.000 (tamu ramai)',()=>{if(sekali('promosi'))return say('Sudah promosi hari ini.');
-        if(!bayar(25000,'Promosi homestay'))return;tandai('promosi');const hasil=80000+(s.day%3)*30000;
+        if(!bayar(25000,'Promosi homestay'))return;tandai('promosi');const hasil=80000+(s.day%3)*30000+[0,0,15000,25000,32000,38000][Math.min(5,u.homestay)]; // bonus level menurun, dibatasi
         earn(hasil,'Komisi promosi homestay',true);save();say(`Wisatawan berdatangan! Komisi +${rp(hasil)}.`)}]]);
   }
   function ojekPanel(){
