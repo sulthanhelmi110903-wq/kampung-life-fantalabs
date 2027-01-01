@@ -1,7 +1,11 @@
 import {dab,brush,rnd,poly,grad} from './art';
 type C=CanvasRenderingContext2D;
 type Seg=[number,number,number,number,number];
-export const roads:Seg[]=[[0,900,1800,900,132],[1800,900,3800,900,100],[1470,900,1470,2950,88],[560,1990,560,2950,96],[0,2950,3800,2950,140],[3000,900,3000,1070,90],[560,200,560,1990,104],[1470,300,1470,860,100],[250,550,1150,550,82],[0,1945,1780,1945,112],[0,3660,3800,3660,96],[415,2950,415,3660,80],[1405,2950,1405,3660,80],[3580,900,3580,3660,84]]; // jalan Kampung Baru + penghubung + jalan timur tepi danau/pantai
+export const roads:Seg[]=[[0,900,1800,900,132],[1800,900,3800,900,100],[1470,900,1470,2950,88],[560,1990,560,2950,96],[0,2950,3800,2950,140],[3000,900,3000,1070,90],[560,200,560,1990,104],[1470,300,1470,860,100],[250,550,1150,550,82],[0,1945,1780,1945,112],[0,3660,3800,3660,96],[415,2950,415,3660,80],[1405,2950,1405,3660,80],[3580,900,3580,3660,84],
+ // distrik baru selatan: grid jalan perumahan/ruko tertata seperti perumahan
+ ...[4100,4700,5300,5900,6500,7100].map(y=>[0,y,3800,y,110] as Seg),
+ [415,3660,415,7350,96],[1015,3950,1015,7350,84],[1615,3950,1615,7350,84],
+ [2380,3950,2380,7350,84],[2980,3950,2980,7350,84],[3580,3660,3580,7350,84]];
 
 /** Jalur jalan lurus tertata ke tiap bangunan: jalan depan + cabang pintu,
  * menyambung jalan utama. [x1,y1,x2,y2,lebar] */
@@ -16,7 +20,9 @@ export const paths:Seg[]=[
  [300,2770,300,2950,46],[1060,2720,1060,2950,54], // SD lama/terminal
  [820,340,820,470,42],[280,720,280,830,42],[970,720,970,830,42], // rumah warga utara
  ...[250,580,910,1240,1570,2280,2610,2940,3270,3600].map(x=>[x,3600,x,3660,42] as Seg), // Kampung Baru
- [3580,1600,3580,1700,42]];
+ [3580,1600,3580,1700,42],
+ // jalur masuk tiap lot perumahan/ruko distrik baru (pintu ke jalan di selatan lot)
+ ...[4400,5000,5600,6200,6800].flatMap(y=>[215,715,1315,2680,3280].map(x=>[x,y,x,y+300,44] as Seg))];
 export function paintGround(c:C,W:number,H:number,riverX:(y:number)=>number,keep:[number,number,number,number][]){
   c.lineCap=c.lineJoin='round';
   brush(c,0,0,W,H,'#7fa335',['#a9c146','#5c8a2c','#c9c653','#6f9a32'],18500);

@@ -7,6 +7,7 @@ import type {Rect} from './world';
 import {dialog,muatLalu} from './ui';
 import {panelKaryawan} from './karyawan';
 import {siapCd,mulaiCd,labelCd} from './cooldown';
+import {PINDAH,LOTS,sudahPindah} from './perluasan';
 const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
 // Bagian desa perluasan 5x (1.23.0): kebun teh, tambang, pantai, gunung camping,
 // puskesmas, homestay, ojek, bank desa, bengkel modif, hajatan, ronda,
@@ -226,8 +227,11 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   const dnpcs:DN[]=[];
   const dnKey=(i:number,d:number,f:number)=>{const k=`dn${i}${d}${f}`;
     if(!sc.textures.exists(k))tex(sc,k,96,126,c=>hero(c,d,f,NPCD[i][1],'#3a3f6a','',i%4));return k};
-  NPCD.forEach(([name,shirt,pants,,laneY,lo,hi],i)=>{
+  NPCD.forEach(([name,shirt,pants,,laneY0,lo0,hi0],i)=>{
     dnKey(i,0,0); // 1.30: frame jalan malas
+    // 1.35: yang sudah pindah tinggal & bekerja di depan rumah/usaha barunya
+    const pindah=sudahPindah(s,i),lot=LOTS[PINDAH[i].lot];
+    const laneY=pindah?lot.y+58:laneY0,lo=pindah?lot.x-150:lo0,hi=pindah?lot.x+150:hi0;
     const x=lo+((i*149)%Math.max(60,hi-lo));
     dnpcs.push({img:sc.add.image(x,laneY,`dn${i}00`).setOrigin(.5,.91).setDepth(laneY),x,y:laneY,dir:i%2?1:2,t:Math.random()*9,wait:0,tx:x,i,lo,hi});
     void name;
@@ -409,7 +413,7 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   function talkDesa(i:number){
     const[name,,,line]=NPCD[i];
     if(s.talked[name]!==s.day){s.talked[name]=s.day;s.rel[name]=Math.min(100,(s.rel[name]??0)+5)}
-    dialog(name,`${line}<br><small>Aku belum punya rumah tetap, lagi cari kos. Kalau kosmu ada kamar kosong, aku berminat.</small><br><small>Relasi ${s.rel[name]??0}/100</small>`,[['Sampai jumpa',()=>{}]]);
+    dialog(name,`${line}<br><small>${sudahPindah(s,i)?`Aku sudah pindah ke perumahan baru dan membuka ${PINDAH[i].usaha}. Mampir ya!`:'Aku belum punya rumah tetap, lagi cari kos. Nanti aku pindah ke perumahan baru dan buka usaha sendiri.'}</small><br><small>Relasi ${s.rel[name]??0}/100</small>`,[['Sampai jumpa',()=>{}]]);
   }
   const hotspots:[number,number,string,()=>void][]=[
     [2320,700,'Kebun Teh Sukamaju',tehPanel],[2880,780,'Tambang Sukamaju',tambangPanel],

@@ -4,7 +4,7 @@ import {DPR} from './hd';
 import {RoomId,doorOf} from './places';
 import type {Rect} from './world';
 type C=CanvasRenderingContext2D;
-export const RY=4200,RW=640,RH=420;
+export const RX=8200,RY=4200,RW=640,RH=420; // interior di timur kota: desa selatan kini sampai y7500
 export type Act='tidur'|'masak'|'warung'|'papan'|'koperasi'|'bengkel'|'tani'|'tulis'|'lemari';
 type Kind='akuarium'|'kasur'|'meja'|'kursi'|'rak'|'dapur'|'papan'|'bengku'|'kasir'|'lemari'|'tikar'|'pot'|'ban'|'karung'|'bangku'|'rakalat'|'sofa'|'tv'|'kulkas'|'ac'|'rakbuku'|'kompor'|'shower'|'mejakerja'|'kasurtamu';
 /** jenis, x tengah, y alas, aksi */
@@ -76,19 +76,19 @@ export function makeRooms(sc:Phaser.Scene){
   function build(id:RoomId,own?:{pos:Record<string,[number,number]>;deco:string[]}){
     clear();const kind=id.startsWith('warga')?'warga':id;
     const solids:Rect[]=[],hots:Hot[]=[];
-    objs.push(sc.add.rectangle(-1200,RY-800,3000,2200,0x1c130c).setOrigin(0).setDepth(-30));
+    objs.push(sc.add.rectangle(RX-1200,RY-800,3000,2200,0x1c130c).setOrigin(0).setDepth(-30));
     tex(sc,'room',RW,RH,c=>shell(c,kind),DPR);
-    objs.push(sc.add.image(0,RY,'room').setOrigin(0).setScale(1/DPR).setDepth(-20));
+    objs.push(sc.add.image(RX,RY,'room').setOrigin(0).setScale(1/DPR).setDepth(-20));
     const list:Item[]=id==='rumah'&&own?[...rooms.rumah,...own.deco.map((k):Item=>[k as Kind,320,330])].map((it,i):Item=>{const p=own.pos[i<rooms.rumah.length?String(i):'d'+(i-rooms.rumah.length)];return p?[it[0],p[0],p[1],it[3]]:it}):rooms[kind];
     for(const[k,x,y,act]of list){
       const[w,h,d]=size[k];if(!sc.textures.exists('f_'+k))tex(sc,'f_'+k,w,h,c=>{paint[k](c,w,h);lit(c,k==='tikar'?.4:.8)},DPR);
-      const flat=!d;if(!flat)objs.push(sc.add.ellipse(x,RY+y-3,w*.95,14,0x000000,.22).setDepth(RY+y-1));
-      objs.push(sc.add.image(x,RY+y,'f_'+k).setOrigin(.5,1).setScale(1/DPR).setDepth(flat?-19:RY+y));
-      if(d)solids.push({x:x-w/2,y:RY+y-d,w,h:d});
-      if(act)hots.push({x,y:RY+Math.max(y+16,116),act:act[0],label:act[1]});
+      const flat=!d;if(!flat)objs.push(sc.add.ellipse(RX+x,RY+y-3,w*.95,14,0x000000,.22).setDepth(RY+y-1));
+      objs.push(sc.add.image(RX+x,RY+y,'f_'+k).setOrigin(.5,1).setScale(1/DPR).setDepth(flat?-19:RY+y));
+      if(d)solids.push({x:RX+x-w/2,y:RY+y-d,w,h:d});
+      if(act)hots.push({x:RX+x,y:RY+Math.max(y+16,116),act:act[0],label:act[1]});
     }
     const d=doorOf(id);
-    return{id,name:d.name,solids,hots,x:RW/2,y:RY+RH-36,exit:{x:RW/2,y:RY+RH-18}};
+    return{id,name:d.name,solids,hots,x:RX+RW/2,y:RY+RH-36,exit:{x:RX+RW/2,y:RY+RH-18}};
   }
   return{build,clear};
 }

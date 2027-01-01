@@ -37,6 +37,7 @@ export const BIZ:Biz[]=[
  {id:'salon',n:'Salon Kecantikan',built:s=>s.usaha.salon>0,layani:15000,x:1100,y:3325},
  {id:'laundry',n:'Laundry Kiloan',built:s=>s.usaha.laundry>0,layani:12000,x:2450,y:3325},
  {id:'homestay',n:'Homestay',built:s=>s.usaha.homestay>0,layani:15000,x:350,y:1015},
+ {id:'rukodesa',n:'Ruko Sukamaju (perumahan baru)',built:s=>s.usaha.rukoDesa>0,layani:18000,x:3280,y:5065},
  {id:'kota',n:'Bisnis kota (toko mal & ruko)',built:s=>s.usaha.tokoKota>0||s.usaha.ruko>0,layani:25000,x:5050,y:1365},
 ];
 export const tugasAsisten=(s:Save):TugasId[]=>{

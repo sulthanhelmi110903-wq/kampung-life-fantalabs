@@ -9,14 +9,17 @@ import {DPR} from './hd';
 import {dress} from './dress';
 import {masjid,palm,bamboo,lamp,bench,fence,vehicle,tent} from './props';
 export const riverX=(y:number)=>1910+70*Math.sin(y/300);
-// Desa diperluas: +400 ke timur (jalur tepi danau/pantai, kota tetap mulai x4200)
-// dan +450 ke selatan (Kampung Baru, interior tetap di y4200). Save lama aman:
-// semua koordinat lama tidak bergeser, area baru hanya tambahan di tepi.
-export const W=3800,H=3750;
+// Desa 2x lebih besar (1.35.0): 3800x3750 -> 3800x7500 ke selatan, distrik
+// perumahan + ruko tertata grid jalan + banyak lahan kosong. Koordinat lama
+// tidak bergeser (save aman); interior pindah ke x8200, kota tetap x4200.
+export const W=3800,H=7500;
 export interface Rect{x:number;y:number;w:number;h:number}
 export interface Spot{x:number;y:number;label:string;text:string;rest?:boolean}
-export const zones:[string,Rect][]=[['Kebun Teh',{x:2020,y:120,w:580,h:700}],['Gunung & Camping',{x:2860,y:0,w:540,h:620}],['Tambang',{x:2620,y:560,w:620,h:360}],['Pantai Sukamaju',{x:2960,y:2920,w:840,h:380}],['Puskesmas',{x:440,y:2280,w:360,h:300}],['Homestay',{x:340,y:820,w:360,h:220}],['Jalan Utama',{x:0,y:2880,w:3800,h:140}],['Terminal',{x:720,y:2520,w:700,h:360}],['Sekolah',{x:0,y:2500,w:720,h:380}],['Area Pemancingan',{x:2600,y:1000,w:1200,h:900}],['Hutan & Bukit',{x:2600,y:0,w:1200,h:820}],['Perkebunan',{x:2020,y:0,w:580,h:2500}],['Sungai & Jembatan',{x:1780,y:0,w:240,h:3750}],['Pasar Tradisional',{x:1150,y:600,w:630,h:250}],['Warung & Toko',{x:1150,y:0,w:630,h:600}],['Permukiman',{x:0,y:0,w:1150,h:820}],['Sawah',{x:0,y:980,w:1800,h:880}],['Lapangan Bola',{x:0,y:1990,w:720,h:510}],['Balai Desa',{x:720,y:1800,w:400,h:720}],['Bengkel',{x:1120,y:1800,w:320,h:720}],['Peternakan',{x:1440,y:1800,w:340,h:720}],['Kampung Baru',{x:0,y:3300,w:3800,h:450}]];
-export const glows:[number,number][]=[[240,300],[820,300],[280,680],[970,680],[1300,340],[1665,340],[900,2140],[1280,2140],[300,2700],[1060,2690],[1910,850],[470,790],[1100,790],[1500,790],[660,1850],[1150,1850],[800,2890],[2300,2890],[415,3660],[1405,3660],[2100,3660],[2775,3660],[3435,3660],[3580,1780]];
+export const zones:[string,Rect][]=[['Kebun Teh',{x:2020,y:120,w:580,h:700}],['Gunung & Camping',{x:2860,y:0,w:540,h:620}],['Tambang',{x:2620,y:560,w:620,h:360}],['Pantai Sukamaju',{x:2960,y:2920,w:840,h:380}],['Puskesmas',{x:440,y:2280,w:360,h:300}],['Homestay',{x:340,y:820,w:360,h:220}],['Jalan Utama',{x:0,y:2880,w:3800,h:140}],['Jalan Perumahan Baru',{x:0,y:4030,w:3800,h:140}],['Terminal',{x:720,y:2520,w:700,h:360}],['Sekolah',{x:0,y:2500,w:720,h:380}],['Area Pemancingan',{x:2600,y:1000,w:1200,h:900}],['Hutan & Bukit',{x:2600,y:0,w:1200,h:820}],['Perkebunan',{x:2020,y:0,w:580,h:2500}],['Sungai & Jembatan',{x:1780,y:0,w:240,h:7500}],['Pasar Tradisional',{x:1150,y:600,w:630,h:250}],['Warung & Toko',{x:1150,y:0,w:630,h:600}],['Permukiman',{x:0,y:0,w:1150,h:820}],['Sawah',{x:0,y:980,w:1800,h:880}],['Lapangan Bola',{x:0,y:1990,w:720,h:510}],['Balai Desa',{x:720,y:1800,w:400,h:720}],['Bengkel',{x:1120,y:1800,w:320,h:720}],['Peternakan',{x:1440,y:1800,w:340,h:720}],['Kampung Baru',{x:0,y:3300,w:3800,h:450}],
+['Perumahan Sukamaju Baru',{x:0,y:3750,w:1780,h:3750}],['Ruko Sukamaju Baru',{x:2380,y:3750,w:1420,h:3750}],
+['Taman Sungai & Sumur Bor',{x:1780,y:3750,w:600,h:3750}],['Lahan Kosong Perumahan',{x:0,y:5900,w:1780,h:1600}],
+['Gardu Listrik Desa',{x:1980,y:5900,w:400,h:700}]];
+export const glows:[number,number][]=[[240,300],[820,300],[280,680],[970,680],[1300,340],[1665,340],[900,2140],[1280,2140],[300,2700],[1060,2690],[1910,850],[470,790],[1100,790],[1500,790],[660,1850],[1150,1850],[800,2890],[2300,2890],[415,3660],[1405,3660],[2100,3660],[2775,3660],[3435,3660],[3580,1780],...[4100,4700,5300,5900,6500,7100].flatMap(y=>[415,1015,1615,2380,2980,3580].map(x=>[x-58,y-70] as [number,number]))];
 /** Zona bebas pohon: lahan & usaha pemain tidak boleh kehalang pohon/kanopi (koordinat mengikuti p5/usaha/usaha2/usaha3). */
 export const clearZones:Rect[]=[
   {x:2140,y:2080,w:980,h:760}, // lahan pemain tingkat maksimum
@@ -31,6 +34,7 @@ export const clearZones:Rect[]=[
   {x:0,y:3320,w:3800,h:430}, // deret rumah Kampung Baru: kanopi pohon tidak menimpa rumah/papan nama
   {x:3400,y:1380,w:400,h:460}, // rumah tepi danau + jalan timur
   {x:560,y:2980,w:760,h:380},{x:2260,y:2980,w:380,h:380}, // bengkel las/salon/laundry + jalur jalannya
+  {x:0,y:3750,w:3800,h:3750}, // distrik perumahan/ruko baru: pohon hanya yang ditanam tertata
 ];
 export const spots:Spot[]=[
   {x:620,y:560,label:'Sumur',text:'Air sumur segar. Haus dan stamina pulih.',rest:true},
@@ -53,12 +57,14 @@ function bakePond(g:CanvasRenderingContext2D,sc:Phaser.Scene){
 export function buildWorld(sc:Phaser.Scene){
   reseed();
   const solids:Rect[]=[];
-  for(let y=0;y<H;y+=40)if((y+40<=840||y>=960)&&(y+40<=2890||y>=3010)&&(y+40<=3560||y>=3740))solids.push({x:riverX(y+20)-100,y,w:200,h:40});
-  // 1.30: tanah 3800x3750 hanya dilukis sekali; restart berikutnya memakai ubin
-  // tekstur yang sudah ada (bayangan alas sudah terpanggang di dalamnya).
+  for(let y=0;y<H;y+=40)if((y+40<=840||y>=960)&&(y+40<=2890||y>=3010)&&(y+40<=3560||y>=3740)&&![4100,4700,5300,5900,6500,7100].some(b=>y+40>b-80&&y<b+80))solids.push({x:riverX(y+20)-100,y,w:200,h:40});
+  // 1.30: tanah hanya dilukis sekali; restart memakai ubin yang sudah ada.
+  // 1.35: desa 3800x7500 dilukis dua paruh agar kanvas puncak separuh di HP.
   const cached=sc.textures.exists('g0_0');
-  const full=document.createElement('canvas');full.width=cached?1:W;full.height=cached?1:H;const g=full.getContext('2d')!;
-  if(!cached){paintGround(g,W,H,riverX,keep);enrich(g,W,H,riverX);paintAreas(g,riverX)}
+  const halves=[0,1].map(()=>{const cv=document.createElement('canvas');cv.width=cached?1:W;cv.height=cached?1:3750;return cv});
+  const g=halves[0].getContext('2d')!;
+  if(!cached)for(const off of[0,3750]){const c=halves[off/3750].getContext('2d')!;c.save();c.translate(0,-off);
+    paintGround(c,W,H,riverX,keep);enrich(c,W,H,riverX);paintAreas(c,riverX);c.restore()}
   solids.push({x:2680,y:1110,w:270,h:620},{x:3050,y:1110,w:270,h:620},{x:2950,y:1440,w:100,h:290});
   const put=(key:string,x:number,y:number,sw:number,sh:number)=>{
     cast(g,x,y,sw,sh);
@@ -108,16 +114,18 @@ export function buildWorld(sc:Phaser.Scene){
   // jalur timur baru: hutan tepi danau/pantai, bebas jalan x3580 dan rumah tepi danau
   for(let i=0;i<34;i++){const x=3440+rnd()*320,y=140+rnd()*3160;
     if(Math.abs(x-3580)<95||(y>820&&y<990)||(y>1360&&y<1860))continue;put('tree',x,y,28,20)}
-  zones.forEach(([name,r],i)=>{if(name==='Jalan Utama')return;const x=name==='Kampung Baru'?415:Math.min(r.x+r.w-90,r.x+110),y=name==='Kampung Baru'?3740:name==='Sekolah'?2870:r.y<900&&r.y+r.h>700?820:r.y+90;
+  zones.forEach(([name,r],i)=>{if(name==='Jalan Utama')return;const pos:Record<string,[number,number]>={'Perumahan Sukamaju Baru':[715,3980],'Ruko Sukamaju Baru':[2980,3980],'Taman Sungai & Sumur Bor':[2200,3980],'Lahan Kosong Perumahan':[715,5780],'Gardu Listrik Desa':[2200,5780],'Jalan Perumahan Baru':[415,3980]};
+    const x=pos[name]?.[0]??(name==='Kampung Baru'?415:Math.min(r.x+r.w-90,r.x+110)),y=pos[name]?.[1]??(name==='Kampung Baru'?3740:name==='Sekolah'?2870:r.y<900&&r.y+r.h>700?820:r.y+90);
     tex(sc,'z'+i,170,70,c=>{c.fillStyle='#5b381c';c.fillRect(20,30,8,40);c.fillRect(142,30,8,40);c.fillStyle='#a8743f';c.beginPath();c.roundRect(2,4,166,32,7);c.fill();c.fillStyle='#ffedb8';c.font='bold 14px Verdana';c.textAlign='center';c.fillText(name,85,25,156)});
     sc.add.image(x,y,'z'+i).setOrigin(.5,1).setDepth(y)});
   const edge:[string,number,number][]=[['bamboo',40,210],['bamboo',980,130],['bamboo',1560,140],['palm',700,190],['palm',1850,330],['palm',40,900]];
   for(let x=60;x<2600;x+=190)if(Math.abs(x-riverX(130))>190)edge.push(['tree',x,120+rnd()*40]);
   for(const[k,x,y]of edge){cast(g,x,y,y<200?20:34,y<200?8:16);sc.add.image(x,y,k).setOrigin(.5,.94).setDepth(y).setScale((y<200?.5:1)/DPR);solids.push({x:x-12,y:y-16,w:24,h:16})}
-  if(!cached)dress(g,W,H,riverX,keep);
+  if(!cached)for(const off of[0,3750]){const c=halves[off/3750].getContext('2d')!;c.save();c.translate(0,-off);dress(c,W,H,riverX,keep);c.restore()}
   bakePond(g,sc);
-  tex(sc,'ground',W/4,H/4,c=>c.drawImage(full,0,0,W/4,H/4));
-  for(let y=0;y<H;y+=512)for(let x=0;x<W;x+=512){tex(sc,`g${x}_${y}`,Math.min(512,W-x),Math.min(512,H-y),c=>c.drawImage(full,-x,-y));sc.add.image(x,y,`g${x}_${y}`).setOrigin(0).setDepth(-10)}
-  full.width=0;
+  tex(sc,'ground',W/4,H/4,c=>{c.drawImage(halves[0],0,0,W/4,3750/4);c.drawImage(halves[1],0,3750/4,W/4,3750/4)});
+  for(let y=0;y<H;y+=512)for(let x=0;x<W;x+=512){tex(sc,`g${x}_${y}`,Math.min(512,W-x),Math.min(512,H-y),c=>{
+      c.drawImage(halves[0],-x,-y);c.drawImage(halves[1],-x,3750-y)});sc.add.image(x,y,`g${x}_${y}`).setOrigin(0).setDepth(-10)}
+  halves.forEach(cv=>cv.width=0);
   return solids;
 }

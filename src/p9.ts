@@ -8,7 +8,7 @@ import {play as sfx} from './audio';
 import {festival} from './kalender';
 import {storeSave,Save} from './save';
 import {DPR} from './hd';
-import {RY,RW,RH} from './interior';
+import {RX,RY,RW,RH} from './interior';
 import type {Folk} from './npc';
 const WELL=[2900,2500] as const,BENGKEL=[1280,2265] as const;
 const PIECES:[number,number,string][]=[
@@ -73,7 +73,7 @@ export function makeP9(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,at:
   sc.add.circle(WELL[0],WELL[1],30,0x14262b).setStrokeStyle(12,0x6f6a5f).setDepth(WELL[1]);
   const story=()=>dialog('Sumur Tua',q.treasure?'Misteri selesai. Suara ember itu cara Kakek Wiryo menjauhkan pencuri.':`Warga mendengar bunyi ember tiap malam. Peta sobek: ${pieces()}/4. Cari di warung, kolam, sawah, balai.<br><small>${PIECES.filter((_,i)=>q.map&1<<i).map(p=>p[2]).join('<br>')}</small>`,[ok('Tutup')]);
   // ---- rumah
-  const spot=()=>{const p=at();if(p.y<RY+170){say('Berdiri lebih ke bawah.');return}return[Math.round(Phaser.Math.Clamp(p.x,70,RW-70)),Math.round(Math.min(p.y-20,RY+RH-60)-RY)] as [number,number]};
+  const spot=()=>{const p=at();if(p.y<RY+170){say('Berdiri lebih ke bawah.');return}return[Math.round(Phaser.Math.Clamp(p.x-RX,70,RW-70)),Math.round(Math.min(p.y-20,RY+RH-60)-RY)] as [number,number]};
   const put=(key:string)=>{const p=spot();if(!p)return;q.pos[key]=p;save();sfx('taruh');rebuild()};
   function house(){
     const fishes=Object.keys(s.inv).filter(k=>ikanLangka.includes(k)&&s.inv[k]>0);
@@ -117,7 +117,7 @@ export function makeP9(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,at:
     // ikan di akuarium
     const a=p.room==='rumah'?q.deco.indexOf('akuarium'):-1,pos=q.pos['d'+a];t+=ms/1000;
     for(let i=0;i<Math.max(swim.length,q.fish.length);i++){const f=swim[i]??=sc.add.image(0,0,'ikan9').setTint(i<q.fish.length&&q.fish[i]==='arwana'?0xff6a50:0xffd060);
-      f.setVisible(a>=0&&!!pos&&i<q.fish.length);if(pos){const w=Math.sin(t*(.7+i*.2)+i);f.setPosition(pos[0]+w*30,RY+pos[1]-52+i*7).setFlipX(Math.cos(t*(.7+i*.2)+i)>0).setDepth(RY+pos[1]+1)}}
+      f.setVisible(a>=0&&!!pos&&i<q.fish.length);if(pos){const w=Math.sin(t*(.7+i*.2)+i);f.setPosition(RX+pos[0]+w*30,RY+pos[1]-52+i*7).setFlipX(Math.cos(t*(.7+i*.2)+i)>0).setDepth(RY+pos[1]+1)}}
     // tombol konteks sumur dan peta
     const near=(x:number,y:number,r:number)=>!p.room&&Math.hypot(s.x-x,s.y-y)<r;
     const i=PIECES.findIndex((c,i)=>!(q.map&1<<i)&&near(c[0],c[1],110));

@@ -58,7 +58,7 @@ export const parseSave=(raw:unknown):Save|null=>{
   o.usaha.kota=clamp(o.usaha.kota,0,1);o.usaha.kantorShift=clamp(o.usaha.kantorShift,0,9999);
   o.usaha.homestay=clamp(o.usaha.homestay,0,3);o.usaha.desaModal=Math.max(0,o.usaha.desaModal);o.usaha.desaPendapatan=Math.max(0,o.usaha.desaPendapatan);
   o.usaha.apart=clamp(o.usaha.apart,0,1);o.usaha.kosKota=clamp(o.usaha.kosKota,0,1);o.usaha.tokoKota=clamp(o.usaha.tokoKota,0,3);o.usaha.ruko=clamp(o.usaha.ruko,0,3);o.usaha.kuliah=clamp(o.usaha.kuliah,0,8);o.usaha.pinjam=Math.max(0,o.usaha.pinjam);o.usaha.kotaModal=Math.max(0,o.usaha.kotaModal);o.usaha.kotaBisnis=Math.max(0,o.usaha.kotaBisnis);
-  o.name=o.name.replace(/[<>&]/g,'').trim().slice(0,16)||'Budi';if(o.usaha.kota){o.x=Math.max(4230,Math.min(7770,o.x));o.y=Math.max(430,Math.min(2070,o.y))}else{o.x=Math.max(16,Math.min(3784,o.x));o.y=Math.max(30,Math.min(3742,o.y))}
+  o.name=o.name.replace(/[<>&]/g,'').trim().slice(0,16)||'Budi';if(o.usaha.kota){o.x=Math.max(4230,Math.min(7770,o.x));o.y=Math.max(430,Math.min(2070,o.y))}else{o.x=Math.max(16,Math.min(3784,o.x));o.y=Math.max(30,Math.min(7492,o.y))}
   o.hair=clamp(o.hair,0,3);o.quest=clamp(o.quest,0,2);o.padi=clamp(o.padi,0,99);o.can=clamp(o.can,0,10);
   for(const k of['xp','farmXp','fishXp','spent','earned','misiSelesai','stockDay','teh','nasi','payungPakai'] as const)o[k]=Math.max(0,o[k]);
   o.usaha.cabangKota=clamp(o.usaha.cabangKota,0,2);o.usaha.waralaba=clamp(o.usaha.waralaba,0,3);
@@ -79,6 +79,8 @@ export const parseSave=(raw:unknown):Save|null=>{
    if(o.usaha.tugasKar&&typeof o.usaha.tugasKar==='object')for(const k in o.usaha.tugasKar){const a=o.usaha.tugasKar[k];if(Array.isArray(a))tk[k]=[...new Set(a.filter((x:any)=>valid.includes(x)))]}
    o.usaha.tugasKar=tk}
   for(const k of['waralabaPendapatan','waralabaModal','lasPendapatan','lasModal','lasGaji','salonPendapatan','salonModal','salonGaji','laundryPendapatan','laundryModal','laundryGaji'] as const)o.usaha[k]=Math.max(0,o.usaha[k]);
+  o.usaha.desaBaruHari=clamp(o.usaha.desaBaruHari,0,9999);o.usaha.rukoDesa=clamp(o.usaha.rukoDesa,0,3);o.usaha.rukoDesaPenyewa=clamp(o.usaha.rukoDesaPenyewa,0,[0,2,4,6][o.usaha.rukoDesa]);o.usaha.rukoDesaFasilitas=clamp(o.usaha.rukoDesaFasilitas,0,3);o.usaha.sumurBor=clamp(o.usaha.sumurBor,0,3);o.usaha.listrik=clamp(o.usaha.listrik,0,3);
+  for(const k of['rukoDesaPendapatan','rukoDesaModal','rukoDesaHari','sumurBorModal','sumurBorPendapatan','listrikModal','listrikHari','listrikTagihan'] as const)o.usaha[k]=Math.max(0,o.usaha[k]);
   o.usaha.harga=[90,100,120,150].includes(o.usaha.harga)?o.usaha.harga:100;
   o.usaha.rating=Math.max(0,Math.min(5,o.usaha.rating));
   o.usaha.ikanJumlah=clamp(o.usaha.ikanJumlah,0,[0,30,60][o.usaha.kolam]);o.usaha.ikanTumbuh=Math.max(0,Math.min(100,o.usaha.ikanTumbuh));

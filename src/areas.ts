@@ -1,4 +1,5 @@
 import {dab,brush,rnd,grad} from './art';
+import {LOTS,JALAN_Y} from './perluasan';
 type C=CanvasRenderingContext2D;
 export const keep:[number,number,number,number][]=[[0,2540,720,340],[730,2610,680,260],[2660,1060,680,700]];
 export function paintAreas(c:C,riverX:(y:number)=>number){
@@ -17,4 +18,23 @@ export function paintAreas(c:C,riverX:(y:number)=>number){
   const cx=riverX(3660);c.fillStyle='#00000033';c.fillRect(cx-138,3618,286,112);plank(cx-145,3600,290,120);
   for(const y of[3592,3716]){c.fillStyle='#6d4526';c.fillRect(cx-150,y,300,12);c.fillStyle='#e0ad6c';c.fillRect(cx-150,y,300,4);
     for(let x=cx-145;x<cx+150;x+=58){c.fillStyle='#4b2f19';c.fillRect(x,y-14,9,28)}}
+  // distrik baru: jembatan tiap jalan grid, trotoar, paving lot, taman sungai
+  for(const by of JALAN_Y){const bx=riverX(by);c.fillStyle='#00000033';c.fillRect(bx-138,by-62,286,124);
+    plank(bx-145,by-60,290,120);
+    for(const y of[by-68,by+56]){c.fillStyle='#6d4526';c.fillRect(bx-150,y,300,12);c.fillStyle='#e0ad6c';c.fillRect(bx-150,y,300,4);
+      for(let x=bx-145;x<bx+150;x+=58){c.fillStyle='#4b2f19';c.fillRect(x,y-14,9,28)}}}
+  for(const l of LOTS){
+    // paving lot + tepi batu + halaman rumput rapi + jalur pintu
+    brush(c,l.x-205,l.y-255,410,330,l.jenis==='ruko'?'#b8a888':'#8fae4a',['#cbbd9a','#7a9a3c','#a8c46a'],90);
+    c.strokeStyle='#8d8779';c.lineWidth=7;c.strokeRect(l.x-205,l.y-255,410,330);
+    c.strokeStyle='#f4e9c8';c.lineWidth=2;c.strokeRect(l.x-196,l.y-246,392,312);
+    brush(c,l.x-34,l.y+70,68,230,'#c9b896',['#dbcaa8','#a8906a'],36);
+    for(let x=l.x-190;x<l.x+200;x+=38){dab(c,x,l.y+82,7,4,'#9a8a72');dab(c,x,l.y-262,7,4,'#9a8a72')}
+    for(let i=0;i<10;i++)dab(c,l.x-180+(i*41)%360,l.y-230+(i*67)%280,4,3,['#fff6d8','#ffd84a','#f6a0b4'][i%3],.9);
+  }
+  // taman sungai tengah: jalur jogging + bangku + bunga (sumur bor & gardu di desa3)
+  brush(c,2020,3820,360,3560,'#6fae4a',['#8cc24b','#56892f','#a9c146'],700);
+  c.strokeStyle='#d8c8a0';c.lineWidth=34;c.beginPath();c.moveTo(2200,3850);c.lineTo(2200,7320);c.stroke();
+  c.strokeStyle='#b09a72';c.lineWidth=3;c.setLineDash([18,14]);c.beginPath();c.moveTo(2200,3850);c.lineTo(2200,7320);c.stroke();c.setLineDash([]);
+  for(let y=4000;y<7300;y+=420)for(const x of[2080,2320]){dab(c,x,y,34,18,'#2f6a26');dab(c,x-8,y-12,22,13,'#4f8633');dab(c,x+10,y-16,4,4,'#ffd23f')}
 }
