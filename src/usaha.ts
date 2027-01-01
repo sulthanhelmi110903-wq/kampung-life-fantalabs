@@ -5,9 +5,13 @@ import {items} from './items';
 import {resep,bahan,bisa} from './resep';
 import {Save,storeSave} from './save';
 import {tex,dab,soft,material,facet} from './art';
+import {season} from './kalender';
 const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
 export const CABANG=[{n:'Cabang Pasar',x:1490,y:690,harga:800000},{n:'Cabang Terminal',x:1420,y:2880,harga:1200000},{n:'Cabang Lapangan',x:570,y:2130,harga:1000000}];
 export const TOWER={x:1820,y:2620};
+export const CABANG_KOTA={x:5050,y:1300};
+const CABANG_KOTA_HARGA=[2500000,4000000],WARALABA_HARGA=1000000,WARALABA_ROYALTI=90000;
+const MUSIMAN:Record<string,[string,string]>={Kemarau:['rujak','teh'],Hujan:['kolak','kopi']};
 const TOWER_HARGA=[750000,1200000,2000000];
 const MENU=['nasgor','pepes','kolak','rujak','ikanbakar','nasi','gorengan','teh','kopi'];
 const GAJI=35000;
@@ -19,7 +23,7 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
   const earn=(n:number,why:string)=>{s.money+=n;s.earned+=n;u.pendapatan+=n;log(`${why} +${rp(n)}`)};
   const redo=()=>{save();muatLalu('Membangun…',()=>sc.scene.restart(s))};
   const warungAda=()=>q.b.includes('warung');
-  const kapasitas=()=>2+u.cabang*2;
+  const kapasitas=()=>2+u.cabang*2+u.cabangKota*2;
   const sinyal=()=>['Tidak ada sinyal','Sinyal lemah 3G','Sinyal kuat 4G','Sinyal penuh 4G+'][u.tower];
   // ---- visual cabang: lapak tenda bergaris + papan nama ----
   tex(sc,'lapak',220,170,c=>{
@@ -32,6 +36,8 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
     c.fillStyle='#3d220d';c.font='bold 14px Verdana';c.textAlign='center';c.fillText('CABANG WARUNG',110,37,112);
   });
   CABANG.forEach((c,i)=>{if(u.cabang>i)sc.add.image(c.x,c.y,'lapak').setOrigin(.5,.94).setDepth(c.y)});
+  if(u.cabangKota){sc.add.image(CABANG_KOTA.x,CABANG_KOTA.y,'lapak').setOrigin(.5,.94).setDepth(CABANG_KOTA.y).setScale(1+.15*u.cabangKota);
+    sc.add.text(CABANG_KOTA.x,CABANG_KOTA.y+26,`WARUNG KOTA ${s.name.replace(/[<&]/g,'')} · level ${u.cabangKota}`,{fontFamily:'Verdana',fontSize:'13px',color:'#ffedb8',backgroundColor:'#5b381c',padding:{x:6,y:3}}).setOrigin(.5).setDepth(CABANG_KOTA.y+40)}
   // ---- visual karyawan: celemek, berdiri di warung utama/cabang ----
   tex(sc,'karyawan',64,96,c=>{
     soft(c,32,90,24,5);
@@ -78,8 +84,9 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
         else if(u.menu.length>=6)return say('Menu penuh, maksimal 6 hidangan.');
         else u.menu.push(k);
         save();menuSendiri()}}});
-    sheet('Menu sendiri',`Menu aktif ${u.menu.length}/6 · harga ${u.harga}% dari harga dasar. Hidangan menu terjual lebih cepat di warung & cabang.`,cells,
-      [[`Harga: ${u.harga}% (ketuk ganti)`,()=>{u.harga=u.harga>=150?90:u.harga===90?100:u.harga===100?120:150;save();menuSendiri()}],
+    sheet('Menu sendiri',`Menu aktif ${u.menu.length}/6 · harga ${u.harga}% dari harga dasar. Hidangan menu terjual lebih cepat di warung & cabang.<br>Musim ${season(s.day)}: menu musiman ${u.menuMusim?items[u.menuMusim].n:'belum dipilih'} (pilihan musim ini: ${MUSIMAN[season(s.day)].map(k=>items[k].n).join(' / ')}) terjual paling laris, harga +40%.`,cells,
+      [[`Menu musiman musim ${season(s.day)}: ${u.menuMusim?items[u.menuMusim].n:'belum dipilih'} (ketuk ganti)`,()=>{const opsi=MUSIMAN[season(s.day)];u.menuMusim=u.menuMusim===opsi[0]?opsi[1]:opsi[0];save();say(`Menu musiman: ${items[u.menuMusim].n}. Laris +40% harga selama musim ${season(s.day)}.`);menuSendiri()}],
+       [`Harga: ${u.harga}% (ketuk ganti)`,()=>{u.harga=u.harga>=150?90:u.harga===90?100:u.harga===100?120:150;save();menuSendiri()}],
        ['Masak menu ke stok warung',masakMenu],['Kembali',warungPanel]]);
   }
   const maksMasak=(k:string)=>Math.min(...resep[k].map(([b,n])=>Math.floor(has(b)/n)));
@@ -109,9 +116,11 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
   function warungPanel(){
     if(!warungAda())return sheet('Warung berkembang','Bangun warung sendiri dulu lewat Milik → Bangun, lalu cabang, karyawan, dan menu sendiri terbuka di sini.',[],[['Kembali',panel]]);
     const berikut=CABANG[u.cabang];
-    sheet('Warung berkembang',`Cabang ${u.cabang}/3 · karyawan ${u.karyawan}/${kapasitas()} · menu ${u.menu.length}/6 (harga ${u.harga}%)<br>Stok warung dipakai bersama semua cabang. Warung ${q.open?'BUKA':'TUTUP'}.`,
-      berikut?[{label:`${berikut.n}<br>${rp(berikut.harga)}`,off:s.money<berikut.harga,fn:()=>{if(spend(berikut.harga,berikut.n)){u.cabang++;q.rep+=5;redo()}}}]:[],
-      [['Karyawan',karyawanPanel],['Menu sendiri',menuSendiri],['Kembali',panel]]);
+    sheet('Warung berkembang',`Cabang desa ${u.cabang}/3 · cabang kota level ${u.cabangKota}/2 · waralaba ${u.waralaba}/3 gerai · karyawan ${u.karyawan}/${kapasitas()} · menu ${u.menu.length}/6 (harga ${u.harga}%) · menu musiman ${u.menuMusim?items[u.menuMusim].n:'belum dipilih'}<br>Stok warung dipakai bersama semua cabang (cabang kota harga +20%). Waralaba: mitra menjual menu sendiri, royalti ${rp(WARALABA_ROYALTI)}/gerai/hari dibayar tiap pagi. Warung ${q.open?'BUKA':'TUTUP'}.`,
+      [...(berikut?[{label:`${berikut.n}<br>${rp(berikut.harga)}`,off:s.money<berikut.harga,fn:()=>{if(spend(berikut.harga,berikut.n)){u.cabang++;q.rep+=5;redo()}}}]:[]),
+       ...(u.cabangKota<2?[{label:`${u.cabangKota?'Naikkan cabang kota level 2':'Buka cabang kota (dekat mal)'}<br>${rp(CABANG_KOTA_HARGA[u.cabangKota])}`,off:s.money<CABANG_KOTA_HARGA[u.cabangKota],fn:()=>{if(spend(CABANG_KOTA_HARGA[u.cabangKota],'Cabang kota')){u.cabangKota++;q.rep+=6;redo()}}}]:[]),
+       ...(u.waralaba<3?[{label:`Buka gerai waralaba ${u.waralaba+1}/3<br>${rp(WARALABA_HARGA)} · royalti ${rp(WARALABA_ROYALTI)}/hari`,off:s.money<WARALABA_HARGA||u.cabang<1,fn:()=>{if(u.cabang<1)return say('Buka minimal 1 cabang desa dulu sebelum waralaba.');if(s.money<WARALABA_HARGA)return say('Uang kurang.');s.money-=WARALABA_HARGA;s.spent+=WARALABA_HARGA;u.waralabaModal+=WARALABA_HARGA;u.waralaba++;q.rep+=5;log(`Gerai waralaba -${rp(WARALABA_HARGA)}`);save();say(`Gerai waralaba ${u.waralaba} buka! Royalti ${rp(WARALABA_ROYALTI)}/hari mulai besok pagi.`);warungPanel()}}]:[])],
+      [['Karyawan',karyawanPanel],['Menu sendiri & musiman',menuSendiri],['Kembali',panel]]);
   }
   function kirimPaket(){
     if(!u.paket.length)return say('Belum ada paket menunggu.');
@@ -137,18 +146,19 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
        ['Kembali',panel]]);
   }
   function pembukuan(){
-    const bisnis=q.income+u.pendapatan+u.pendapatan2+u.pmcPendapatan;
+    const bisnis=q.income+u.pendapatan+u.pendapatan2+u.pmcPendapatan+u.waralabaPendapatan+u.lasPendapatan+u.salonPendapatan+u.laundryPendapatan;
     const kerja=Math.max(0,s.earned-bisnis);
     const modalWarung=warungAda()?1200000:0;
-    const modalUsaha=modalWarung+u.modal+u.modal2+u.pmcModal;
-    const laba=bisnis-modalUsaha-u.gajiTotal-u.pmcGajiTotal;
+    const modalUsaha=modalWarung+u.modal+u.modal2+u.pmcModal+u.waralabaModal+u.lasModal+u.salonModal+u.laundryModal;
+    const laba=bisnis-modalUsaha-u.gajiTotal-u.pmcGajiTotal-u.lasGaji-u.salonGaji-u.laundryGaji;
     sheet('Pembukuan keuangan',
       `<b>Penghasilan kerja &amp; lainnya</b> (kerja, misi, jual hasil tani/ikan): ${rp(kerja)}<br>`+
       `<b>Penghasilan warung/bisnis</b>: ${rp(bisnis)}<br>`+
-      `&nbsp;&nbsp;Warung utama: ${rp(q.income)} · Cabang/menu/online: ${rp(u.pendapatan)} · Kos/kolam/pabrik: ${rp(u.pendapatan2)} · Pemancingan: ${rp(u.pmcPendapatan)}<br>`+
+      `&nbsp;&nbsp;Warung utama: ${rp(q.income)} · Cabang desa/kota/menu musiman/online: ${rp(u.pendapatan)} · Royalti waralaba: ${rp(u.waralabaPendapatan)} · Kos/kolam/pabrik: ${rp(u.pendapatan2)} · Pemancingan: ${rp(u.pmcPendapatan)}<br>`+
+      `&nbsp;&nbsp;Bengkel las: ${rp(u.lasPendapatan)} · Salon: ${rp(u.salonPendapatan)} · Laundry: ${rp(u.laundryPendapatan)} (pembukuan terpisah per usaha)<br>`+
       `<b>Modal usaha</b>: ${rp(modalUsaha)} (warung ${rp(modalWarung)} + cabang/karyawan/tower ${rp(u.modal)} + kos/kolam/pabrik ${rp(u.modal2)} + pemancingan ${rp(u.pmcModal)})<br>`+
       `Kota besar: gaji kantor & kerja kota ${rp(u.kotaGaji)} (penghasilan kerja) · bisnis kota ${rp(u.kotaBisnis)} · modal kota ${rp(u.kotaModal)} · biaya kota ${rp(u.kotaBiaya)} · pinjaman bank ${rp(u.pinjam)}<br>`+
-      `Gaji karyawan total: ${rp(u.gajiTotal+u.pmcGajiTotal)} (warung ${rp(u.gajiTotal)} + pemancingan ${rp(u.pmcGajiTotal)})<br>`+
+      `Gaji karyawan total: ${rp(u.gajiTotal+u.pmcGajiTotal+u.lasGaji+u.salonGaji+u.laundryGaji)} (warung ${rp(u.gajiTotal)} + pemancingan ${rp(u.pmcGajiTotal)} + las/salon/laundry ${rp(u.lasGaji+u.salonGaji+u.laundryGaji)})<br>`+
       `<b>Laba bersih usaha</b>: ${rp(laba)}<br>`+
       `Uang tunai ${rp(s.money)} · Tabungan ${rp(s.bank)}<br>`+
       `Total pemasukan ${rp(s.earned)} · Total pengeluaran ${rp(s.spent)} · Selisih ${rp(s.earned-s.spent)}<br>`+
@@ -172,7 +182,10 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
       gelombang.forEach((w,i)=>{const t=((sc.time.now/1600)+i/3)%1;w.setRadius(18+t*70).setAlpha((1-t)*.7)})}
     staf.forEach((im,i)=>{if(Math.abs(im.x-v.centerX)<v.width)im.setY(posStaf(i)[1]+Math.sin(sc.time.now/400+i*1.7)*2)});
     if((clock+=dt)<1)return;clock=0;
-    if(!u.gajiHari){u.gajiHari=s.day;u.last=now();u.lastOnline=now();return}
+    if(!u.gajiHari){u.gajiHari=s.day;u.waralabaHari=s.day;u.last=now();u.lastOnline=now();return}
+    if(!u.waralabaHari)u.waralabaHari=s.day;
+    while(u.waralabaHari<s.day){u.waralabaHari++;
+      if(u.waralaba>0){const royalti=WARALABA_ROYALTI*u.waralaba;s.money+=royalti;s.earned+=royalti;u.waralabaPendapatan+=royalti;log(`Royalti waralaba ${u.waralaba} gerai +${rp(royalti)}`);say(`Royalti waralaba ${u.waralaba} gerai: +${rp(royalti)}.`);save()}}
     if(u.gajiHari<s.day){const hari=s.day-u.gajiHari;u.gajiHari=s.day;
       if(u.karyawan>0){const total=GAJI*u.karyawan*hari;
         if(s.money>=total){s.money-=total;s.spent+=total;u.gajiTotal+=total;log(`Gaji karyawan -${rp(total)}`);say(`Gaji ${u.karyawan} karyawan dibayar: -${rp(total)}.`)}
@@ -180,7 +193,7 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
         save()}}
     const h=s.minutes/60;
     // cabang + menu: saluran penjualan tambahan dari stok warung bersama
-    const saluran=u.cabang+(u.menu.length?1:0);
+    const saluran=u.cabang+u.cabangKota*2+(u.menu.length?1:0)+(u.menuMusim&&MUSIMAN[season(s.day)].includes(u.menuMusim)?1:0);
     if(warungAda()&&q.open&&saluran>0&&h>=7&&h<20){
       const gap=Math.max(18,70-saluran*12-u.karyawan*6-u.menu.length*3);
       for(let n=0;now()-u.last>=gap;n++){
@@ -188,12 +201,13 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
         u.last+=gap;const keys=Object.keys(q.shop).filter(k=>q.shop[k]>0);
         if(!keys.length||Math.random()>.75)continue;
         const menuKeys=keys.filter(k=>u.menu.includes(k));
-        const k=menuKeys.length&&Math.random()<.7?menuKeys[Math.floor(Math.random()*menuKeys.length)]:keys[Math.floor(Math.random()*keys.length)];
+        const musimAktif=u.menuMusim&&MUSIMAN[season(s.day)].includes(u.menuMusim)&&keys.includes(u.menuMusim);
+        const k=musimAktif&&Math.random()<.5?u.menuMusim:menuKeys.length&&Math.random()<.7?menuKeys[Math.floor(Math.random()*menuKeys.length)]:keys[Math.floor(Math.random()*keys.length)];
         const dasar=items[k].sell??items[k].buy!;
-        const p=Math.round(dasar*(u.menu.includes(k)?u.harga/100:1.3));
+        const p=Math.round(dasar*(u.menu.includes(k)?u.harga/100:1.3)*(k===u.menuMusim&&MUSIMAN[season(s.day)].includes(k)?1.4:1)*(u.cabangKota?1.2:1));
         if(--q.shop[k]<=0)delete q.shop[k];
         earn(p,'Cabang/menu: '+items[k].n);u.terjual++;q.sold++;s.xp+=2;save();
-        say(`${u.menu.includes(k)?'Menu laris':'Cabang'}: ${items[k].n} +${rp(p)}.`);
+        say(`${k===u.menuMusim&&MUSIMAN[season(s.day)].includes(k)?'Menu musiman laris':u.menu.includes(k)?'Menu laris':u.cabangKota?'Cabang kota/desa':'Cabang'}: ${items[k].n} +${rp(p)}.`);
       }
     }else u.last=now();
     // pesanan online datang sesuai kekuatan sinyal
@@ -214,6 +228,7 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
   }
   function find(x:number,y:number):{label:string;run:()=>void}|undefined{
     for(let i=0;i<u.cabang;i++)if(Math.hypot(x-CABANG[i].x,y-CABANG[i].y)<85)return{label:CABANG[i].n,run:warungPanel};
+    if(u.cabangKota&&Math.hypot(x-CABANG_KOTA.x,y-CABANG_KOTA.y)<95)return{label:'Cabang warung kota',run:warungPanel};
     if(Math.hypot(x-TOWER.x,y-TOWER.y)<90)return{label:u.tower?'Tower sinyal':'Bangun tower sinyal',run:internetPanel};
   }
   function mini(m:CanvasRenderingContext2D,ox:number,oy:number,k:number){

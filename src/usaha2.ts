@@ -6,15 +6,15 @@ import {Save,storeSave} from './save';
 import {tex,dab,soft,facet,material,roofTiles,windowPane} from './art';
 import {CALON_KOS} from './desa2';
 const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
-export const KOS={x:1560,y:2680},KOLAM={x:1680,y:1620},PABRIK={x:1500,y:1080};
-const KOS_HARGA=[1500000,2000000,3000000],KOS_KAMAR=[0,4,8,12],SEWA=25000;
+export const KOS={x:1460,y:2680},KOLAM={x:1680,y:1620},PABRIK={x:1500,y:1080};
+const KOS_HARGA=[1500000,2000000,3000000,4500000],KOS_KAMAR=[0,4,8,12,18],SEWA=25000;
 const KOLAM_HARGA=[600000,800000],KOLAM_KAP=[0,30,60];
 const BENIH:Record<string,{n:string;harga:number;tumbuh:number}>={lele:{n:'Lele',harga:2000,tumbuh:34},nila:{n:'Nila',harga:2500,tumbuh:30},mujair:{n:'Mujair',harga:1800,tumbuh:30},gurame:{n:'Gurame',harga:6000,tumbuh:22},koi_hias:{n:'Koi hias',harga:40000,tumbuh:16},cupang_hias:{n:'Cupang hias',harga:20000,tumbuh:20},louhan_hias:{n:'Louhan hias',harga:50000,tumbuh:14}};
 const PABRIK_HARGA=[1200000,1500000],PABRIK_BATCH=[0,5,10];
 // Ide 2 sewa kos + Ide 5 kolam budidaya + Ide 10 pabrik tahu/tempe.
 export function makeUsaha2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   const u=s.usaha,save=()=>storeSave(s),has=(k:string)=>s.inv[k]??0;
-  const sewaPer=()=>SEWA+(u.kosAc?10000:0)+(u.kosWifi?5000:0);
+  const sewaPer=()=>SEWA+(u.kosAc?10000:0)+(u.kosWifi?5000:0)+(u.kosLaundry?5000:0)+(u.kosKantin?5000:0);
   const log=(t:string)=>{s.log=[`H${s.day} ${t}`,...s.log].slice(0,12)};
   const spend=(n:number,why:string)=>{if(s.money<n){say('Uang kurang.');return false}s.money-=n;s.spent+=n;u.modal2+=n;log(`${why} -${rp(n)}`);return true};
   const earn=(n:number,why:string)=>{s.money+=n;s.earned+=n;u.pendapatan2+=n;log(`${why} +${rp(n)}`)};
@@ -26,10 +26,13 @@ export function makeUsaha2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     c.fillStyle='#e8dcc0';c.fillRect(35,80,230,152);material(c,35,80,230,152,'bata');
     c.fillStyle='#d9c9a4';c.fillRect(35,152,230,6);
     roofTiles(c,14,24,272,66,'#b8432a');
-    for(let r=0;r<2;r++)for(let i=0;i<4;i++){const x=52+i*54,y=98+r*64,isi=r*4+i<(u.penghuni||0);
-      c.fillStyle='#5b381c';c.fillRect(x-3,y-3,34,42);c.fillStyle=isi?'#ffd98a':'#9fc4d4';c.fillRect(x,y,28,36);
-      c.fillStyle='#5b381c';c.fillRect(x+12,y,3,36);c.fillRect(x,y+16,28,3);
-      if(isi){c.fillStyle='#7a4a2a';c.beginPath();c.arc(x+14,y+24,6,0,7);c.fill()}}
+    const lantai=u.kos>=4?3:2,perLantai=u.kos>=4?6:4;
+    for(let r=0;r<lantai;r++)for(let i=0;i<perLantai;i++){const x=perLantai===6?44+i*38:52+i*54,y=lantai===3?92+r*42:98+r*64,w=perLantai===6?26:28,h=lantai===3?30:36,isi=r*perLantai+i<(u.penghuni||0);
+      c.fillStyle='#5b381c';c.fillRect(x-3,y-3,w+6,h+6);c.fillStyle=isi?'#ffd98a':'#9fc4d4';c.fillRect(x,y,w,h);
+      c.fillStyle='#5b381c';c.fillRect(x+w/2-1,y,3,h);c.fillRect(x,y+h/2-1,w,3);
+      if(isi){c.fillStyle='#7a4a2a';c.beginPath();c.arc(x+w/2,y+h-10,6,0,7);c.fill()}}
+    if(u.kosLaundry){c.fillStyle='#2a7ac0';c.beginPath();c.roundRect(36,196,62,22,5);c.fill();c.fillStyle='#fff';c.font='bold 11px Verdana';c.textAlign='center';c.fillText('LAUNDRY',67,211)}
+    if(u.kosKantin){c.fillStyle='#c6452e';c.beginPath();c.roundRect(202,196,62,22,5);c.fill();c.fillStyle='#fff';c.font='bold 11px Verdana';c.textAlign='center';c.fillText('KANTIN',233,211)}
     c.fillStyle='#6a4526';c.fillRect(132,196,36,36);c.fillStyle='#f0c430';c.beginPath();c.arc(160,214,3,0,7);c.fill();
     facet(c,35,80,230,152); // sisi gelap + AO alas kos
     c.fillStyle='#4d2f17';c.beginPath();c.roundRect(88,52,124,30,5);c.fill();c.fillStyle='#f6e3b0';c.fillRect(92,56,116,22);
@@ -41,7 +44,7 @@ export function makeUsaha2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     ['#2f6f8f','#d9a13b','#b8433a'].forEach((col,i)=>{c.fillStyle=col;c.fillRect(272+i*8,124+i*3,7,16)});
   });
   drawKos();
-  const kosImg=u.kos?sc.add.image(KOS.x,KOS.y,'kos').setOrigin(.5,.94).setDepth(KOS.y).setScale(.8+.1*u.kos):undefined;
+  const kosImg=u.kos?sc.add.image(KOS.x,KOS.y,'kos').setOrigin(.5,.94).setDepth(KOS.y).setScale(.8+.04*Math.min(3,u.kos)):undefined;
   const papanKos=papan(KOS.x,KOS.y+26,u.kos?`Kos ${s.name.replace(/[<&]/g,'')} · ${u.penghuni}/${KOS_KAMAR[u.kos]} penghuni`:'LAHAN KOS · dekat terminal');
   const segarKos=()=>{drawKos();kosImg?.setTexture('kos');papanKos.setText(`Kos ${s.name.replace(/[<&]/g,'')} · ${u.penghuni}/${KOS_KAMAR[u.kos]} penghuni`)};
   // ---- visual kolam budidaya: air, jaring, ikan berenang ----
@@ -125,8 +128,10 @@ export function makeUsaha2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   function kosPanel(){
     if(!u.kos)return sheet('Sewa kos',`Bangun kos dekat terminal. Penghuni datang bertahap dan membayar sewa tiap pagi.<br>Calon penghuni yang berminat (${CALON_KOS.length} warga belum punya rumah tetap): ${CALON_KOS.join(', ')}. Mereka tidak dipaksa pindah, kamar terisi bertahap bila kosong.`,[{label:`Bangun kos 4 kamar<br>${rp(KOS_HARGA[0])}`,off:s.money<KOS_HARGA[0],fn:()=>{if(spend(KOS_HARGA[0],'Bangun kos')){u.kos=1;s.p5.rep+=5;redo()}}}],[['Kembali',panel]]);
     const kamar=KOS_KAMAR[u.kos];
-    sheet('Sewa kos',`Level ${u.kos} · penghuni ${u.penghuni}/${kamar} kamar · sewa ${rp(sewaPer())}/penghuni/hari dibayar tiap pagi${u.kosAc?' · AC':''}${u.kosWifi?' · WiFi':''}<br>Perkiraan pemasukan ${rp(u.penghuni*sewaPer())}/hari. Fasilitas menaikkan sewa dan penghuni lebih betah. Penghuni baru datang sendiri bila ada kamar kosong.<br>Calon penghuni berminat: ${CALON_KOS.join(', ')}.`,[],
-      [...(u.kos<3?[[`Tambah kamar jadi ${KOS_KAMAR[u.kos+1]} ${rp(KOS_HARGA[u.kos])}`,()=>{if(spend(KOS_HARGA[u.kos],'Tambah kamar kos')){u.kos++;s.p5.rep+=4;redo()}}] as [string,()=>void]]:[]),
+    sheet('Sewa kos',`Level ${u.kos} (${u.kos>=4?'3 lantai':'2 lantai'}) · penghuni ${u.penghuni}/${kamar} kamar · sewa ${rp(sewaPer())}/penghuni/hari dibayar tiap pagi${u.kosAc?' · AC':''}${u.kosWifi?' · WiFi':''}${u.kosLaundry?' · laundry':''}${u.kosKantin?' · kantin':''}<br>Perkiraan pemasukan ${rp(u.penghuni*sewaPer())}/hari. Fasilitas menaikkan sewa dan penghuni lebih betah. Penghuni baru datang sendiri bila ada kamar kosong.<br>Calon penghuni berminat: ${CALON_KOS.join(', ')}.`,[],
+      [...(u.kos<4?[[u.kos===3?`Bangun lantai 3 jadi ${KOS_KAMAR[4]} kamar ${rp(KOS_HARGA[3])}`:`Tambah kamar jadi ${KOS_KAMAR[u.kos+1]} ${rp(KOS_HARGA[u.kos])}`,()=>{if(spend(KOS_HARGA[u.kos],u.kos===3?'Lantai 3 kos':'Tambah kamar kos')){u.kos++;s.p5.rep+=u.kos>=4?6:4;redo()}}] as [string,()=>void]]:[]),
+       ...(!u.kosLaundry?[[`Laundry kos ${rp(700000)} (sewa +${rp(5000)}/penghuni)`,()=>{if(spend(700000,'Laundry kos')){u.kosLaundry=1;s.p5.rep+=3;redo()}}] as [string,()=>void]]:[]),
+       ...(!u.kosKantin?[[`Kantin kos ${rp(900000)} (sewa +${rp(5000)}/penghuni, penghuni betah)`,()=>{if(spend(900000,'Kantin kos')){u.kosKantin=1;s.p5.rep+=3;redo()}}] as [string,()=>void]]:[]),
        ...(u.penghuni<kamar?[[`Promosi kos ${rp(50000)} (penghuni cepat datang)`,()=>{if(s.money<50000)return say('Uang kurang.');s.money-=50000;s.spent+=50000;const masuk=Math.min(2,kamar-u.penghuni);u.penghuni+=masuk;log(`Promosi kos -${rp(50000)}`);save();segarKos();say(masuk>1?'Dua penghuni baru masuk kos.':'Satu penghuni baru masuk kos.');kosPanel()}] as [string,()=>void]]:[]),
        ...(!u.kosAc?[[`Pasang AC semua kamar ${rp(600000)} (sewa +${rp(10000)})`,()=>{if(spend(600000,'AC kos')){u.kosAc=1;s.p5.rep+=3;redo()}}] as [string,()=>void]]:[]),
        ...(!u.kosWifi?[[`Pasang WiFi kos ${rp(400000)} (sewa +${rp(5000)}, cepat penuh)`,()=>{if(spend(400000,'WiFi kos')){u.kosWifi=1;s.p5.rep+=2;redo()}}] as [string,()=>void]]:[]),
@@ -182,7 +187,7 @@ export function makeUsaha2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
       if(u.kos){const kamar=KOS_KAMAR[u.kos],sebelum=u.penghuni;
         if(u.penghuni>0){const sewa=u.penghuni*sewaPer();earn(sewa,'Sewa kos');say(`Sewa kos ${u.penghuni} penghuni: +${rp(sewa)}.`)}
         if(u.penghuni<kamar&&Math.random()<(u.kosWifi?.95:.75)){u.penghuni=Math.min(kamar,u.penghuni+(u.kosWifi&&Math.random()<.4?2:1));say('Penghuni baru masuk kos.')}
-        else if(u.penghuni>1&&Math.random()<(u.kosAc?.02:.08)){u.penghuni--;say('Satu penghuni pindah dari kos.')}
+        else if(u.penghuni>1&&Math.random()<Math.max(.005,(u.kosAc?.02:.08)-(u.kosKantin?.03:0)-(u.kosLaundry?.02:0))){u.penghuni--;say('Satu penghuni pindah dari kos.')}
         if(u.penghuni!==sebelum)segarKos()}
       if(u.ikanJumlah&&u.ikanTumbuh<100){
         if(u.ikanPakan===u.hari2-1){u.ikanTumbuh=Math.min(100,u.ikanTumbuh+(BENIH[u.ikanJenis]?.tumbuh??30)*(u.aerator?1.5:1));if(u.ikanTumbuh>=100)say(`Ikan kolam siap panen! Datang ke kolam budidaya.`)}

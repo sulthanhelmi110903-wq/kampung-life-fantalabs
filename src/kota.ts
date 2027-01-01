@@ -262,7 +262,7 @@ const knKey=(i:number,d:number,f:number)=>{const k=`kn${i}${d}${f}`;
     rainG=sc.add.graphics().setDepth(4960);
     solids=[...B.map(([k,x,y])=>{const im=sc.textures.get(k).getSourceImage() as HTMLCanvasElement;
       return{x:x-im.width/2+6,y:y-im.height*.8,w:im.width-12,h:im.height*.8-6}}),
-      {x:4380-110,y:1010-72,w:220,h:66},{x:5900,y:1630,w:360,h:96}]; // tabrakan penuh semua gedung kota
+      {x:4380-110,y:1010-72,w:220,h:66},{x:5900,y:1630,w:360,h:96},...(u.cabangKota?[{x:5050-104,y:1300-128,w:208,h:122}]:[])]; // tabrakan penuh semua gedung kota + cabang warung kota
     blocked=(x:number,y:number)=>x<CX+16||x>CX+CW-16||y<CY+120||y>CY+CH-8||solids.some(r=>x+13>r.x&&x-13<r.x+r.w&&y>r.y&&y-10<r.y+r.h);
   };
   if(u.kota)buildVisual();

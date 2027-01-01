@@ -30,6 +30,7 @@ export const clearZones:Rect[]=[
   {x:380,y:850,w:320,h:180},{x:480,y:2320,w:320,h:220},{x:940,y:2300,w:300,h:220},
   {x:0,y:3320,w:3800,h:430}, // deret rumah Kampung Baru: kanopi pohon tidak menimpa rumah/papan nama
   {x:3400,y:1380,w:400,h:460}, // rumah tepi danau + jalan timur
+  {x:560,y:2980,w:760,h:380},{x:2260,y:2980,w:380,h:380}, // bengkel las/salon/laundry + jalur jalannya
 ];
 export const spots:Spot[]=[
   {x:620,y:560,label:'Sumur',text:'Air sumur segar. Haus dan stamina pulih.',rest:true},
