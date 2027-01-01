@@ -23,7 +23,7 @@ export function sheet(title:string,sub:string,cells:Cell[],buttons:[string,()=>v
   close();const d=document.createElement('div');d.id='dlg';d.className='panel sheet';d.dataset.sheet=title;d.innerHTML=`<h3>${title}</h3><p>${sub}</p><div class="cells"></div>`;
   const grid=d.querySelector('.cells')!;
   for(const c of cells){const b=document.createElement('button');b.className='cell';b.disabled=!!c.off;b.innerHTML=(c.img?`<img src="${c.img}" width="48" height="63" alt="">`:c.k?icon(c.k):'')+`<span>${c.label}</span>`;b.onclick=()=>{lastScroll={title,top:d.scrollTop,at:Date.now()};close();c.fn()};grid.append(b)}
-  for(const[l,fn]of[...buttons,['Tutup',()=>{}] as [string,()=>void]]){const b=document.createElement('button');b.className='btn';b.textContent=l;b.onclick=()=>{lastScroll={title,top:d.scrollTop,at:Date.now()};close();fn()};d.append(b)}
+  for(const[l,fn]of[...buttons,['Tutup',()=>{}] as [string,()=>void]]){const b=document.createElement('button');b.className='btn'+(l==='Tutup'?' tenang':'');b.textContent=l;b.onclick=()=>{lastScroll={title,top:d.scrollTop,at:Date.now()};close();fn()};d.append(b)}
   document.getElementById('ui')!.append(d);
   if(keep){d.scrollTop=keep;requestAnimationFrame(()=>{if(d.isConnected)d.scrollTop=keep})}
 }

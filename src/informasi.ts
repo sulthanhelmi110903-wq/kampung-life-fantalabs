@@ -93,6 +93,7 @@ const BAGIAN:Bagian[]=[
 ['Ekspor / impor data','Pengaturan → Ekspor Data menyimpan berkas JSON cadangan; Impor Data memulihkannya (menimpa simpanan sekarang setelah konfirmasi). Gunakan sebelum ganti HP.'],
 ['Pengaturan','Suara, musik, suasana, efek, grafis Hemat/Sedang/Tinggi, mesin gambar Canvas/WebGL, penghitung FPS. Canvas disarankan untuk HP kentang. Mode hemat otomatis menyala sendiri bila FPS turun. Bila masih lag, turunkan grafis ke Hemat.'],
 ['Offline','Setelah sekali dibuka, game bisa dimainkan offline. Mabar online tetap butuh internet.'],
+['Tampilan tombol','Tombol hijau adalah aksi utama, cokelat pilihan biasa, merah bata tindakan yang menimpa/menghapus, dan cokelat pudar untuk Tutup/Kembali/Batal. Warna tidak lagi bergantian tanpa makna.'],
 ['Bila ada masalah','Tutup tab lama lalu buka lagi untuk versi web terbaru. Bila panel menutupi layar, tekan Tutup/Kembali. Bila tombol tidak bereaksi, dekati lagi objeknya lalu tekan Aksi.'],
 ]},
 ];
@@ -100,8 +101,8 @@ const BAGIAN:Bagian[]=[
 export function informasiHtml():string{
   const chips=BAGIAN.map(b=>`<button class="info-chip" data-ke="${b.id}">${b.ikon} ${b.judul}</button>`).join('');
   const isi=BAGIAN.map(b=>`<section class="info-bagian" id="info-${b.id}" data-cari="${(b.judul+' '+b.items.map(i=>i.join(' ')).join(' ')).toLowerCase()}"><h3>${b.ikon} ${b.judul}</h3>${b.items.map(([t,d])=>`<div class="info-item"><b>${t}</b><p>${d}</p></div>`).join('')}</section>`).join('');
-  return `<div class="info-kepala"><button class="btn info-kembali" id="info-back">← Kembali</button><div><h2>Informasi Kampung Life</h2><p>Semua fitur dan cara mainnya. Ketik kata kunci atau ketuk kategori.</p></div></div>
-  <input id="info-cari" type="search" placeholder="Cari: nikah, asisten, mancing, mabar…" autocomplete="off">
+  return `<div class="info-kepala"><button class="btn tenang info-kembali" id="info-back">Kembali</button><div><h2>Informasi Kampung Life</h2><p>Semua fitur dan cara mainnya. Ketik kata kunci atau ketuk kategori.</p></div></div>
+  <input id="info-cari" type="search" aria-label="Cari informasi" placeholder="Cari: nikah, asisten, mancing, mabar…" autocomplete="off">
   <div class="info-chips">${chips}</div>
   <div class="info-isi" id="info-isi">${isi}<p class="info-kosong" id="info-kosong" hidden>Tidak ditemukan. Coba kata lain, mis. nikah, usaha, ikan, rumah.</p></div>`;
 }

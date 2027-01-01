@@ -22,8 +22,8 @@ export function makeTutorial(s:Save,say:(t:string)=>void){
   function mulai(){
     if(u.turMulai)return;
     u.turMulai=1;u.tur=0;save();
-    dialog('Selamat datang di Kampung Life!',
-      `Halo ${s.name.replace(/[<&]/g,'')}! Sebelum bebas bermain, <b>wajib keliling tutorial tata letak area desa</b> (${TUR.length} titik).<br>`+
+    dialog('Tutorial keliling desa',
+      `Halo ${s.name.replace(/[<&]/g,'')}. Sebelum bebas bermain, <b>wajib keliling tutorial tata letak area desa</b> (${TUR.length} titik).<br>`+
       `Ikuti penanda <b>T</b> di minimap dan kartu quest di kiri layar, berjalanlah ke tiap titik. Tiap area akan dijelaskan.<br>`+
       `<small>Gerak: analog sisi kiri layar / WASD. Lari: tahan tombol Lari / Shift. Aksi: tombol Aksi / E. Jaga HP, stamina, lapar, dan haus.</small>`,
       [[`Mulai keliling: ${TUR[0][0]}`,()=>say(`Tutorial: jalan ke ${TUR[0][0]}. Ikuti penanda T di minimap.`)]]);
@@ -37,9 +37,9 @@ export function makeTutorial(s:Save,say:(t:string)=>void){
     u.tur++;save();
     if(u.tur>=TUR.length){
       s.money+=25000;s.earned+=25000;s.food=Math.min(100,s.food+30);s.water=Math.min(100,s.water+30);save();
-      dialog('Tutorial selesai!',
-        `${info}<br><br><b>Kamu sudah mengelilingi tata letak Desa Sukamaju.</b> Bekal awal Rp25.000 + makan/minum sudah diberikan. Selamat hidup di desa: kerja, bertani, buka usaha, berkeluarga, dan jangan lupa urus KTP di Balai Desa!`,
-        [['Mulai hidup di desa',()=>say('Tutorial selesai. Selamat bermain di Kampung Life!')]]);
+      dialog('Tutorial selesai',
+        `${info}<br><br><b>Kamu sudah mengelilingi tata letak Desa Sukamaju.</b> Bekal awal Rp25.000 + makan/minum sudah diberikan. Selamat hidup di desa: kerja, bertani, buka usaha, berkeluarga, dan jangan lupa urus KTP di Balai Desa.`,
+        [['Mulai hidup di desa',()=>say('Tutorial selesai. Selamat bermain di Kampung Life.')]]);
     }else{
       const berikut=TUR[u.tur];
       dialog(`Tutorial ${u.tur}/${TUR.length}: ${nama}`,

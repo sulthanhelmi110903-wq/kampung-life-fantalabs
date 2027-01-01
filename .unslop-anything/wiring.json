@@ -1,0 +1,1017 @@
+{
+  "version": 1,
+  "targets": [
+    "src",
+    "index.html"
+  ],
+  "items": [
+    {
+      "kind": "file",
+      "value": "src/album.ts",
+      "file": "src/album.ts",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onclick back",
+      "line": 12,
+      "file": "src/album.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick fn",
+      "line": 22,
+      "file": "src/album.ts"
+    },
+    {
+      "kind": "file",
+      "value": "src/ambient.ts",
+      "file": "src/ambient.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/areas.ts",
+      "file": "src/areas.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/art.ts",
+      "file": "src/art.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/audio.ts",
+      "file": "src/audio.ts",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "visibilitychange void",
+      "line": 32,
+      "file": "src/audio.ts"
+    },
+    {
+      "kind": "file",
+      "value": "src/cooldown.ts",
+      "file": "src/cooldown.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/d4.ts",
+      "file": "src/d4.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/debug.ts",
+      "file": "src/debug.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/desa2.ts",
+      "file": "src/desa2.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/desa3.ts",
+      "file": "src/desa3.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/details.ts",
+      "file": "src/details.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/dress.ts",
+      "file": "src/dress.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/enrich.ts",
+      "file": "src/enrich.ts",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onRoad roads.some",
+      "line": 6,
+      "file": "src/enrich.ts"
+    },
+    {
+      "kind": "file",
+      "value": "src/fx.ts",
+      "file": "src/fx.ts",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onclick f",
+      "line": 15,
+      "file": "src/fx.ts"
+    },
+    {
+      "kind": "file",
+      "value": "src/game.ts",
+      "file": "src/game.ts",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "visibilitychange hide",
+      "line": 125,
+      "file": "src/game.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick this.stand",
+      "line": 116,
+      "file": "src/game.ts"
+    },
+    {
+      "kind": "id",
+      "value": "lv",
+      "line": 113,
+      "file": "src/game.ts"
+    },
+    {
+      "kind": "id",
+      "value": "questcard",
+      "line": 113,
+      "file": "src/game.ts"
+    },
+    {
+      "kind": "id",
+      "value": "mzin",
+      "line": 113,
+      "file": "src/game.ts"
+    },
+    {
+      "kind": "id",
+      "value": "mzout",
+      "line": 113,
+      "file": "src/game.ts"
+    },
+    {
+      "kind": "id",
+      "value": "rgrid",
+      "line": 113,
+      "file": "src/game.ts"
+    },
+    {
+      "kind": "id",
+      "value": "bag",
+      "line": 113,
+      "file": "src/game.ts"
+    },
+    {
+      "kind": "id",
+      "value": "menu",
+      "line": 113,
+      "file": "src/game.ts"
+    },
+    {
+      "kind": "id",
+      "value": "mabar",
+      "line": 113,
+      "file": "src/game.ts"
+    },
+    {
+      "kind": "id",
+      "value": "grade",
+      "line": 168,
+      "file": "src/game.ts"
+    },
+    {
+      "kind": "file",
+      "value": "src/gaya.ts",
+      "file": "src/gaya.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/ground.ts",
+      "file": "src/ground.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/hd.ts",
+      "file": "src/hd.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/hidup.ts",
+      "file": "src/hidup.ts",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onclick open",
+      "line": 55,
+      "file": "src/hidup.ts"
+    },
+    {
+      "kind": "file",
+      "value": "src/hidupstate.ts",
+      "file": "src/hidupstate.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/horizon.ts",
+      "file": "src/horizon.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/icons.ts",
+      "file": "src/icons.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/informasi.ts",
+      "file": "src/informasi.ts",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onclick root.querySelectorAll",
+      "line": 112,
+      "file": "src/informasi.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "oninput root.querySelectorAll",
+      "line": 117,
+      "file": "src/informasi.ts"
+    },
+    {
+      "kind": "id",
+      "value": "info-back",
+      "line": 103,
+      "file": "src/informasi.ts"
+    },
+    {
+      "kind": "id",
+      "value": "info-cari",
+      "line": 104,
+      "file": "src/informasi.ts"
+    },
+    {
+      "kind": "id",
+      "value": "info-isi",
+      "line": 106,
+      "file": "src/informasi.ts"
+    },
+    {
+      "kind": "id",
+      "value": "info-kosong",
+      "line": 106,
+      "file": "src/informasi.ts"
+    },
+    {
+      "kind": "file",
+      "value": "src/input.ts",
+      "file": "src/input.ts",
+      "line": 1
+    },
+    {
+      "kind": "id",
+      "value": "act",
+      "line": 14,
+      "file": "src/input.ts"
+    },
+    {
+      "kind": "id",
+      "value": "run",
+      "line": 14,
+      "file": "src/input.ts"
+    },
+    {
+      "kind": "file",
+      "value": "src/interior.ts",
+      "file": "src/interior.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/items.ts",
+      "file": "src/items.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/kalender.ts",
+      "file": "src/kalender.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/karyawan.ts",
+      "file": "src/karyawan.ts",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onkeydown kirim",
+      "line": 116,
+      "file": "src/karyawan.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick kirim",
+      "line": 117,
+      "file": "src/karyawan.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick s.usaha.asistenAuto",
+      "line": 120,
+      "file": "src/karyawan.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick d.remove",
+      "line": 124,
+      "file": "src/karyawan.ts"
+    },
+    {
+      "kind": "file",
+      "value": "src/kota.ts",
+      "file": "src/kota.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/ktp.ts",
+      "file": "src/ktp.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/mabar.ts",
+      "file": "src/mabar.ts",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "put on",
+      "line": 97,
+      "file": "src/mabar.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "patch on",
+      "line": 97,
+      "file": "src/mabar.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick close",
+      "line": 167,
+      "file": "src/mabar.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick say",
+      "line": 168,
+      "file": "src/mabar.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick kirim",
+      "line": 170,
+      "file": "src/mabar.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onkeydown kirim",
+      "line": 171,
+      "file": "src/mabar.ts"
+    },
+    {
+      "kind": "id",
+      "value": "mabar-status",
+      "line": 156,
+      "file": "src/mabar.ts"
+    },
+    {
+      "kind": "id",
+      "value": "mabar-players",
+      "line": 156,
+      "file": "src/mabar.ts"
+    },
+    {
+      "kind": "id",
+      "value": "mabar-code",
+      "line": 157,
+      "file": "src/mabar.ts"
+    },
+    {
+      "kind": "id",
+      "value": "mabar-create",
+      "line": 159,
+      "file": "src/mabar.ts"
+    },
+    {
+      "kind": "id",
+      "value": "mabar-join",
+      "line": 160,
+      "file": "src/mabar.ts"
+    },
+    {
+      "kind": "id",
+      "value": "mabar-chat",
+      "line": 162,
+      "file": "src/mabar.ts"
+    },
+    {
+      "kind": "id",
+      "value": "mabar-text",
+      "line": 163,
+      "file": "src/mabar.ts"
+    },
+    {
+      "kind": "id",
+      "value": "mabar-send",
+      "line": 164,
+      "file": "src/mabar.ts"
+    },
+    {
+      "kind": "file",
+      "value": "src/main.ts",
+      "file": "src/main.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/menu.ts",
+      "file": "src/menu.ts",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onclick this.creator",
+      "line": 16,
+      "file": "src/menu.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick this.creator",
+      "line": 16,
+      "file": "src/menu.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick this.main",
+      "line": 16,
+      "file": "src/menu.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick unlock",
+      "line": 17,
+      "file": "src/menu.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick this.settings",
+      "line": 18,
+      "file": "src/menu.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick this.informasi",
+      "line": 19,
+      "file": "src/menu.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick unlock",
+      "line": 29,
+      "file": "src/menu.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick this.main",
+      "line": 30,
+      "file": "src/menu.ts"
+    },
+    {
+      "kind": "id",
+      "value": "n",
+      "line": 15,
+      "file": "src/menu.ts"
+    },
+    {
+      "kind": "id",
+      "value": "c",
+      "line": 15,
+      "file": "src/menu.ts"
+    },
+    {
+      "kind": "id",
+      "value": "i",
+      "line": 15,
+      "file": "src/menu.ts"
+    },
+    {
+      "kind": "id",
+      "value": "s",
+      "line": 15,
+      "file": "src/menu.ts"
+    },
+    {
+      "kind": "id",
+      "value": "ya",
+      "line": 16,
+      "file": "src/menu.ts"
+    },
+    {
+      "kind": "id",
+      "value": "tidak",
+      "line": 16,
+      "file": "src/menu.ts"
+    },
+    {
+      "kind": "id",
+      "value": "name",
+      "line": 28,
+      "file": "src/menu.ts"
+    },
+    {
+      "kind": "id",
+      "value": "shirt",
+      "line": 28,
+      "file": "src/menu.ts"
+    },
+    {
+      "kind": "id",
+      "value": "pants",
+      "line": 28,
+      "file": "src/menu.ts"
+    },
+    {
+      "kind": "id",
+      "value": "go",
+      "line": 28,
+      "file": "src/menu.ts"
+    },
+    {
+      "kind": "id",
+      "value": "back",
+      "line": 28,
+      "file": "src/menu.ts"
+    },
+    {
+      "kind": "file",
+      "value": "src/menubg.ts",
+      "file": "src/menubg.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/misi.ts",
+      "file": "src/misi.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/nav.ts",
+      "file": "src/nav.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/nodes.ts",
+      "file": "src/nodes.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/npc.ts",
+      "file": "src/npc.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/p3.ts",
+      "file": "src/p3.ts",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onclick lastScroll",
+      "line": 25,
+      "file": "src/p3.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick lastScroll",
+      "line": 26,
+      "file": "src/p3.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick wait.remove",
+      "line": 184,
+      "file": "src/p3.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick d.remove",
+      "line": 193,
+      "file": "src/p3.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick hentikanAuto",
+      "line": 205,
+      "file": "src/p3.ts"
+    },
+    {
+      "kind": "file",
+      "value": "src/p4.ts",
+      "file": "src/p4.ts",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onclick f",
+      "line": 130,
+      "file": "src/p4.ts"
+    },
+    {
+      "kind": "file",
+      "value": "src/p5.ts",
+      "file": "src/p5.ts",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onclick cry",
+      "line": 360,
+      "file": "src/p5.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick sheet",
+      "line": 362,
+      "file": "src/p5.ts"
+    },
+    {
+      "kind": "file",
+      "value": "src/p9.ts",
+      "file": "src/p9.ts",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "360",
+      "line": 61,
+      "file": "src/p9.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick done",
+      "line": 55,
+      "file": "src/p9.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick dialog",
+      "line": 103,
+      "file": "src/p9.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick q.map",
+      "line": 127,
+      "file": "src/p9.ts"
+    },
+    {
+      "kind": "file",
+      "value": "src/p9state.ts",
+      "file": "src/p9state.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pancing.ts",
+      "file": "src/pancing.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/panel.ts",
+      "file": "src/panel.ts",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "oninput storeSettings",
+      "line": 13,
+      "file": "src/panel.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick f",
+      "line": 14,
+      "file": "src/panel.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onchange raw",
+      "line": 33,
+      "file": "src/panel.ts"
+    },
+    {
+      "kind": "file",
+      "value": "src/pekerja.ts",
+      "file": "src/pekerja.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/perf.ts",
+      "file": "src/perf.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/perluasan.ts",
+      "file": "src/perluasan.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/places.ts",
+      "file": "src/places.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/premium.css",
+      "file": "src/premium.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/props.ts",
+      "file": "src/props.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pwa.ts",
+      "file": "src/pwa.ts",
+      "line": 1
+    },
+    {
+      "kind": "field",
+      "value": "/sw.js",
+      "line": 6,
+      "file": "src/pwa.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "controllerchange location.reload",
+      "line": 5,
+      "file": "src/pwa.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "updatefound w.addEventListener",
+      "line": 12,
+      "file": "src/pwa.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "statechange offer",
+      "line": 12,
+      "file": "src/pwa.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick asked",
+      "line": 10,
+      "file": "src/pwa.ts"
+    },
+    {
+      "kind": "file",
+      "value": "src/refui.css",
+      "file": "src/refui.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/resep.ts",
+      "file": "src/resep.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/save.ts",
+      "file": "src/save.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/sky.ts",
+      "file": "src/sky.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/style.css",
+      "file": "src/style.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/tutorial.ts",
+      "file": "src/tutorial.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/u2.ts",
+      "file": "src/u2.ts",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onclick open",
+      "line": 61,
+      "file": "src/u2.ts"
+    },
+    {
+      "kind": "file",
+      "value": "src/u2state.ts",
+      "file": "src/u2state.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/u3.ts",
+      "file": "src/u3.ts",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onclick near",
+      "line": 49,
+      "file": "src/u3.ts"
+    },
+    {
+      "kind": "file",
+      "value": "src/u4.ts",
+      "file": "src/u4.ts",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onclick event",
+      "line": 61,
+      "file": "src/u4.ts"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick p",
+      "line": 63,
+      "file": "src/u4.ts"
+    },
+    {
+      "kind": "file",
+      "value": "src/ui.ts",
+      "file": "src/ui.ts",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onclick close",
+      "line": 15,
+      "file": "src/ui.ts"
+    },
+    {
+      "kind": "file",
+      "value": "src/usaha.ts",
+      "file": "src/usaha.ts",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onclick panel",
+      "line": 205,
+      "file": "src/usaha.ts"
+    },
+    {
+      "kind": "file",
+      "value": "src/usaha2.ts",
+      "file": "src/usaha2.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/usaha3.ts",
+      "file": "src/usaha3.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/usaha4.ts",
+      "file": "src/usaha4.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/usaha5.ts",
+      "file": "src/usaha5.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/usahastate.ts",
+      "file": "src/usahastate.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/warga.ts",
+      "file": "src/warga.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/water.ts",
+      "file": "src/water.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/world.ts",
+      "file": "src/world.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "index.html",
+      "file": "index.html",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/manifest.webmanifest",
+      "line": 1,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "/icon-192.png",
+      "line": 1,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "/icon-192.png",
+      "line": 1,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "game",
+      "line": 2,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "ui",
+      "line": 2,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "load",
+      "line": 2,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "rotate",
+      "line": 2,
+      "file": "index.html"
+    }
+  ]
+}

@@ -156,12 +156,12 @@ export function makeMabar(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getNpc:()=
       <p id="mabar-status"></p><div id="mabar-players" class="mabar-players"></div>
       <label>Kode<input id="mabar-code" maxlength="6" value="${esc(code)}" placeholder="Masukkan kode" autocomplete="off" autocapitalize="characters"></label>
       <div class="mabar-grid">
-        <button class="btn" id="mabar-create">Bikin kode</button>
+        <button class="btn utama" id="mabar-create">Bikin kode</button>
         <button class="btn" id="mabar-join">Masuk kode</button>
       </div>
       <div id="mabar-chat" class="mabar-chat" aria-live="polite"></div>
       <label>Chat<input id="mabar-text" maxlength="120" placeholder="Tulis chat"></label>
-      <div class="mabar-grid"><button class="btn" id="mabar-send">Kirim chat</button></div>
+      <div class="mabar-grid"><button class="btn utama" id="mabar-send">Kirim chat</button></div>
       </div>`,[['Tutup',()=>{}],...(mode!=='off'?[['Keluar',()=>disconnect()] as [string,()=>void]]:[])]);
     const q=<T extends HTMLElement>(x:string)=>document.querySelector<T>('#'+x)!;
     q('mabar-create').onclick=()=>{close();void connectFirebase(newCode(),true)};

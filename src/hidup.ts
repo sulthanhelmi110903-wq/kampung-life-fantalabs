@@ -43,7 +43,7 @@ export function makeHidup(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,
   function family(){
     const t=!s.u2.wed?'Belum menikah.':!h.child?'Anak lahir 5 hari game setelah menikah.':`${h.child}, ${age()} hari (${stage()}).<br>Foto ulang tahun: ${h.photos||'belum ada'}`;
     const due=!!h.child&&age()>0&&Math.floor(age()/10)>h.bday;
-    dialog('Keluarga',t,[...(due?[['Ulang tahun + foto (Rp25.000)',()=>{if(s.money<25000)return say('Uang belum cukup.');s.money-=25000;s.spent+=25000;h.bday=Math.floor(age()/10);h.photos+=`hari ${s.day}; `;dialog('Foto Keluarga',`<img src="${photo()}" style="max-width:100%">`,[['Simpan',()=>{}]])}] as [string,()=>void]]:[]),['Kembali',open]]);
+    dialog('Keluarga',t,[...(due?[['Ulang tahun + foto (Rp25.000)',()=>{if(s.money<25000)return say('Uang belum cukup.');s.money-=25000;s.spent+=25000;h.bday=Math.floor(age()/10);h.photos+=`hari ${s.day}; `;dialog('Foto Keluarga',`<img src="${photo()}" alt="Foto keluarga" style="max-width:100%">`,[['Simpan',()=>{}]])}] as [string,()=>void]]:[]),['Kembali',open]]);
   }
   function pets(){
     if(!h.pet)return dialog('Peliharaan','Adopsi lewat tombol Adopsi di area Peternakan.',[['Kembali',open]]);
