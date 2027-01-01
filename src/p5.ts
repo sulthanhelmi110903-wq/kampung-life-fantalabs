@@ -6,7 +6,6 @@ import {Save,storeSave} from './save';
 import {tex,house,hero} from './art';
 import {DPR} from './hd';
 import {vehicle} from './props';
-import {cry} from './audio';
 import {Folk} from './npc';
 import type {Rect} from './world';
 import {hargaDinamis} from './usaha';
@@ -357,19 +356,18 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
   if(s.usaha.tamuNama&&q.house){tex(sc,'tamu-rumah',96,126,c=>hero(c,0,0,'#7a4a9a','#3a3f6a','',3),DPR); // clone rig NPC Claude awal
     sc.add.image(2380,2320,'tamu-rumah').setOrigin(.5,.91).setScale(1/DPR).setDepth(2322);
     text(2380,2296,'Tamu: '+s.usaha.tamuNama)}
-  const horn=document.createElement('button');horn.className='btn round';horn.id='horn';horn.textContent='Klakson';horn.style.cssText='right:24px;bottom:196px;display:none';horn.onclick=()=>cry(420);
   const nav=document.createElement('button');nav.className='btn';nav.textContent='Milik';
   nav.onclick=()=>{if(!document.getElementById('dlg'))sheet('Milikku','Pilih panel',[],[['Garasi',garage],['Properti',property],['Bangun',build],['Bisnis',business]])};
-  document.getElementById('ui')!.append(horn);document.getElementById('p4nav')!.append(nav);
+  document.getElementById('p4nav')!.append(nav);
   function draw(dt:number,moving:boolean,ax:number,p:Phaser.GameObjects.Image,dust:Phaser.GameObjects.Particles.ParticleEmitter){
-    const v=q.v[q.ride];horn.style.display=v?'':'none';p.setVisible(v?.k!=='mobil');if(!v)return;
+    const v=q.v[q.ride];p.setVisible(v?.k!=='mobil');if(!v)return;
     const o=art[q.ride],m=V[v.k];
     if(moving){const d=Math.hypot(s.x-v.x,s.y-v.y);v.fuel=Math.max(0,v.fuel-d*m.use/1000);if(Math.abs(ax)>.2)o.flip=ax<0;o.a+=(o.flip?-1:1)*d/m.r;if(Math.random()<dt*14)dust.emitParticleAt(s.x+(o.flip?40:-40),s.y-4)}
     v.x=s.x;v.y=s.y;place(q.ride);p.setPosition(s.x,s.y-26).setTexture(`p${o.flip?1:2}0`).setDepth(s.y).setAngle(0);
   }
   const speed=()=>{const v=q.v[q.ride];if(!v)return 0;const aus=s.p9.wear[v.k]??0;return V[v.k].use&&(v.fuel<=0||aus>=100)?70:aus>=70?Math.round(V[v.k].speed*.6):V[v.k].speed};
   function find(x:number,y:number):{label:string;run:()=>void}|undefined{
-    if(q.ride>=0)return{label:'Turun',run:()=>{q.ride=-1;horn.style.display='none';save()}};
+    if(q.ride>=0)return{label:'Turun',run:()=>{q.ride=-1;save()}};
     const i=q.v.findIndex(v=>near(x,y,v.x,v.y,60));
     if(i>=0)return{label:'Naik '+V[q.v[i].k].n,run:()=>{q.ride=i;s.x=q.v[i].x;s.y=q.v[i].y;save()}};
     if(near(x,y,1050,2830,90))return{label:'Dealer kendaraan',run:dealer};

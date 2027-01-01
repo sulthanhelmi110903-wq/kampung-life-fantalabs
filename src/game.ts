@@ -159,7 +159,7 @@ export class Game extends Phaser.Scene{
     this.debug=debugView(this,this.solids,this.folk);
     this.d4=rich?makeD4(this,this.statics,this.cfg.quality===1):undefined;
     if(location.search.includes('debug'))(window as unknown as {kl:Game}).kl=this;
-    {const rg=ui.querySelector('#rgrid')!;for(const id of['hidup','menu','evb','desa','mabar','petb','ctx','bag','horn','act','run']){const b=document.getElementById(id);if(b)rg.append(b)}
+    {const rg=ui.querySelector('#rgrid')!;for(const id of['hidup','menu','evb','desa','mabar','petb','ctx','bag','act','run']){const b=document.getElementById(id);if(b)rg.append(b)}
      const open=sessionStorage.getItem('kl.open');sessionStorage.removeItem('kl.open');
      if(open)setTimeout(()=>{if(open==='mabar')ui.querySelector<HTMLElement>('#mabar')?.click();
        else if(open==='prestasi'){ui.querySelector<HTMLElement>('#menu')?.click();setTimeout(()=>Array.from(document.querySelectorAll<HTMLElement>('#dlg .btn')).find(b=>b.textContent==='Statistik')?.click(),350)}

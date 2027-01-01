@@ -5,7 +5,7 @@ import {DPR} from './hd';
 import {dialog,isOpen} from './ui';
 import {Save,storeSave} from './save';
 
-interface Pet{k:string;x:number;y:number;love:number;fed:number;hug:number}
+interface Pet{k:string;x:number;y:number;love:number;fed:number;hug:number;follow?:number}
 interface U4{rep:number;tier:number;quests:number;sell:number;sells:number;day:number;done:boolean;seen:boolean;pet:Pet|null;log:string[]}
 type Box=Save&{u4?:Partial<U4>;u3?:{done:string[]}};
 const tiers:[number,string,number][]=[[0,'Warga Baru',0],[30,'Dikenal',25000],[80,'Dipercaya',60000],[150,'Teladan Desa',150000]];
@@ -47,10 +47,15 @@ export function makeU4(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
       ...(can?[[i===2?'Serahkan nasi':'Tangkap',()=>{if(i===2){if(!s.inv.nasi)return say('Perlu 1 nasi.');if(!--s.inv.nasi)delete s.inv.nasi;finish(10,15000)}else finish(8,12000)}] as [string,()=>void]]:[]),
       ['Tutup',()=>{}]])};
   const adopt=()=>dialog('Adopsi Peliharaan','Pilih teman yang akan mengikutimu.',[
-    ...([['kucing',30000],['anjing',45000]] as const).map(([k,c]):[string,()=>void]=>[`${k} Rp${c.toLocaleString('id-ID')}`,()=>{if(s.money<c)return say('Uang belum cukup.');s.money-=c;s.spent+=c;u.pet={k,x:s.x-40,y:s.y,love:0,fed:0,hug:0};storeSave(s);say('Selamat, '+k+' ikut denganmu.')}]),['Nanti',()=>{}]]);
-  const care=(p:Pet)=>dialog(p.k,`Sayang ${p.love}.`,[
-    ['Beri makan',()=>{if(p.fed===s.day)return say('Sudah makan hari ini.');if(!s.inv.nasi)return say('Perlu 1 nasi.');if(!--s.inv.nasi)delete s.inv.nasi;p.fed=s.day;p.love+=5;storeSave(s)}],
-    ['Elus',()=>{if(p.hug===s.day)return say('Sudah dielus hari ini.');p.hug=s.day;p.love++;storeSave(s)}],['Tutup',()=>{}]]);
+    ...([['kucing',30000],['anjing',45000]] as const).map(([k,c]):[string,()=>void]=>[`${k} Rp${c.toLocaleString('id-ID')}`,()=>{if(s.money<c)return say('Uang belum cukup.');s.money-=c;s.spent+=c;u.pet={k,x:s.x-40,y:s.y,love:0,fed:0,hug:0,follow:1};storeSave(s);say('Selamat, '+k+' ikut denganmu.')}]),['Nanti',()=>{}]]);
+  const care=(p:Pet)=>{const jauh=Math.round(Math.hypot(s.x-p.x,s.y-p.y)/10),ikut=p.follow!==0;
+    dialog(p.k==='kucing'?'Kucing peliharaan':'Anjing peliharaan',`Sayang <b>${p.love}</b> · latihan <b>${s.hidup.skill}/5</b><br>Makan hari ini: <b>${p.fed===s.day?'sudah':'belum'}</b> · Dielus: <b>${p.hug===s.day?'sudah':'belum'}</b><br>Mode: <b>${ikut?'Ikut pemilik':'Tunggu di tempat'}</b> · jarak sekitar <b>${jauh} m</b>${s.hidup.skill>=5?'<br>Latihan penuh: membantu mancing 1 ikan/hari dekat sungai.':''}`,[
+    [ikut?'Tunggu di sini':'Ikut pemilik',()=>{p.follow=ikut?0:1;storeSave(s);say(ikut?p.k+' menunggu di sini.':p.k+' ikut denganmu.');care(p)}],
+    ['Panggil ke sini',()=>{p.x=s.x-45;p.y=s.y+10;storeSave(s);say(p.k+' datang menghampirimu.');care(p)}],
+    ['Beri makan (1 nasi)',()=>{if(p.fed===s.day)return say('Sudah makan hari ini.');if(!s.inv.nasi)return say('Perlu 1 nasi.');if(!--s.inv.nasi)delete s.inv.nasi;p.fed=s.day;p.love+=5;storeSave(s);care(p)}],
+    ['Elus',()=>{if(p.hug===s.day)return say('Sudah dielus hari ini.');p.hug=s.day;p.love++;storeSave(s);care(p)}],
+    ['Latih',()=>{if(s.hidup.train===s.day)return say('Sudah latihan hari ini.');if(s.hidup.skill>=5)return say('Latihan sudah penuh.');if(s.stamina<10)return say('Stamina kurang.');s.stamina-=10;s.hidup.train=s.day;s.hidup.skill=Math.min(5,s.hidup.skill+1);p.love+=2;storeSave(s);say('Latihan selesai.');care(p)}],
+    ['Tutup',()=>{}]])};
   const tick=()=>{
     // hari baru: acara berganti; acara yang sudah dilihat tetapi diabaikan menurunkan reputasi
     if(u.day!==s.day){if(u.seen&&!u.done&&events[u.day%4].at)addRep(s,-2,'Acara diabaikan');u.day=s.day;u.done=u.seen=false;
@@ -60,11 +65,12 @@ export function makeU4(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     const i=s.day%4;hen.setVisible(i===3&&!u.done).setPosition(1525,1965).setDepth(1965);
     evb.hidden=false;evb.textContent=u.done?'Harian':'Harian !';evb.onclick=()=>{if(!isOpen())event()};
     const p=u.pet,farm=s.x>=1440&&s.x<1780&&s.y>=1800&&s.y<2520;
-    petb.hidden=!!document.getElementById('ui')?.dataset.room||(p?!near(p.x,p.y):!farm);petb.textContent=p?p.k:'Adopsi';petb.onclick=()=>{if(!isOpen())p?care(p):adopt()};
+    petb.hidden=!!document.getElementById('ui')?.dataset.room;petb.textContent=p?p.k:'Hewan';petb.onclick=()=>{if(!isOpen())p?care(p):adopt()};
   };
   const follow=(_:number,ms:number)=>{const p=u.pet;if(!p)return;
     img??=sc.add.image(p.x,p.y,'u4'+p.k).setOrigin(.5,.9).setScale(.8/DPR);
     const dx=s.x-p.x,dy=s.y-p.y,d=Math.hypot(dx,dy);
+    if(p.follow===0){img.setVisible(!document.getElementById('ui')?.dataset.room).setPosition(p.x,p.y).setDepth(p.y);return}
     if(d>400){p.x=s.x-30;p.y=s.y}else if(d>55){const step=Math.min(d-55,(d>150?260:150)*ms/1000);p.x+=dx/d*step;p.y+=dy/d*step;img.setFlipX(dx<0)}
     img.setVisible(!document.getElementById('ui')?.dataset.room).setPosition(p.x,p.y).setDepth(p.y)};
   const t=sc.time.addEvent({delay:400,loop:true,callback:tick});sc.events.on('update',follow);

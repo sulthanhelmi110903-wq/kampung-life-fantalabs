@@ -205,3 +205,6 @@
 #p4nav .btn:nth-child(3)::before{background-image:url('./assets/tabler/key.svg')}
 #p4nav .btn:nth-child(4)::before{background-image:url('./assets/tabler/compass.svg')}
 #p4nav .btn:nth-child(5)::before{background-image:url('./assets/tabler/building-store.svg')}
+
+/* 1.47: Klakson dihapus; Tas warna kolom penuh sama tombol lain (bukan strip tengah) */
+#rgrid #bag{background:linear-gradient(180deg,#8a5a2e,#5d3a1c)!important;background-size:100% 100%!important}
