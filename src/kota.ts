@@ -58,203 +58,213 @@ export function makeKota(sc:Phaser.Scene,s:Save,say:(t:string)=>void,travel:(keK
   const macet=()=>{const h=jam();return(h>=7&&h<9)||(h>=16&&h<19)};
   const hujanKota=()=>rainy(s.day)&&jam()>=13&&jam()<18;
   const {x:CX,y:CY,w:CW,h:CH}=KOTA;
-  // ---- tanah kota besar: aspal, trotoar, zebra, plaza, taman danau (texture mapping) ----
-  tex(sc,'kota_ground',CW,CH,c=>{
-    c.fillStyle='#7d8a72';c.fillRect(0,0,CW,CH);
-    for(let i=0;i<7000;i++)dab(c,Math.random()*CW,Math.random()*CH,3+Math.random()*9,2+Math.random()*4,i%3?'#6d7d62':'#8d9a7e',.5);
-    const road=(x:number,y:number,w:number,h:number)=>{
-      c.fillStyle='#9aa0a4';c.fillRect(x-34,y-34,w+68,h+68);
-      c.strokeStyle='#7d8388';c.lineWidth=2;
-      for(let i=0;i<w;i+=46)c.strokeRect(x+i,y-34,46,34),c.strokeRect(x+i,y+h,46,34);
-      c.fillStyle='#3c4046';c.fillRect(x,y,w,h);
-      for(let i=0;i<w*h/900;i++)dab(c,x+Math.random()*w,y+Math.random()*h,2+Math.random()*5,1+Math.random()*2,i%4?'#34383e':'#4a4f56',.6);
-      c.fillStyle='#f4e9c8';
-      if(w>h)for(let i=10;i<w;i+=90)c.fillRect(x+i,y+h/2-3,48,6);else for(let i=10;i<h;i+=90)c.fillRect(x+w/2-3,y+i,6,48);
-    };
-    road(0,590,CW,110);road(0,1095,CW,100);road(1760,0,100,CH);road(2960,0,100,CH);
-    for(let i=0;i<6;i++)c.fillRect(430+i*26,596,16,98);
-    for(let i=0;i<6;i++)c.fillRect(2430+i*26,596,16,98);
-    c.fillStyle='#c9b896';c.fillRect(60,800,300,150); // plaza terminal
-    c.fillStyle='#5f8a4a';c.beginPath();c.ellipse(1330,880,190,95,0,0,7);c.fill(); // taman lama
-    c.fillStyle='#6cc8f5';c.beginPath();c.ellipse(1330,880,70,34,0,0,7);c.fill();
-    c.strokeStyle='#e8dcc0';c.lineWidth=14;c.beginPath();c.ellipse(1330,880,150,72,0,0,7);c.stroke();
-    // taman danau besar tenggara + jalur jogging + dermaga
-    c.fillStyle='#5f8a4a';c.beginPath();c.ellipse(2750,1330,560,300,0,0,7);c.fill();
-    c.strokeStyle='#d8c8a0';c.lineWidth=26;c.beginPath();c.ellipse(2750,1330,470,235,0,0,7);c.stroke();
-    const wg=c.createRadialGradient(2750,1300,60,2750,1330,420);wg.addColorStop(0,'#8ad4f5');wg.addColorStop(1,'#2f7ab0');
-    c.fillStyle=wg;c.beginPath();c.ellipse(2750,1330,400,195,0,0,7);c.fill();
-    for(let i=0;i<130;i++)dab(c,2400+Math.random()*700,1180+Math.random()*300,14,3,'#ffffff',.35);
-    c.fillStyle='#8a6a42';c.fillRect(2330,1310,190,34);
-    for(let i=0;i<8;i++)c.fillRect(2340+i*24,1310,5,34);
-    // plaza event + rel kereta selatan
-    c.fillStyle='#c9b896';c.fillRect(1650,1230,520,300);
-    c.strokeStyle='#b09a72';c.lineWidth=3;for(let x=1650;x<2170;x+=65){c.beginPath();c.moveTo(x,1230);c.lineTo(x,1530);c.stroke()}
-    c.fillStyle='#6a6f76';c.fillRect(0,1560,CW,54);
-    c.strokeStyle='#3c4046';c.lineWidth=6;c.beginPath();c.moveTo(0,1578);c.lineTo(CW,1578);c.moveTo(0,1596);c.lineTo(CW,1596);c.stroke();
-    c.fillStyle='#8a6a42';for(let x=8;x<CW;x+=44)c.fillRect(x,1566,26,42);
-    // material berlapis seluruh map kota: butiran aspal/trotoar/rumput, retak, genangan, AO tepi jalan
-    for(let i=0;i<16000;i++)dab(c,Math.random()*CW,Math.random()*CH,1+Math.random()*3,.7+Math.random()*1.8,i%3?'#ffffff':'#14181c',.07);
-    c.strokeStyle='#2a2e3333';c.lineWidth=1.6;
-    for(let i=0;i<130;i++){const x=Math.random()*CW,y=Math.random()*CH;c.beginPath();c.moveTo(x,y);
-      c.lineTo(x+18-Math.random()*36,y+8-Math.random()*16);c.lineTo(x+34-Math.random()*68,y+16-Math.random()*32);c.stroke()}
-    for(let i=0;i<90;i++)dab(c,Math.random()*CW,Math.random()*CH,16+Math.random()*36,5+Math.random()*9,i%4?'#6cc8f5':'#203a10',.1);
-    for(const ry of[556,1061,1195]){const g2=c.createLinearGradient(0,ry,0,ry+34);g2.addColorStop(0,'#140c0640');g2.addColorStop(1,'#140c0600');c.fillStyle=g2;c.fillRect(0,ry,CW,34)}
-  });
-  sc.add.image(CX,CY,'kota_ground').setOrigin(0).setDepth(-18);
-  // skyline jauh berlapis (parallax + sky dome fallback gradasi)
-  tex(sc,'kota_skyline',CW,300,c=>{
-    const g=c.createLinearGradient(0,0,0,300);g.addColorStop(0,'#b8d8ee');g.addColorStop(.7,'#d8e8dd');g.addColorStop(1,'#0000');
-    c.fillStyle=g;c.fillRect(0,0,CW,300);
-    let x=0,seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
-    while(x<CW){const w=70+rnd()*110,h=90+rnd()*170;c.fillStyle=['#8aa4b4','#7d97a8','#9ab0bc'][Math.floor(rnd()*3)];c.fillRect(x,300-h,w,h);
-      c.fillStyle='#ffffff55';for(let wy=300-h+12;wy<286;wy+=20)for(let wx=x+8;wx<x+w-10;wx+=18)if(rnd()>.4)c.fillRect(wx,wy,9,12);
-      x+=w+8}
-  });
-  sc.add.image(CX,CY+40,'kota_skyline').setOrigin(0).setDepth(-16).setAlpha(.9);
-  // gedung bertekstur: fasad, jendela kaca, papan nama, AC, tenda, AO alas (light baking fallback)
-  const gedung=(key:string,w:number,h:number,wall:string,sign:string,signCol:string,glass=false,extra?:(c:CanvasRenderingContext2D)=>void)=>{
-    tex(sc,key,w,h,c=>{
-      soft(c,w/2,h-4,w*.54,13);
-      // badan depan beton/kaca berlapis + sisi kanan faset gelap (tidak plat)
-      c.fillStyle=wall;c.fillRect(8,40,w-44,h-46);
-      material(c,8,40,w-44,h-46,glass?'kaca':'beton');
-      poly(c,[w-36,40,w-10,58,w-10,h-6,w-36,h-6],wall);
-      poly(c,[w-36,40,w-10,58,w-10,h-6,w-36,h-6],'#14102e4d');
-      c.strokeStyle='#2f3a4455';c.lineWidth=1.4;
-      for(let y=76;y<h-60;y+=44){c.beginPath();c.moveTo(w-36,y);c.lineTo(w-10,y+16);c.stroke()}
-      windowPane(c,w-30,86,15,26,'#2a7a8a99');
-      // atap dak berlapis: parapet, lis, unit AC/atap, tangki
-      c.fillStyle='#3a3f46';c.fillRect(0,30,w-16,16);
-      material(c,0,30,w-16,16,'aspal');
-      c.fillStyle='#565d66';c.fillRect(0,26,w-16,6);c.fillStyle='#ffffff44';c.fillRect(0,26,w-16,2);
-      for(const ax of[w*.16,w*.62]){c.fillStyle='#c8ccd0';c.fillRect(ax,8,44,20);material(c,ax,8,44,20,'beton');
-        c.strokeStyle='#8d9298';for(let i=0;i<4;i++){c.beginPath();c.moveTo(ax+5,12+i*4);c.lineTo(ax+39,12+i*4);c.stroke()}}
-      c.fillStyle='#7a8894';c.beginPath();c.roundRect(w*.42,2,34,26,5);c.fill();c.fillStyle='#ffffff55';c.fillRect(w*.42+4,4,8,22);
-      // jendela berlapis per lantai + balkon/AC + garis lantai
-      for(let y=62;y<h-78;y+=44){
-        c.fillStyle='#2f3a4433';c.fillRect(8,y+38,w-44,4);
-        for(let x=20;x<w-84;x+=42){
-          windowPane(c,x,y,30,32,(x+y)%3?'#2a7a8a66':'#c6452e66');
-          if((x+y)%3===0){c.fillStyle='#c8ccd0';c.fillRect(x+4,y+36,22,9);material(c,x+4,y+36,22,9,'beton')}}
-      }
-      facet(c,8,40,w-44,h-46);
-      // fondasi batu + trotoar depan + tanaman + lampu
-      for(let x=8;x<w-44;x+=20){c.fillStyle=x%40?'#8f8878':'#aaa391';c.beginPath();c.roundRect(x,h-16,19,11,4);c.fill();c.fillStyle='#fff4';c.fillRect(x+3,h-15,12,2.4)}
-      c.fillStyle=grad(c,h-26,h-12,'#b9b2a4','#7d7668');c.fillRect(2,h-24,w-30,10);
-      for(let x=2;x<w-28;x+=34){c.fillStyle='#0003';c.fillRect(x,h-24,1.6,10)}
-      for(const x of[26,w-72]){dab(c,x,h-24,17,11,'#2f6a26');dab(c,x-4,h-32,12,9,'#4f8633');dab(c,x+6,h-36,3,3,'#ffd23f')}
-      // papan nama berbingkai kayu + kanopi kain + pintu kaca berlapis
-      c.fillStyle='#4d2f17';c.beginPath();c.roundRect(w/2-Math.min(154,w/2-8)-8,34,Math.min(308,w-16)+4,40,9);c.fill();
-      c.fillStyle=signCol;c.beginPath();c.roundRect(w/2-Math.min(150,w/2-12),38,Math.min(300,w-24),32,8);c.fill();
-      material(c,w/2-Math.min(150,w/2-12),38,Math.min(300,w-24),32,'kain');
-      c.fillStyle='#fff7e0';c.font='bold 18px Verdana';c.textAlign='center';c.fillText(sign,w/2,60,Math.min(290,w-32));
-      for(let i=0;i<10;i++){const x=w/2-70+i*14;poly(c,[x,h-66,x+14,h-66,x+10,h-48,x-4,h-48],i%2?'#fbf6e4':signCol);
-        dab(c,x+5,h-48,7,3.6,i%2?'#fbf6e4':signCol)}
-      c.fillStyle='#2f3a44';c.fillRect(w/2-38,h-58,76,52);
-      c.fillStyle=grad(c,h-58,h-6,'#cfeaf5','#2f6a86');c.fillRect(w/2-32,h-52,28,46);c.fillRect(w/2+4,h-52,28,46);
-      poly(c,[w/2-30,h-6,w/2-14,h-52,w/2-6,h-52,w/2-20,h-6],'#ffffff55');
-      c.fillStyle='#e6c26a';c.fillRect(w/2-6,h-34,3,14);c.fillRect(w/2+3,h-34,3,14);
-      dab(c,w/2+52,h-52,10,10,'#ffd27a',.35);dab(c,w/2+52,h-52,3.6,4.6,'#ffdf8a');
-      extra?.(c);
-    });
-  };
-  gedung('kota_mal',440,360,'#e8dcc8','MAL SUKAMAJU CITY 2 LANTAI','#c6452e',true,c=>{
-    c.fillStyle='#c6452e';c.fillRect(14,196,412,8);
-    c.fillStyle='#fff7e0';c.font='bold 15px Verdana';c.fillText('LANTAI 2: ELEKTRONIK · SNEAKERS · ARCADE',220,190,400)});
-  gedung('kota_kantor',320,380,'#b8c8d4','KANTOR PT MAJU','#2f5a8a',true);
-  gedung('kota_hotel',280,300,'#e8c8a8','HOTEL ASRI','#7a4a8a');
-  gedung('kota_warteg',240,190,'#f0e0b8','WARTEG BU WATI','#2f8a4a');
-  gedung('kota_terminal',300,210,'#c8d4c0','TERMINAL KOTA','#3a6a4a');
-  gedung('kota_bank',300,330,'#d8e4ee','BANK KOTA','#1d5a8a',true);
-  gedung('kota_rs',340,320,'#eef2ee','RS KOTA SEHAT','#c03a3a',false,c=>{
-    c.fillStyle='#c03a3a';c.fillRect(150,44,40,14);c.fillRect(163,31,14,40)});
-  gedung('kota_sekolah',340,260,'#f0e2c0','SEKOLAH KOTA','#2f7a4a');
-  gedung('kota_kampus',400,340,'#dcc8e8','KAMPUS SUKAMAJU','#5a3a8a',true);
-  gedung('kota_apart',300,420,'#e8d0b8','APARTEMEN ASRI','#8a5a2a',true);
-  gedung('kota_pasarmodern',380,270,'#cfe0c8','PASAR MODERN','#2f8a4a',true);
-  gedung('kota_minimarket',260,210,'#d8ecf4','MINIMARKET 24 JAM','#2a7ac0',true);
-  gedung('kota_bengkel',320,240,'#d8d0c0','BENGKEL KOTA','#5a5f6a');
-  gedung('kota_dealer',360,270,'#e8e0d0','DEALER MOTOR MOBIL','#c06a1d',true,c=>{
-    c.fillStyle='#3c4046';c.beginPath();c.roundRect(36,190,120,40,12);c.fill();
-    c.fillStyle='#c6452e';c.beginPath();c.roundRect(200,190,120,40,12);c.fill()});
-  gedung('kota_stasiun',420,250,'#d0dce8','STASIUN KOTA','#2f5a8a',true);
-  gedung('kota_ruko',340,290,'#f0dcc0','RUKO BISNIS KOTA','#a05a2a',true);
-  gedung('kota_koskota',280,320,'#e4d8c8','KOS KOTA BU ENDAH','#7a6a3a');
+  // 1.30 anti-stuck: visual kota dibangun MALAS saat pertama ke kota (atau bila
+  // save memang di kota), bukan saat Lanjutkan di desa.
+  interface KN{img:Phaser.GameObjects.Image;x:number;y:number;dir:number;t:number;wait:number;tx:number;i:number;lo:number;hi:number}
+  let built=false,flags:Phaser.GameObjects.Graphics[]=[],lamps:Phaser.GameObjects.Image[]=[],cars:Phaser.GameObjects.Image[]=[],knpcs:KN[]=[];
+  let kereta!:Phaser.GameObjects.Image,tl!:Phaser.GameObjects.Graphics,fountain!:Phaser.GameObjects.Graphics;
+  let night!:Phaser.GameObjects.Rectangle,rainG!:Phaser.GameObjects.Graphics,solids:Rect[]=[];
+  let blocked=(x:number,y:number)=>x<CX+16||x>CX+CW-16||y<CY+120||y>CY+CH-8;
   const B:[string,number,number][]=[
     ['kota_terminal',4380,920],['kota_mal',4780,920],['kota_kantor',5280,920],['kota_hotel',5660,920],['kota_warteg',4480,1300],
     ['kota_bank',6250,600],['kota_rs',6620,600],['kota_sekolah',7000,600],['kota_kampus',7500,600],
     ['kota_apart',6250,920],['kota_pasarmodern',6650,920],['kota_minimarket',7000,920],['kota_bengkel',7420,920],['kota_dealer',6600,1620],
     ['kota_stasiun',4520,1620],['kota_ruko',5120,1620],['kota_koskota',5560,1620]];
-  for(const[k,x,y]of B)sc.add.image(x,y,k).setOrigin(.5,1).setDepth(y);
-  // panggung event plaza + bendera berkibar (sprite animation)
-  const flags:Phaser.GameObjects.Graphics[]=[];
-  {const g=sc.add.graphics().setDepth(1780);
-   g.fillStyle(0x8a6a42).fillRect(5900,1700,360,26);g.fillStyle(0xc6452e).fillRect(5900,1620,360,14);
-   g.fillStyle(0x5a4230).fillRect(5910,1634,12,66);g.fillRect(6238,1634,12,66);
-   g.fillStyle(0xfff7e0);const t=sc.add.text(6080,1652,'PLAZA EVENT KOTA',{fontFamily:'Verdana',fontSize:'20px',fontStyle:'bold',color:'#7a2a1d'}).setOrigin(.5).setDepth(1781);void t;
-   for(const fx of[5860,6300]){const fg=sc.add.graphics().setDepth(1782);fg.setData('x',fx);flags.push(fg)}}
-  // bus + kereta bergerak
-  tex(sc,'kota_bus',230,110,c=>{
-    soft(c,115,102,105,9);c.fillStyle='#2f8a6a';c.beginPath();c.roundRect(6,18,218,72,16);c.fill();
-    c.fillStyle='#f4e9c8';c.fillRect(6,58,218,12);
-    for(let x=18;x<200;x+=34){c.fillStyle='#a9dcea';c.fillRect(x,28,27,24);c.fillStyle='#ffffff77';c.fillRect(x+3,28,7,24)}
-    c.fillStyle='#1d1b19';for(const x of[48,182]){c.beginPath();c.arc(x,92,17,0,7);c.fill();c.fillStyle='#8d9298';c.beginPath();c.arc(x,92,7,0,7);c.fill();c.fillStyle='#1d1b19'}
-    c.fillStyle='#fff7e0';c.font='bold 15px Verdana';c.textAlign='center';c.fillText('BUS DESA - KOTA',115,52);
-  });
-  sc.add.image(4380,1010,'kota_bus').setOrigin(.5,1).setDepth(1010);
-  tex(sc,'kota_kereta',520,96,c=>{
-    soft(c,260,88,250,8);c.fillStyle='#2f5a8a';c.beginPath();c.roundRect(4,14,512,58,14);c.fill();
-    c.fillStyle='#e8b63a';c.fillRect(4,52,512,10);
-    for(let x=20;x<490;x+=42){c.fillStyle='#cfeaf5';c.fillRect(x,24,32,22)}
-    c.fillStyle='#1d1b19';for(let x=50;x<500;x+=70){c.beginPath();c.arc(x,80,13,0,7);c.fill()}
-    c.fillStyle='#fff7e0';c.font='bold 16px Verdana';c.textAlign='center';c.fillText('KERETA SUKAMAJU',260,46);
-  });
-  const kereta=sc.add.image(CX+600,CY+1592,'kota_kereta').setOrigin(.5,1).setDepth(1992);
-  // pohon kota (alpha cutout), lampu glow malam, lampu lalu lintas, air mancur danau
-  tex(sc,'kota_pohon',90,130,c=>{
-    soft(c,45,122,34,7);c.fillStyle='#6a4a2c';c.fillRect(41,78,8,44);
-    for(let i=0;i<46;i++){const a=Math.random()*6.3,r=Math.random()*36;dab(c,45+Math.cos(a)*r,48+Math.sin(a)*r*.8,11,8,['#3f7a2e','#4f9a3a','#2f6a26'][i%3],.95)}
-  });
-  const lamps:Phaser.GameObjects.Image[]=[];
-  tex(sc,'kota_glow',150,150,c=>{const g=c.createRadialGradient(75,75,4,75,75,75);g.addColorStop(0,'#ffd27acc');g.addColorStop(1,'#ffd27a00');c.fillStyle=g;c.fillRect(0,0,150,150)});
-  for(let x=CX+120;x<CX+CW-60;x+=320)for(const ly of[CY+540,CY+1055,CY+1210]){
-    sc.add.image(x,ly,'kota_pohon').setOrigin(.5,1).setDepth(ly);
-    const g=sc.add.graphics().setDepth(ly+160);g.lineStyle(5,0x3a3f46);g.lineBetween(x+90,ly+160,x+90,ly+56);g.lineBetween(x+90,ly+56,x+118,ly+56);
-    g.fillStyle(0xffe9a8).fillCircle(x+120,ly+60,7);
-    lamps.push(sc.add.image(x+120,ly+62,'kota_glow').setDepth(5001).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0));
-  }
-  const tl=sc.add.graphics().setDepth(1200);
-  const fountain=sc.add.graphics().setDepth(1900);
-  // lalu lintas dua jalan raya; macet jam sibuk melambatkan
-  const cars:Phaser.GameObjects.Image[]=[];
-  const carCols=['#c6452e','#2f5a8a','#e8b63a','#7a4ac0','#3a9a6a','#e8e4da','#2b2b33','#d84a7a'];
-  carCols.forEach((col,i)=>{
-    tex(sc,'kota_car'+i,120,56,c=>{
-      soft(c,60,50,54,6);c.fillStyle=col;c.beginPath();c.roundRect(6,20,108,26,10);c.fill();
-      c.beginPath();c.roundRect(28,4,58,24,9);c.fill();c.fillStyle='#a9dcea';c.fillRect(34,9,20,15);c.fillRect(58,9,20,15);
-      c.fillStyle='#fff2b0';c.fillRect(108,30,7,7);c.fillStyle='#ff5a4d';c.fillRect(5,30,6,7);
-      c.fillStyle='#1d1b19';for(const x of[30,90]){c.beginPath();c.arc(x,46,11,0,7);c.fill();c.fillStyle='#8d9298';c.beginPath();c.arc(x,46,4.5,0,7);c.fill();c.fillStyle='#1d1b19'}
+const knKey=(i:number,d:number,f:number)=>{const k=`kn${i}${d}${f}`;
+      if(!sc.textures.exists(k))tex(sc,k,96,126,c=>hero(c,d,f,NPCK[i][1],NPCK[i][2],'',i%4));return k};
+  const buildVisual=()=>{if(built)return;built=true;
+    // ---- tanah kota besar: aspal, trotoar, zebra, plaza, taman danau (texture mapping) ----
+    tex(sc,'kota_ground',CW,CH,c=>{
+      c.fillStyle='#7d8a72';c.fillRect(0,0,CW,CH);
+      for(let i=0;i<7000;i++)dab(c,Math.random()*CW,Math.random()*CH,3+Math.random()*9,2+Math.random()*4,i%3?'#6d7d62':'#8d9a7e',.5);
+      const road=(x:number,y:number,w:number,h:number)=>{
+        c.fillStyle='#9aa0a4';c.fillRect(x-34,y-34,w+68,h+68);
+        c.strokeStyle='#7d8388';c.lineWidth=2;
+        for(let i=0;i<w;i+=46)c.strokeRect(x+i,y-34,46,34),c.strokeRect(x+i,y+h,46,34);
+        c.fillStyle='#3c4046';c.fillRect(x,y,w,h);
+        for(let i=0;i<w*h/900;i++)dab(c,x+Math.random()*w,y+Math.random()*h,2+Math.random()*5,1+Math.random()*2,i%4?'#34383e':'#4a4f56',.6);
+        c.fillStyle='#f4e9c8';
+        if(w>h)for(let i=10;i<w;i+=90)c.fillRect(x+i,y+h/2-3,48,6);else for(let i=10;i<h;i+=90)c.fillRect(x+w/2-3,y+i,6,48);
+      };
+      road(0,590,CW,110);road(0,1095,CW,100);road(1760,0,100,CH);road(2960,0,100,CH);
+      for(let i=0;i<6;i++)c.fillRect(430+i*26,596,16,98);
+      for(let i=0;i<6;i++)c.fillRect(2430+i*26,596,16,98);
+      c.fillStyle='#c9b896';c.fillRect(60,800,300,150); // plaza terminal
+      c.fillStyle='#5f8a4a';c.beginPath();c.ellipse(1330,880,190,95,0,0,7);c.fill(); // taman lama
+      c.fillStyle='#6cc8f5';c.beginPath();c.ellipse(1330,880,70,34,0,0,7);c.fill();
+      c.strokeStyle='#e8dcc0';c.lineWidth=14;c.beginPath();c.ellipse(1330,880,150,72,0,0,7);c.stroke();
+      // taman danau besar tenggara + jalur jogging + dermaga
+      c.fillStyle='#5f8a4a';c.beginPath();c.ellipse(2750,1330,560,300,0,0,7);c.fill();
+      c.strokeStyle='#d8c8a0';c.lineWidth=26;c.beginPath();c.ellipse(2750,1330,470,235,0,0,7);c.stroke();
+      const wg=c.createRadialGradient(2750,1300,60,2750,1330,420);wg.addColorStop(0,'#8ad4f5');wg.addColorStop(1,'#2f7ab0');
+      c.fillStyle=wg;c.beginPath();c.ellipse(2750,1330,400,195,0,0,7);c.fill();
+      for(let i=0;i<130;i++)dab(c,2400+Math.random()*700,1180+Math.random()*300,14,3,'#ffffff',.35);
+      c.fillStyle='#8a6a42';c.fillRect(2330,1310,190,34);
+      for(let i=0;i<8;i++)c.fillRect(2340+i*24,1310,5,34);
+      // plaza event + rel kereta selatan
+      c.fillStyle='#c9b896';c.fillRect(1650,1230,520,300);
+      c.strokeStyle='#b09a72';c.lineWidth=3;for(let x=1650;x<2170;x+=65){c.beginPath();c.moveTo(x,1230);c.lineTo(x,1530);c.stroke()}
+      c.fillStyle='#6a6f76';c.fillRect(0,1560,CW,54);
+      c.strokeStyle='#3c4046';c.lineWidth=6;c.beginPath();c.moveTo(0,1578);c.lineTo(CW,1578);c.moveTo(0,1596);c.lineTo(CW,1596);c.stroke();
+      c.fillStyle='#8a6a42';for(let x=8;x<CW;x+=44)c.fillRect(x,1566,26,42);
+      // material berlapis seluruh map kota: butiran aspal/trotoar/rumput, retak, genangan, AO tepi jalan
+      for(let i=0;i<16000;i++)dab(c,Math.random()*CW,Math.random()*CH,1+Math.random()*3,.7+Math.random()*1.8,i%3?'#ffffff':'#14181c',.07);
+      c.strokeStyle='#2a2e3333';c.lineWidth=1.6;
+      for(let i=0;i<130;i++){const x=Math.random()*CW,y=Math.random()*CH;c.beginPath();c.moveTo(x,y);
+        c.lineTo(x+18-Math.random()*36,y+8-Math.random()*16);c.lineTo(x+34-Math.random()*68,y+16-Math.random()*32);c.stroke()}
+      for(let i=0;i<90;i++)dab(c,Math.random()*CW,Math.random()*CH,16+Math.random()*36,5+Math.random()*9,i%4?'#6cc8f5':'#203a10',.1);
+      for(const ry of[556,1061,1195]){const g2=c.createLinearGradient(0,ry,0,ry+34);g2.addColorStop(0,'#140c0640');g2.addColorStop(1,'#140c0600');c.fillStyle=g2;c.fillRect(0,ry,CW,34)}
     });
-    const roadY=i<5?CY:CY+505,lane=i%2;
-    const im=sc.add.image(CX+((i*449)%CW),roadY+(lane?662:612),'kota_car'+i).setOrigin(.5,1).setDepth(roadY+(lane?672:622)).setFlipX(!lane);
-    im.setData('v',(lane?1:-1)*(120+i*18));cars.push(im);
-  });
-  // 30 NPC kota berjalan di jalur masing-masing (skeleton/sprite rig warga)
-  interface KN{img:Phaser.GameObjects.Image;x:number;y:number;dir:number;t:number;wait:number;tx:number;i:number;lo:number;hi:number}
-  const knpcs:KN[]=[];
-  NPCK.forEach(([name,shirt,pants,,laneY,lo,hi],i)=>{
-    for(let d=0;d<4;d++)for(let f=0;f<=WALK;f++)tex(sc,`kn${i}${d}${f}`,96,126,c=>hero(c,d,f,shirt,pants,'',i%4));
-    tex(sc,`kn${i}0${BLINK}`,96,126,c=>hero(c,0,BLINK,shirt,pants,'',i%4));
-    const x=lo+((i*173)%Math.max(60,hi-lo));
-    knpcs.push({img:sc.add.image(x,laneY,`kn${i}00`).setOrigin(.5,.91).setDepth(laneY),x,y:laneY,dir:i%2?1:2,t:Math.random()*9,wait:0,tx:x,i,lo,hi});
-    void name;
-  });
-  const night=sc.add.rectangle(CX,CY,CW,CH,0x2c3a6e,0).setOrigin(0).setDepth(4950);
-  const rainG=sc.add.graphics().setDepth(4960);
-  const solids:Rect[]=[...B.map(([k,x,y])=>{const im=sc.textures.get(k).getSourceImage() as HTMLCanvasElement;
-    return{x:x-im.width/2+6,y:y-im.height*.8,w:im.width-12,h:im.height*.8-6}}),
-    {x:4380-110,y:1010-72,w:220,h:66},{x:5900,y:1630,w:360,h:96}]; // tabrakan penuh semua gedung kota
-  const blocked=(x:number,y:number)=>x<CX+16||x>CX+CW-16||y<CY+120||y>CY+CH-8||solids.some(r=>x+13>r.x&&x-13<r.x+r.w&&y>r.y&&y-10<r.y+r.h);
+    sc.add.image(CX,CY,'kota_ground').setOrigin(0).setDepth(-18);
+    // skyline jauh berlapis (parallax + sky dome fallback gradasi)
+    tex(sc,'kota_skyline',CW,300,c=>{
+      const g=c.createLinearGradient(0,0,0,300);g.addColorStop(0,'#b8d8ee');g.addColorStop(.7,'#d8e8dd');g.addColorStop(1,'#0000');
+      c.fillStyle=g;c.fillRect(0,0,CW,300);
+      let x=0,seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+      while(x<CW){const w=70+rnd()*110,h=90+rnd()*170;c.fillStyle=['#8aa4b4','#7d97a8','#9ab0bc'][Math.floor(rnd()*3)];c.fillRect(x,300-h,w,h);
+        c.fillStyle='#ffffff55';for(let wy=300-h+12;wy<286;wy+=20)for(let wx=x+8;wx<x+w-10;wx+=18)if(rnd()>.4)c.fillRect(wx,wy,9,12);
+        x+=w+8}
+    });
+    sc.add.image(CX,CY+40,'kota_skyline').setOrigin(0).setDepth(-16).setAlpha(.9);
+    // gedung bertekstur: fasad, jendela kaca, papan nama, AC, tenda, AO alas (light baking fallback)
+    const gedung=(key:string,w:number,h:number,wall:string,sign:string,signCol:string,glass=false,extra?:(c:CanvasRenderingContext2D)=>void)=>{
+      tex(sc,key,w,h,c=>{
+        soft(c,w/2,h-4,w*.54,13);
+        // badan depan beton/kaca berlapis + sisi kanan faset gelap (tidak plat)
+        c.fillStyle=wall;c.fillRect(8,40,w-44,h-46);
+        material(c,8,40,w-44,h-46,glass?'kaca':'beton');
+        poly(c,[w-36,40,w-10,58,w-10,h-6,w-36,h-6],wall);
+        poly(c,[w-36,40,w-10,58,w-10,h-6,w-36,h-6],'#14102e4d');
+        c.strokeStyle='#2f3a4455';c.lineWidth=1.4;
+        for(let y=76;y<h-60;y+=44){c.beginPath();c.moveTo(w-36,y);c.lineTo(w-10,y+16);c.stroke()}
+        windowPane(c,w-30,86,15,26,'#2a7a8a99');
+        // atap dak berlapis: parapet, lis, unit AC/atap, tangki
+        c.fillStyle='#3a3f46';c.fillRect(0,30,w-16,16);
+        material(c,0,30,w-16,16,'aspal');
+        c.fillStyle='#565d66';c.fillRect(0,26,w-16,6);c.fillStyle='#ffffff44';c.fillRect(0,26,w-16,2);
+        for(const ax of[w*.16,w*.62]){c.fillStyle='#c8ccd0';c.fillRect(ax,8,44,20);material(c,ax,8,44,20,'beton');
+          c.strokeStyle='#8d9298';for(let i=0;i<4;i++){c.beginPath();c.moveTo(ax+5,12+i*4);c.lineTo(ax+39,12+i*4);c.stroke()}}
+        c.fillStyle='#7a8894';c.beginPath();c.roundRect(w*.42,2,34,26,5);c.fill();c.fillStyle='#ffffff55';c.fillRect(w*.42+4,4,8,22);
+        // jendela berlapis per lantai + balkon/AC + garis lantai
+        for(let y=62;y<h-78;y+=44){
+          c.fillStyle='#2f3a4433';c.fillRect(8,y+38,w-44,4);
+          for(let x=20;x<w-84;x+=42){
+            windowPane(c,x,y,30,32,(x+y)%3?'#2a7a8a66':'#c6452e66');
+            if((x+y)%3===0){c.fillStyle='#c8ccd0';c.fillRect(x+4,y+36,22,9);material(c,x+4,y+36,22,9,'beton')}}
+        }
+        facet(c,8,40,w-44,h-46);
+        // fondasi batu + trotoar depan + tanaman + lampu
+        for(let x=8;x<w-44;x+=20){c.fillStyle=x%40?'#8f8878':'#aaa391';c.beginPath();c.roundRect(x,h-16,19,11,4);c.fill();c.fillStyle='#fff4';c.fillRect(x+3,h-15,12,2.4)}
+        c.fillStyle=grad(c,h-26,h-12,'#b9b2a4','#7d7668');c.fillRect(2,h-24,w-30,10);
+        for(let x=2;x<w-28;x+=34){c.fillStyle='#0003';c.fillRect(x,h-24,1.6,10)}
+        for(const x of[26,w-72]){dab(c,x,h-24,17,11,'#2f6a26');dab(c,x-4,h-32,12,9,'#4f8633');dab(c,x+6,h-36,3,3,'#ffd23f')}
+        // papan nama berbingkai kayu + kanopi kain + pintu kaca berlapis
+        c.fillStyle='#4d2f17';c.beginPath();c.roundRect(w/2-Math.min(154,w/2-8)-8,34,Math.min(308,w-16)+4,40,9);c.fill();
+        c.fillStyle=signCol;c.beginPath();c.roundRect(w/2-Math.min(150,w/2-12),38,Math.min(300,w-24),32,8);c.fill();
+        material(c,w/2-Math.min(150,w/2-12),38,Math.min(300,w-24),32,'kain');
+        c.fillStyle='#fff7e0';c.font='bold 18px Verdana';c.textAlign='center';c.fillText(sign,w/2,60,Math.min(290,w-32));
+        for(let i=0;i<10;i++){const x=w/2-70+i*14;poly(c,[x,h-66,x+14,h-66,x+10,h-48,x-4,h-48],i%2?'#fbf6e4':signCol);
+          dab(c,x+5,h-48,7,3.6,i%2?'#fbf6e4':signCol)}
+        c.fillStyle='#2f3a44';c.fillRect(w/2-38,h-58,76,52);
+        c.fillStyle=grad(c,h-58,h-6,'#cfeaf5','#2f6a86');c.fillRect(w/2-32,h-52,28,46);c.fillRect(w/2+4,h-52,28,46);
+        poly(c,[w/2-30,h-6,w/2-14,h-52,w/2-6,h-52,w/2-20,h-6],'#ffffff55');
+        c.fillStyle='#e6c26a';c.fillRect(w/2-6,h-34,3,14);c.fillRect(w/2+3,h-34,3,14);
+        dab(c,w/2+52,h-52,10,10,'#ffd27a',.35);dab(c,w/2+52,h-52,3.6,4.6,'#ffdf8a');
+        extra?.(c);
+      });
+    };
+    gedung('kota_mal',440,360,'#e8dcc8','MAL SUKAMAJU CITY 2 LANTAI','#c6452e',true,c=>{
+      c.fillStyle='#c6452e';c.fillRect(14,196,412,8);
+      c.fillStyle='#fff7e0';c.font='bold 15px Verdana';c.fillText('LANTAI 2: ELEKTRONIK · SNEAKERS · ARCADE',220,190,400)});
+    gedung('kota_kantor',320,380,'#b8c8d4','KANTOR PT MAJU','#2f5a8a',true);
+    gedung('kota_hotel',280,300,'#e8c8a8','HOTEL ASRI','#7a4a8a');
+    gedung('kota_warteg',240,190,'#f0e0b8','WARTEG BU WATI','#2f8a4a');
+    gedung('kota_terminal',300,210,'#c8d4c0','TERMINAL KOTA','#3a6a4a');
+    gedung('kota_bank',300,330,'#d8e4ee','BANK KOTA','#1d5a8a',true);
+    gedung('kota_rs',340,320,'#eef2ee','RS KOTA SEHAT','#c03a3a',false,c=>{
+      c.fillStyle='#c03a3a';c.fillRect(150,44,40,14);c.fillRect(163,31,14,40)});
+    gedung('kota_sekolah',340,260,'#f0e2c0','SEKOLAH KOTA','#2f7a4a');
+    gedung('kota_kampus',400,340,'#dcc8e8','KAMPUS SUKAMAJU','#5a3a8a',true);
+    gedung('kota_apart',300,420,'#e8d0b8','APARTEMEN ASRI','#8a5a2a',true);
+    gedung('kota_pasarmodern',380,270,'#cfe0c8','PASAR MODERN','#2f8a4a',true);
+    gedung('kota_minimarket',260,210,'#d8ecf4','MINIMARKET 24 JAM','#2a7ac0',true);
+    gedung('kota_bengkel',320,240,'#d8d0c0','BENGKEL KOTA','#5a5f6a');
+    gedung('kota_dealer',360,270,'#e8e0d0','DEALER MOTOR MOBIL','#c06a1d',true,c=>{
+      c.fillStyle='#3c4046';c.beginPath();c.roundRect(36,190,120,40,12);c.fill();
+      c.fillStyle='#c6452e';c.beginPath();c.roundRect(200,190,120,40,12);c.fill()});
+    gedung('kota_stasiun',420,250,'#d0dce8','STASIUN KOTA','#2f5a8a',true);
+    gedung('kota_ruko',340,290,'#f0dcc0','RUKO BISNIS KOTA','#a05a2a',true);
+    gedung('kota_koskota',280,320,'#e4d8c8','KOS KOTA BU ENDAH','#7a6a3a');
+    for(const[k,x,y]of B)sc.add.image(x,y,k).setOrigin(.5,1).setDepth(y);
+    // panggung event plaza + bendera berkibar (sprite animation)
+    flags=[];
+    {const g=sc.add.graphics().setDepth(1780);
+     g.fillStyle(0x8a6a42).fillRect(5900,1700,360,26);g.fillStyle(0xc6452e).fillRect(5900,1620,360,14);
+     g.fillStyle(0x5a4230).fillRect(5910,1634,12,66);g.fillRect(6238,1634,12,66);
+     g.fillStyle(0xfff7e0);const t=sc.add.text(6080,1652,'PLAZA EVENT KOTA',{fontFamily:'Verdana',fontSize:'20px',fontStyle:'bold',color:'#7a2a1d'}).setOrigin(.5).setDepth(1781);void t;
+     for(const fx of[5860,6300]){const fg=sc.add.graphics().setDepth(1782);fg.setData('x',fx);flags.push(fg)}}
+    // bus + kereta bergerak
+    tex(sc,'kota_bus',230,110,c=>{
+      soft(c,115,102,105,9);c.fillStyle='#2f8a6a';c.beginPath();c.roundRect(6,18,218,72,16);c.fill();
+      c.fillStyle='#f4e9c8';c.fillRect(6,58,218,12);
+      for(let x=18;x<200;x+=34){c.fillStyle='#a9dcea';c.fillRect(x,28,27,24);c.fillStyle='#ffffff77';c.fillRect(x+3,28,7,24)}
+      c.fillStyle='#1d1b19';for(const x of[48,182]){c.beginPath();c.arc(x,92,17,0,7);c.fill();c.fillStyle='#8d9298';c.beginPath();c.arc(x,92,7,0,7);c.fill();c.fillStyle='#1d1b19'}
+      c.fillStyle='#fff7e0';c.font='bold 15px Verdana';c.textAlign='center';c.fillText('BUS DESA - KOTA',115,52);
+    });
+    sc.add.image(4380,1010,'kota_bus').setOrigin(.5,1).setDepth(1010);
+    tex(sc,'kota_kereta',520,96,c=>{
+      soft(c,260,88,250,8);c.fillStyle='#2f5a8a';c.beginPath();c.roundRect(4,14,512,58,14);c.fill();
+      c.fillStyle='#e8b63a';c.fillRect(4,52,512,10);
+      for(let x=20;x<490;x+=42){c.fillStyle='#cfeaf5';c.fillRect(x,24,32,22)}
+      c.fillStyle='#1d1b19';for(let x=50;x<500;x+=70){c.beginPath();c.arc(x,80,13,0,7);c.fill()}
+      c.fillStyle='#fff7e0';c.font='bold 16px Verdana';c.textAlign='center';c.fillText('KERETA SUKAMAJU',260,46);
+    });
+    kereta=sc.add.image(CX+600,CY+1592,'kota_kereta').setOrigin(.5,1).setDepth(1992);
+    // pohon kota (alpha cutout), lampu glow malam, lampu lalu lintas, air mancur danau
+    tex(sc,'kota_pohon',90,130,c=>{
+      soft(c,45,122,34,7);c.fillStyle='#6a4a2c';c.fillRect(41,78,8,44);
+      for(let i=0;i<46;i++){const a=Math.random()*6.3,r=Math.random()*36;dab(c,45+Math.cos(a)*r,48+Math.sin(a)*r*.8,11,8,['#3f7a2e','#4f9a3a','#2f6a26'][i%3],.95)}
+    });
+    lamps=[];
+    tex(sc,'kota_glow',150,150,c=>{const g=c.createRadialGradient(75,75,4,75,75,75);g.addColorStop(0,'#ffd27acc');g.addColorStop(1,'#ffd27a00');c.fillStyle=g;c.fillRect(0,0,150,150)});
+    for(let x=CX+120;x<CX+CW-60;x+=320)for(const ly of[CY+540,CY+1055,CY+1210]){
+      sc.add.image(x,ly,'kota_pohon').setOrigin(.5,1).setDepth(ly);
+      const g=sc.add.graphics().setDepth(ly+160);g.lineStyle(5,0x3a3f46);g.lineBetween(x+90,ly+160,x+90,ly+56);g.lineBetween(x+90,ly+56,x+118,ly+56);
+      g.fillStyle(0xffe9a8).fillCircle(x+120,ly+60,7);
+      lamps.push(sc.add.image(x+120,ly+62,'kota_glow').setDepth(5001).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0));
+    }
+    tl=sc.add.graphics().setDepth(1200);
+    fountain=sc.add.graphics().setDepth(1900);
+    // lalu lintas dua jalan raya; macet jam sibuk melambatkan
+    cars=[];
+    const carCols=['#c6452e','#2f5a8a','#e8b63a','#7a4ac0','#3a9a6a','#e8e4da','#2b2b33','#d84a7a'];
+    carCols.forEach((col,i)=>{
+      tex(sc,'kota_car'+i,120,56,c=>{
+        soft(c,60,50,54,6);c.fillStyle=col;c.beginPath();c.roundRect(6,20,108,26,10);c.fill();
+        c.beginPath();c.roundRect(28,4,58,24,9);c.fill();c.fillStyle='#a9dcea';c.fillRect(34,9,20,15);c.fillRect(58,9,20,15);
+        c.fillStyle='#fff2b0';c.fillRect(108,30,7,7);c.fillStyle='#ff5a4d';c.fillRect(5,30,6,7);
+        c.fillStyle='#1d1b19';for(const x of[30,90]){c.beginPath();c.arc(x,46,11,0,7);c.fill();c.fillStyle='#8d9298';c.beginPath();c.arc(x,46,4.5,0,7);c.fill();c.fillStyle='#1d1b19'}
+      });
+      const roadY=i<5?CY:CY+505,lane=i%2;
+      const im=sc.add.image(CX+((i*449)%CW),roadY+(lane?662:612),'kota_car'+i).setOrigin(.5,1).setDepth(roadY+(lane?672:622)).setFlipX(!lane);
+      im.setData('v',(lane?1:-1)*(120+i*18));cars.push(im);
+    });
+    // 30 NPC kota berjalan di jalur masing-masing (skeleton/sprite rig warga)
+    knpcs=[];
+    NPCK.forEach(([name,shirt,pants,,laneY,lo,hi],i)=>{
+      knKey(i,0,0); // 1.30: frame jalan dibuat malas saat NPC terlihat, bukan 390 frame di awal
+      const x=lo+((i*173)%Math.max(60,hi-lo));
+      knpcs.push({img:sc.add.image(x,laneY,`kn${i}00`).setOrigin(.5,.91).setDepth(laneY),x,y:laneY,dir:i%2?1:2,t:Math.random()*9,wait:0,tx:x,i,lo,hi});
+      void name;
+    });
+    night=sc.add.rectangle(CX,CY,CW,CH,0x2c3a6e,0).setOrigin(0).setDepth(4950);
+    rainG=sc.add.graphics().setDepth(4960);
+    solids=[...B.map(([k,x,y])=>{const im=sc.textures.get(k).getSourceImage() as HTMLCanvasElement;
+      return{x:x-im.width/2+6,y:y-im.height*.8,w:im.width-12,h:im.height*.8-6}}),
+      {x:4380-110,y:1010-72,w:220,h:66},{x:5900,y:1630,w:360,h:96}]; // tabrakan penuh semua gedung kota
+    blocked=(x:number,y:number)=>x<CX+16||x>CX+CW-16||y<CY+120||y>CY+CH-8||solids.some(r=>x+13>r.x&&x-13<r.x+r.w&&y>r.y&&y-10<r.y+r.h);
+  };
+  if(u.kota)buildVisual();
   // ---- panel kota ----
   function busPanel(keKota:boolean){
     const h=jam(),buka=h>=6&&h<20;
@@ -461,8 +471,17 @@ export function makeKota(sc:Phaser.Scene,s:Save,say:(t:string)=>void,travel:(keK
     if(near.length>1)return{label:`${near.length} warga kota dekat: pilih`,run:()=>dialog('Pilih warga kota','Mau bicara dengan siapa?',[...near.map(n=>[NPCK[n.i][0],()=>talkKota(n.i)] as [string,()=>void]),['Batal',()=>{}]])};
     if(near.length)return{label:NPCK[near[0].i][0],run:()=>talkKota(near[0].i)};
   }
-  let fxT=0;
+  let fxT=0,farT=0;
   function tick(dt:number,dark:number){
+    if(!built)return;
+    if(!u.kota){ // 1.30: kota tidak digambar/diupdate tiap frame saat pemain di desa
+      if((farT+=dt)<.5)return;dt=farT;farT=0;
+      for(const car of cars){car.x+=car.getData('v')*dt;if(car.x>CX+CW+90)car.x=CX-90;if(car.x<CX-90)car.x=CX+CW+90}
+      kereta.x+=260*dt;if(kereta.x>CX+CW+320)kereta.x=CX-320;
+      for(const n of knpcs){if(n.wait>0)n.wait-=dt;else{const dx=n.tx-n.x;
+        if(Math.abs(dx)<8){n.wait=1.5+Math.random()*3.5;n.tx=n.lo+Math.random()*(n.hi-n.lo)}
+        else{n.x+=Math.sign(dx)*Math.min(64*dt,Math.abs(dx));n.img.setPosition(n.x,n.y)}}}
+      return}
     night.setAlpha(dark*.42);
     const fx=(fxT-=dt)<=0;if(fx)fxT=1/15;
     if(fx)lamps.forEach((l,i)=>l.setAlpha(dark*(.8+Math.sin(sc.time.now/180+i)*.12)));
@@ -496,12 +515,12 @@ export function makeKota(sc:Phaser.Scene,s:Save,say:(t:string)=>void,travel:(keK
     for(const n of knpcs){
       const dp=Math.hypot(n.x-s.x,n.y-s.y);
       if(u.kota&&dp<52){n.dir=Math.abs(s.x-n.x)>Math.abs(s.y-n.y)?(s.x<n.x?1:2):(s.y<n.y?3:0);
-        n.img.setTexture(`kn${n.i}${n.dir}${Math.floor(sc.time.now/2600+n.i)%5===4?BLINK:0}`).setPosition(n.x,n.y).setDepth(n.y);continue}
-      if(n.wait>0){n.wait-=dt;n.img.setTexture(`kn${n.i}0${Math.floor(sc.time.now/2600+n.i)%5===4?BLINK:0}`).setPosition(n.x,n.y).setDepth(n.y);continue}
+        n.img.setTexture(knKey(n.i,n.dir,Math.floor(sc.time.now/2600+n.i)%5===4?BLINK:0)).setPosition(n.x,n.y).setDepth(n.y);continue}
+      if(n.wait>0){n.wait-=dt;if(dp<760)n.img.setTexture(knKey(n.i,0,Math.floor(sc.time.now/2600+n.i)%5===4?BLINK:0)).setPosition(n.x,n.y).setDepth(n.y);continue}
       const dx=n.tx-n.x;
       if(Math.abs(dx)<8){n.wait=1.5+Math.random()*3.5;n.tx=n.lo+Math.random()*(n.hi-n.lo)}
       else{n.dir=dx<0?1:2;n.x+=Math.sign(dx)*Math.min(64*dt,Math.abs(dx));n.t+=dt*8;
-        n.img.setTexture(`kn${n.i}${n.dir}${1+Math.floor(n.t)%WALK}`).setPosition(n.x,n.y).setDepth(n.y)}
+        if(dp<760)n.img.setTexture(knKey(n.i,n.dir,1+Math.floor(n.t)%WALK)).setPosition(n.x,n.y).setDepth(n.y);else n.img.setPosition(n.x,n.y)}
     }
   }
   function mini(m:CanvasRenderingContext2D){
@@ -514,5 +533,5 @@ export function makeKota(sc:Phaser.Scene,s:Save,say:(t:string)=>void,travel:(keK
     m.fillStyle='#fff';m.beginPath();m.arc((s.x-CX)*k,(s.y-CY)*ky,4,0,7);m.fill();m.strokeStyle='#2a190b';m.stroke();
     m.fillStyle='#2a190b';m.font='bold 10px sans-serif';m.textAlign='center';m.fillText('KOTA BESAR',65,12);
   }
-  return{find,tick,mini,blocked,busPanel,hotelPanel};
+  return{find,tick,mini,blocked:(x:number,y:number)=>blocked(x,y),busPanel,hotelPanel,build:buildVisual,built:()=>built};
 }

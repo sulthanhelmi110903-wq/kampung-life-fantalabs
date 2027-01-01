@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import {muatLalu} from './ui';
 import {sheet} from './p3';
 import {items} from './items';
 import {resep,bahan,bisa} from './resep';
@@ -16,7 +17,7 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
   const log=(t:string)=>{s.log=[`H${s.day} ${t}`,...s.log].slice(0,12)};
   const spend=(n:number,why:string)=>{if(s.money<n){say('Uang kurang.');return false}s.money-=n;s.spent+=n;u.modal+=n;log(`${why} -${rp(n)}`);return true};
   const earn=(n:number,why:string)=>{s.money+=n;s.earned+=n;u.pendapatan+=n;log(`${why} +${rp(n)}`)};
-  const redo=()=>{save();sc.scene.restart(s)};
+  const redo=()=>{save();muatLalu('Membangun…',()=>sc.scene.restart(s))};
   const warungAda=()=>q.b.includes('warung');
   const kapasitas=()=>2+u.cabang*2;
   const sinyal=()=>['Tidak ada sinyal','Sinyal lemah 3G','Sinyal kuat 4G','Sinyal penuh 4G+'][u.tower];
@@ -165,9 +166,11 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
   const now=()=>s.day*1440+s.minutes;
   let clock=0;
   function tick(dt:number){
-    lampu.setAlpha(.35+.65*Math.abs(Math.sin(sc.time.now/500)));
-    gelombang.forEach((w,i)=>{const t=((sc.time.now/1600)+i/3)%1;w.setRadius(18+t*70).setAlpha((1-t)*.7)});
-    staf.forEach((im,i)=>im.setY(posStaf(i)[1]+Math.sin(sc.time.now/400+i*1.7)*2));
+    const v=sc.cameras.main.worldView;
+    if(Math.abs(TOWER.x-v.centerX)<v.width&&Math.abs(TOWER.y-v.centerY)<v.height){
+      lampu.setAlpha(.35+.65*Math.abs(Math.sin(sc.time.now/500)));
+      gelombang.forEach((w,i)=>{const t=((sc.time.now/1600)+i/3)%1;w.setRadius(18+t*70).setAlpha((1-t)*.7)})}
+    staf.forEach((im,i)=>{if(Math.abs(im.x-v.centerX)<v.width)im.setY(posStaf(i)[1]+Math.sin(sc.time.now/400+i*1.7)*2)});
     if((clock+=dt)<1)return;clock=0;
     if(!u.gajiHari){u.gajiHari=s.day;u.last=now();u.lastOnline=now();return}
     if(u.gajiHari<s.day){const hari=s.day-u.gajiHari;u.gajiHari=s.day;

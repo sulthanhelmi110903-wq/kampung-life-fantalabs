@@ -44,7 +44,7 @@ export class Game extends Phaser.Scene{
   private night!:Phaser.GameObjects.Rectangle;private lamps:Phaser.GameObjects.Image[]=[];
   private actors:Actor[]=[];private gold:Phaser.GameObjects.Image[]=[];private rain!:Phaser.GameObjects.Particles.ParticleEmitter;private cloud!:Phaser.GameObjects.Rectangle;private weather=0;private weatherT=45;private map!:CanvasRenderingContext2D;private dot=0;
   private mist:Phaser.GameObjects.Image[]=[];private dust!:Phaser.GameObjects.Particles.ParticleEmitter;
-  private folk!:Folk;private u2!:ReturnType<typeof makeU2>;private p3!:ReturnType<typeof makeP3>;private p4!:ReturnType<typeof makeP4>;private p5!:ReturnType<typeof makeP5>;private fx?:ReturnType<typeof makeFx>;private sky!:(dt:number,h:number,w:number)=>number;private statics:Phaser.GameObjects.Image[]=[];private cullT=0;private cullables:{o:Phaser.GameObjects.GameObject&{visible:boolean;setVisible:(v:boolean)=>unknown};x:number;y:number;w:number;h:number}[]=[];private culled=new Set<unknown>();private emitters:Phaser.GameObjects.Particles.ParticleEmitter[]=[];private markT=0;private waterT=0;private d4T=0;private lampOn=false;
+  private folk!:Folk;private u2!:ReturnType<typeof makeU2>;private p3!:ReturnType<typeof makeP3>;private p4!:ReturnType<typeof makeP4>;private p5!:ReturnType<typeof makeP5>;private fx?:ReturnType<typeof makeFx>;private sky!:(dt:number,h:number,w:number)=>number;private statics:Phaser.GameObjects.Image[]=[];private cullT=0;private cullables:{o:Phaser.GameObjects.GameObject&{visible:boolean;type:string;x:number;y:number;getBounds?:()=>Phaser.Geom.Rectangle;setVisible:(v:boolean)=>unknown};x:number;y:number;w:number;h:number;px:number;py:number}[]=[];private culled=new Set<unknown>();private emitters:Phaser.GameObjects.Particles.ParticleEmitter[]=[];private markT=0;private waterT=0;private d4T=0;private lampOn=false;
   private rooms!:ReturnType<typeof makeRooms>;private room?:Room;private rp={x:0,y:0};private fit=()=>{};private guests=new Map<Npc,Phaser.GameObjects.Image>();private guestAt=new Map<Npc,{x:number;y:number;tx:number;ty:number;wait:number;t:number;dir:number}>();private amb?:ReturnType<typeof ambient>;private horizon!:ReturnType<typeof makeHorizon>;private water?:ReturnType<typeof makeWater>;private debug?:()=>void;private hidup!:ReturnType<typeof makeHidup>;private usaha!:ReturnType<typeof makeUsaha>;private usaha2!:ReturnType<typeof makeUsaha2>;private usaha3!:ReturnType<typeof makeUsaha3>;private kota!:ReturnType<typeof makeKota>;private desa2!:ReturnType<typeof makeDesa2>;private mabar!:ReturnType<typeof makeMabar>;private d4?:ReturnType<typeof makeD4>;private feet:Foot[]=[];
   private sitting?:{x:number;y:number};private bangunBtn?:HTMLElement;private miniZoom=1;private sleepDay=0;private sleepGuide=false;private work=0;private dir=0;private t=0;private saveT=0;private birdT=3;private tired=false;private foot=0;private toastT=0;
   private hudText='';private topText='';private cfg=loadSettings();private hud!:HTMLElement;private toast!:HTMLElement;
@@ -66,7 +66,9 @@ export class Game extends Phaser.Scene{
     // tabrakan pohon kecil di zona lahan/usaha ikut dibersihkan
     this.solids=this.solids.filter(o=>!(o.w<=34&&o.h<=24&&clearZones.some(r=>o.x+o.w/2>r.x&&o.x+o.w/2<r.x+r.w&&o.y+o.h/2>r.y&&o.y+o.h/2<r.y+r.h)))
     this.rooms=makeRooms(this);
-    for(let d=0;d<4;d++)for(let f=0;f<=WORK+1;f++){if(this.textures.exists(`p${d}${f}`))this.textures.remove(`p${d}${f}`);tex(this,`p${d}${f}`,96,126,c=>hero(c,d,f,this.s.shirt,this.s.pants,'',this.s.hair),DPR)}
+    // 1.30: frame pemain malas (48 frame tidak dilukis di awal); tampilan berubah = hapus semua
+    for(let d=0;d<4;d++)for(let f=0;f<=WORK+1;f++)if(this.textures.exists(`p${d}${f}`))this.textures.remove(`p${d}${f}`);
+    this.pTex(0,0);this.pTex(1,0);this.pTex(2,0);
     for(const f of[0,1])tex(this,`psit${f}`,96,126,c=>heroSit(c,this.s.shirt,this.s.pants,this.s.hair,f===1),DPR);
     this.statics=this.children.list.filter(o=>o instanceof Phaser.GameObjects.Image) as Phaser.GameObjects.Image[];
     // pohon/semak yang tajuknya menimpa lahan/usaha pemain disembunyikan, walau batangnya di luar zona
@@ -122,6 +124,7 @@ export class Game extends Phaser.Scene{
     this.usaha2=makeUsaha2(this,this.s,t=>this.say(t));this.usaha3=makeUsaha3(this,this.s,t=>this.say(t));
     this.usaha=makeUsaha(this,this.s,t=>this.say(t),[['Kos, kolam & pabrik',()=>this.usaha2.panel()],['Usaha pemancingan',()=>this.usaha3.panel()]]);
     this.kota=makeKota(this,this.s,t=>this.say(t),keKota=>{const s=this.s;s.usaha.kota=keKota?1:0;
+      if(keKota&&!this.kota.built()){this.kota.build();this.collectCullables()}
       if(keKota){s.x=BUS_KOTA.x;s.y=BUS_KOTA.y+40}else{s.x=BUS_DESA.x;s.y=BUS_DESA.y+40}
       this.dir=0;this.p.setPosition(s.x,s.y);this.fit();this.cameras.main.startFollow(this.p,false,1,1).fadeIn(300);
       this.say(keKota?'Sampai di Kota Besar. Mal 2 lantai, bank, kampus, stasiun, dan taman danau menanti.':'Sampai kembali di Desa Sukamaju.');storeSave(s)});
@@ -152,6 +155,8 @@ export class Game extends Phaser.Scene{
     this.collectCullables();
     persist();
   }
+  private pTex(d:number,f:number){const k=`p${d}${f}`;
+    if(!this.textures.exists(k))tex(this,k,96,126,c=>hero(c,d,f,this.s.shirt,this.s.pants,'',this.s.hair),DPR);return k}
   private unstick(o:{x:number;y:number}){
     if(!this.blocked(o.x,o.y))return;
     for(let r=20;r<900;r+=20)for(let a=0;a<6.3;a+=.4){const x=o.x+Math.cos(a)*r,y=o.y+Math.sin(a)*r;if(!this.blocked(x,y)){o.x=x;o.y=y;return}}
@@ -164,17 +169,44 @@ export class Game extends Phaser.Scene{
   private collectCullables(){
     this.cullables=[];this.culled.clear();
     for(const o of this.children.list){
-      const g=o as Phaser.GameObjects.GameObject&{visible:boolean;depth:number;scrollFactorX:number;x:number;y:number;getBounds?:()=>Phaser.Geom.Rectangle;setVisible:(v:boolean)=>unknown};
-      if(o===this.p||g.depth>=4000||g.scrollFactorX!==1)continue;
+      const g=o as Phaser.GameObjects.GameObject&{visible:boolean;depth:number;scrollFactorX:number;x:number;y:number;getBounds?:()=>Phaser.Geom.Rectangle;getData?:(k:string)=>unknown;setVisible:(v:boolean)=>unknown};
+      if(o===this.p||g.depth>=4000||g.scrollFactorX!==1||g.getData?.('nocull'))continue;
       if(!/^(Image|Graphics|Text|Rectangle|Circle|Triangle|Container|Sprite|TileSprite)$/.test(o.type))continue;
-      let b:Phaser.Geom.Rectangle;try{b=g.getBounds!()}catch{continue}
+      if((g as {alpha?:number}).alpha===0){g.setVisible(false);continue} // pohon tersembunyi tidak digambar sama sekali
+      let b:Phaser.Geom.Rectangle|undefined;
+      if(o.type==='Graphics')b=this.graphicsBounds(o as Phaser.GameObjects.Graphics);
+      else try{b=g.getBounds!()}catch{continue}
       if(!b||!b.width||!b.height)continue;
-      this.cullables.push({o:g,x:b.x-70,y:b.y-70,w:b.width+140,h:b.height+140});
+      this.cullables.push({o:g,x:b.x-70,y:b.y-70,w:b.width+140,h:b.height+140,px:g.x,py:g.y});
     }
+  }
+  /** Bounds Graphics dari commandBuffer (getBounds Graphics selalu 0 di Phaser,
+   *  jadi 1.29 semua Graphics lolos culling dan diputar ulang tiap frame). */
+  private graphicsBounds(g:Phaser.GameObjects.Graphics){
+    const buf=(g as unknown as {commandBuffer:number[]}).commandBuffer;
+    if(!buf?.length)return undefined;
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const pt=(x:number,y:number)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)};
+    for(let i=0;i<buf.length;i++){const c=buf[i];
+      if(c===0){pt(buf[i+1]-buf[i+3],buf[i+2]-buf[i+3]);pt(buf[i+1]+buf[i+3],buf[i+2]+buf[i+3]);i+=7}
+      else if(c===3){pt(buf[i+1],buf[i+2]);pt(buf[i+1]+buf[i+3],buf[i+2]+buf[i+4]);i+=4}
+      else if(c===4||c===5){pt(buf[i+1],buf[i+2]);i+=2}
+      else if(c===6)i+=3;else if(c===7)i+=2;
+      else if(c===10||c===11){pt(buf[i+1],buf[i+2]);pt(buf[i+3],buf[i+4]);pt(buf[i+5],buf[i+6]);i+=6}
+      else if(c===16||c===17)i+=2;else if(c===18)i+=1;
+      else if(c===21)i+=5;else if(c===22)i+=6;
+      else if(c===1||c===2||c===8||c===9||c===14||c===15){}
+      else return undefined; // perintah tak dikenal: jangan cull, aman
+    }
+    if(x1<x0)return undefined;
+    return new Phaser.Geom.Rectangle(x0+g.x,y0+g.y,x1-x0,y1-y0);
   }
   private cull(){
     const v=this.cameras.main.worldView;
     for(const c of this.cullables){
+      // objek bergerak (NPC/mobil/hewan): bounds diperbarui dari posisi kini
+      if(c.o.type!=='Graphics'&&c.o.type!=='Text'&&(c.o.x!==c.px||c.o.y!==c.py)){c.px=c.o.x;c.py=c.o.y;
+        try{const b=c.o.getBounds!();
+        if(b?.width){c.x=b.x-70;c.y=b.y-70;c.w=b.width+140;c.h=b.height+140}}catch{/* abaikan */}}
       const on=c.x+c.w>v.x&&c.x<v.right&&c.y+c.h>v.y&&c.y<v.bottom;
       if(on){if(this.culled.delete(c.o))c.o.setVisible(true)}
       else if(c.o.visible){this.culled.add(c.o);c.o.setVisible(false)}
@@ -248,7 +280,7 @@ export class Game extends Phaser.Scene{
       this.dir=Math.abs(a.x)>Math.abs(a.y)?(a.x<0?1:2):(a.y<0?3:0);this.t+=dt*11;
     }else this.t=0;
     s.stamina=Phaser.Math.Clamp(s.stamina+(moving?1:3)*dt,0,100);
-    this.p.setTexture(`p${this.dir}${moving?1+Math.floor(this.t)%WALK:idleFrame(this.time.now,0)}`).setPosition(p.x,p.y).setDepth(p.y).setAngle(0).setVisible(true).setScale(1/DPR);
+    this.p.setTexture(this.pTex(this.dir,moving?1+Math.floor(this.t)%WALK:idleFrame(this.time.now,0))).setPosition(p.x,p.y).setDepth(p.y).setAngle(0).setVisible(true).setScale(1/DPR);
     const who=this.drawGuests(dt),hot=r.hots.find(h=>Math.hypot(h.x-p.x,h.y-p.y)<52),out=Math.hypot(r.exit.x-p.x,r.exit.y-p.y)<44;
     if(isOpen())input.act=false;
     if(input.act){input.act=false;if(out)this.leave();else if(who.length)this.talkNear(who,hot);else if(hot)this.use(hot.act)}
@@ -263,8 +295,8 @@ export class Game extends Phaser.Scene{
   private roomId='';
   private frame(ms:number){
     if(innerHeight>innerWidth){input.x=input.y=0;input.run=false;return}
-    if(!this.ecoAuto&&(this.water||this.d4||this.amb)){this.fpsAcc+=ms;if(++this.fpsN>=90){const avg=this.fpsAcc/this.fpsN;this.fpsAcc=0;this.fpsN=0;
-      if(avg>26){this.ecoAuto=true;this.water=undefined;this.d4=undefined;this.amb=undefined;this.emitters.forEach(e=>e.setVisible(false));this.say('Mode hemat otomatis aktif agar tidak lag.')}}}
+    if(!this.ecoAuto&&(this.water||this.d4||this.amb)){this.fpsAcc+=ms;if(++this.fpsN>=45){const avg=this.fpsAcc/this.fpsN;this.fpsAcc=0;this.fpsN=0;
+      if(avg>24){this.ecoAuto=true;document.body.classList.add('eco-auto');this.water=undefined;this.d4=undefined;this.amb=undefined;this.emitters.forEach(e=>e.setVisible(false));this.say('Mode hemat otomatis aktif agar tidak lag.')}}}
     const dt=Math.min(ms,50)/1000,gm=dt*.4,s=this.s;
     if(this.sitting&&input.act&&!isOpen()){input.act=false;this.stand()}
     const a=isOpen()||this.sitting?{x:0,y:0,run:false}:axis(),moving=Math.hypot(a.x,a.y)>.15;
@@ -318,7 +350,7 @@ export class Game extends Phaser.Scene{
         this.dir=Math.abs(a.x)>Math.abs(a.y)?(a.x<0?1:2):(a.y<0?3:0);this.t+=dt*(run?18:11)}else this.t=0;
       s.stamina=Phaser.Math.Clamp(s.stamina+(run?-10:moving?1:3)*dt,0,100);
       const f=moving?1+Math.floor(this.t)%WALK:idleFrame(this.time.now,0);
-      this.p.setTexture(`p${this.dir}${f}`).setPosition(s.x,s.y).setDepth(s.y).setAngle(run?a.x*5:0).setScale(1/DPR);
+      this.p.setTexture(this.pTex(this.dir,f)).setPosition(s.x,s.y).setDepth(s.y).setAngle(run?a.x*5:0).setScale(1/DPR);
       const spot=isOpen()?undefined:this.kota.find(s.x,s.y);
       if(input.act&&spot){input.act=false;spot.run()}
       if((this.toastT-=dt)<0)this.toast.textContent=spot?`${spot.label}: tekan Aksi / E`:'';
@@ -334,9 +366,9 @@ export class Game extends Phaser.Scene{
     s.stamina=Phaser.Math.Clamp(s.stamina+(run?(s.buff.k==='kuat'&&s.day*1440+s.minutes<s.buff.end?-5:-10):moving?1:3)*dt,0,100);
     const f=moving?1+Math.floor(this.t)%WALK:idleFrame(this.time.now,0);
     if(!ride&&moving&&f!==this.foot&&(f===3||f===7)){if(this.cfg.sound)step(s.y>980&&s.y<1860);if(this.cfg.particles)this.dust.emitParticleAt(s.x,s.y-2)}this.foot=f;
-    this.p.setTexture(`p${this.dir}${f}`).setPosition(s.x,s.y).setDepth(s.y).setAngle(run?a.x*5:0)
+    this.p.setTexture(this.pTex(this.dir,f)).setPosition(s.x,s.y).setDepth(s.y).setAngle(run?a.x*5:0)
       .setScale(1/DPR,(moving?1:1+Math.sin(this.time.now/450)*.012)/DPR);
-    if((this.work-=dt)>0&&s.p5.ride<0)this.p.setTexture(`p${this.dir}${WORK+(Math.floor(this.time.now/140)&1)}`);
+    if((this.work-=dt)>0&&s.p5.ride<0)this.p.setTexture(this.pTex(this.dir,WORK+(Math.floor(this.time.now/140)&1)));
     this.p5.draw(dt,moving,a.x,this.p,this.dust);
     if((this.cullT-=dt)<0){this.cullT=.12;this.cull()}
     if(dark>.02){this.lampOn=true;this.lamps.forEach(l=>{if(l.visible)l.setAlpha(dark*(.85+Math.sin(this.time.now/170+l.x)*.08))})}else if(this.lampOn){this.lampOn=false;this.lamps.forEach(l=>l.setAlpha(0))}
@@ -384,7 +416,7 @@ export class Game extends Phaser.Scene{
         m.fillStyle='#2a190b';m.fillText(tg.ch,cx,cy+.5);
         if(off){const a=Math.atan2(ry-65,rx-65);m.fillStyle=tg.col;m.beginPath();m.moveTo(cx+Math.cos(a)*11,cy+Math.sin(a)*11);m.lineTo(cx+Math.cos(a+2.5)*7,cy+Math.sin(a+2.5)*7);m.lineTo(cx+Math.cos(a-2.5)*7,cy+Math.sin(a-2.5)*7);m.fill()}}
       m.fillStyle='#fff';m.beginPath();m.arc(65,65,4,0,7);m.fill();m.strokeStyle='#2a190b';m.stroke()}}
-    if((this.saveT+=dt)>4){this.saveT=0;storeSave(s)}
+    if((this.saveT+=dt)>8){this.saveT=0;storeSave(s)}
   }
   private say(t:string){if(this.fx?.event(t))this.work=.7;this.toast.textContent=t;this.toastT=3}
   private spawn(){
@@ -408,7 +440,7 @@ export class Game extends Phaser.Scene{
           g.fillStyle(col).fillCircle(nd.x+cx,nd.y+cy,r);
         g.fillStyle(nd.color);for(const[fx,fy]of[[-26,-64],[14,-78],[28,-58],[-4,-48],[6,-92]])g.fillCircle(nd.x+fx,nd.y+fy,5);
         g.fillStyle(0xffffff,.8);for(const[fx,fy]of[[-28,-66],[12,-80],[26,-60]])g.fillCircle(nd.x+fx,nd.y+fy,1.6)}}
-    for(let i=0;i<5;i++)this.gold.push(this.add.image(640+i*60,1130,'gold').setDepth(1100).setVisible(this.s.quest===1&&i>=this.s.padi));
+    for(let i=0;i<5;i++)this.gold.push(this.add.image(640+i*60,1130,'gold').setDepth(1100).setData('nocull',1).setVisible(this.s.quest===1&&i>=this.s.padi));
   }
   private life(dt:number){
     const s=this.s;

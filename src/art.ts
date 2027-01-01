@@ -6,6 +6,10 @@ export const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 export const reseed=()=>{seed=7};
 /** k>1: tekstur digambar lebih rapat; gambar yang memakainya harus setScale(1/k). */
 export function tex(sc:Phaser.Scene,key:string,w:number,h:number,paint:(c:C)=>void,k=1){
+  // 1.30 anti-stuck: tekstur statis dipakai ulang antar-restart scene (beli lahan/
+  // bangun/Lanjutkan tidak melukis ulang ratusan tekstur). Yang dinamis (nama,
+  // warna cat, penghuni, merek, pose duduk, rumah mabar) selalu dilukis ulang.
+  if(sc.textures.exists(key)&&!/^(myhouse|mywarung|kos|pabrik|psit|mabarhouse_)/.test(key))return;
   if(sc.textures.exists(key))sc.textures.remove(key);
   const t=sc.textures.createCanvas(key,Math.ceil(w*k),Math.ceil(h*k))!;t.context.save();t.context.scale(k,k);paint(t.context);t.context.restore();
   // Lapisan material global (skil fantagame texture+normal semu+AO): butiran halus,
@@ -16,7 +20,7 @@ export function tex(sc:Phaser.Scene,key:string,w:number,h:number,paint:(c:C)=>vo
     let sd=key.length*7919+W*31+H;const rr=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
     const n=Math.min(2600,Math.max(60,W*H/260));
     for(let i=0;i<n;i++){c.globalAlpha=.05+rr()*.1;c.fillStyle=rr()>.5?'#fff3d6':'#1a0e2e';
-      c.beginPath();c.ellipse(rr()*W,rr()*H,.7+rr()*2.6,.5+rr()*1.6,rr()*3,0,7);c.fill()}
+      c.fillRect(rr()*W,rr()*H,1+rr()*4,1+rr()*2.4)} // butiran rect: jauh lebih murah dari elips
     c.globalAlpha=1;const g=c.createLinearGradient(0,0,W,H);
     g.addColorStop(0,'rgba(255,226,160,.14)');g.addColorStop(.45,'rgba(255,226,160,0)');
     g.addColorStop(.62,'rgba(26,16,52,0)');g.addColorStop(1,'rgba(26,16,52,.17)');
@@ -172,9 +176,10 @@ export function lit(c:C,strength=1){
   c.globalCompositeOperation='source-atop';
   const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,`rgba(255,226,160,${.3*strength})`);g.addColorStop(.45,'rgba(255,226,160,0)');g.addColorStop(.6,'rgba(30,22,70,0)');g.addColorStop(1,`rgba(30,22,70,${.34*strength})`);
   c.fillStyle=g;c.fillRect(0,0,w,h);
-  const rim=document.createElement('canvas');rim.width=w;rim.height=h;const r=rim.getContext('2d')!,k=Math.max(1,Math.round(w/70));
-  r.drawImage(cv,0,0);r.globalCompositeOperation='source-in';r.fillStyle='#fff0c8';r.fillRect(0,0,w,h);r.globalCompositeOperation='destination-out';r.drawImage(cv,k,k);
-  c.globalAlpha=.5*strength;c.drawImage(rim,0,0);
+  if(w*h>=26000){ // rim hanya objek besar; frame karakter kecil tidak perlu 3x drawImage
+    const rim=document.createElement('canvas');rim.width=w;rim.height=h;const r=rim.getContext('2d')!,k=Math.max(1,Math.round(w/70));
+    r.drawImage(cv,0,0);r.globalCompositeOperation='source-in';r.fillStyle='#fff0c8';r.fillRect(0,0,w,h);r.globalCompositeOperation='destination-out';r.drawImage(cv,k,k);
+    c.globalAlpha=.5*strength;c.drawImage(rim,0,0)}
   c.restore();
 }
 /** Jumlah frame karakter: 0 diam, 1-8 jalan, 9 kedip, 10-11 kerja. */

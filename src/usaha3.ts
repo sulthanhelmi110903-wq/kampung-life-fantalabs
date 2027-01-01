@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import {muatLalu} from './ui';
 import {sheet} from './p3';
 import {items} from './items';
 import {Save,storeSave} from './save';
@@ -15,7 +16,7 @@ export function makeUsaha3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   const log=(t:string)=>{s.log=[`H${s.day} ${t}`,...s.log].slice(0,12)};
   const spend=(n:number,why:string)=>{if(s.money<n){say('Uang kurang.');return false}s.money-=n;s.spent+=n;u.pmcModal+=n;log(`${why} -${rp(n)}`);return true};
   const earn=(n:number,why:string)=>{s.money+=n;s.earned+=n;u.pmcPendapatan+=n;log(`${why} +${rp(n)}`)};
-  const redo=()=>{save();sc.scene.restart(s)};
+  const redo=()=>{save();muatLalu('Membangun…',()=>sc.scene.restart(s))};
   const tiket=()=>20000+(u.pmc>1?10000:0)+FAS.reduce((a,[k,,,naik])=>a+(u[k]?naik:0),0);
   const papan=(x:number,y:number,t:string)=>sc.add.text(x,y,t,{fontFamily:'Verdana',fontSize:'13px',color:'#ffedb8',backgroundColor:'#5b381c',padding:{x:6,y:3},align:'center'}).setOrigin(.5).setDepth(y+40);
   // ---- visual loket + gerbang + fasilitas ----
@@ -62,7 +63,7 @@ export function makeUsaha3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     c.fillStyle='#2a190b';c.beginPath();c.arc(27,20,1.8,0,7);c.arc(37,20,1.8,0,7);c.fill();
   });
   const tamu:Phaser.GameObjects.Image[]=[],jaga:Phaser.GameObjects.Image[]=[];
-  SPOT.forEach(([x,y],i)=>tamu.push(sc.add.image(x,y,'pmc-tamu'+i).setOrigin(.5,.95).setDepth(y).setVisible(false)));
+  SPOT.forEach(([x,y],i)=>tamu.push(sc.add.image(x,y,'pmc-tamu'+i).setOrigin(.5,.95).setDepth(y).setData('nocull',1).setVisible(false)));
   for(let i=0;i<u.pmcKaryawan;i++)jaga.push(sc.add.image(PMC.x-120+i*90,PMC.y+64,'pmc-jaga').setOrigin(.5,.95).setDepth(PMC.y+66));
   const garis=sc.add.graphics().setDepth(1900);
   const aktifTamu=()=>{const h=s.minutes/60;if(!u.pmc||u.pmcStok<=0||h<6||h>=20)return 0;
@@ -115,16 +116,16 @@ export function makeUsaha3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   const now=()=>s.day*1440+s.minutes;
   let clock=0;
   function tick(dt:number){
-    const n=aktifTamu();
+    const n=aktifTamu(),v=sc.cameras.main.worldView,near=Math.abs(PMC.x-v.centerX)<v.width+200&&Math.abs(PMC.y-v.centerY)<v.height+200;
     garis.clear();
-    tamu.forEach((im,i)=>{const[x,y,arah]=SPOT[i];im.setVisible(i<n);if(i>=n)return;
+    tamu.forEach((im,i)=>{const[x,y,arah]=SPOT[i];im.setVisible(i<n);if(i>=n||!near)return;
       const goyang=Math.sin(sc.time.now/500+i*1.9)*2;im.setY(y+goyang*.4);
       const ujungX=x+arah*46,ujungY=y-44+goyang,airX=x+arah*86,airY=y-14+Math.sin(sc.time.now/700+i)*2;
       garis.lineStyle(3,0x3a2a16).lineBetween(x+arah*10,y-34,ujungX,ujungY);
       garis.lineStyle(1.5,0xe8f4f8,.85).lineBetween(ujungX,ujungY,airX,airY);
       garis.fillStyle(0xc6452e).fillCircle(airX,airY,3.5);
       garis.lineStyle(1.5,0xffffff,.4).strokeCircle(airX,airY,7+Math.sin(sc.time.now/600+i)*2.5)});
-    jaga.forEach((im,i)=>im.setY(PMC.y+64+Math.sin(sc.time.now/450+i*2)*2));
+    if(near)jaga.forEach((im,i)=>im.setY(PMC.y+64+Math.sin(sc.time.now/450+i*2)*2));
     if((clock+=dt)<1)return;clock=0;
     if(!u.pmc)return;
     if(!u.pmcHari){u.pmcHari=s.day;u.pmcLast=now();return}

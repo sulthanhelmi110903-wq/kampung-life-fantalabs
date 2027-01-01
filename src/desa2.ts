@@ -222,9 +222,10 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   const fx=sc.add.graphics().setDepth(3300);
   interface DN{img:Phaser.GameObjects.Image;x:number;y:number;dir:number;t:number;wait:number;tx:number;i:number;lo:number;hi:number}
   const dnpcs:DN[]=[];
+  const dnKey=(i:number,d:number,f:number)=>{const k=`dn${i}${d}${f}`;
+    if(!sc.textures.exists(k))tex(sc,k,96,126,c=>hero(c,d,f,NPCD[i][1],NPCD[i][2],'',i%4));return k};
   NPCD.forEach(([name,shirt,pants,,laneY,lo,hi],i)=>{
-    for(let d=0;d<4;d++)for(let f=0;f<=WALK;f++)tex(sc,`dn${i}${d}${f}`,96,126,c=>hero(c,d,f,shirt,pants,'',i%4));
-    tex(sc,`dn${i}0${BLINK}`,96,126,c=>hero(c,0,BLINK,shirt,pants,'',i%4));
+    dnKey(i,0,0); // 1.30: frame jalan malas
     const x=lo+((i*149)%Math.max(60,hi-lo));
     dnpcs.push({img:sc.add.image(x,laneY,`dn${i}00`).setOrigin(.5,.91).setDepth(laneY),x,y:laneY,dir:i%2?1:2,t:Math.random()*9,wait:0,tx:x,i,lo,hi});
     void name;
@@ -425,7 +426,8 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   let fxT=0;
   function tick(dt:number){
     const t=sc.time.now;
-    if((fxT-=dt)<=0){fxT=1/15;fx.clear();
+    const v=sc.cameras.main.worldView,fxOn=!u.kota&&[[3246,2990],[3210,444],[2320,450],[380,2100],[2880,630]].some(([x,y])=>Math.abs(x-v.centerX)<v.width&&Math.abs(y-v.centerY)<v.height);
+    if((fxT-=dt)<=0){fxT=1/15;fx.clear();if(fxOn){
     // ombak pantai bergerak
     for(let i=0;i<16;i++){const y=2990+i*20+Math.sin(t/500+i)*6;
       fx.fillStyle(0xffffff,.65).fillEllipse(3246+Math.sin(t/700+i*1.7)*10,y,44,7)}
@@ -440,16 +442,16 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     for(let i=0;i<7;i++){const x=220+i*46,w=Math.sin(t/180+i)*5;
       fx.fillStyle([0xe8b63a,0x3ac05a,0xd84a7a][i%3]).fillTriangle(x-20,2100,x+6,2100,x-7,2124+w)}
     if(Math.floor(t/600)%2===0){fx.fillStyle(0xffd27a,.9).fillCircle(2812,630,7).fillCircle(2948,630,7)}
-    }
+    }}
     for(const n of dnpcs){
       const dp=Math.hypot(n.x-s.x,n.y-s.y);
       if(!u.kota&&dp<52){n.dir=Math.abs(s.x-n.x)>Math.abs(s.y-n.y)?(s.x<n.x?1:2):(s.y<n.y?3:0);
-        n.img.setTexture(`dn${n.i}${n.dir}${Math.floor(t/2600+n.i)%5===4?BLINK:0}`).setPosition(n.x,n.y).setDepth(n.y);continue}
-      if(n.wait>0){n.wait-=dt;n.img.setTexture(`dn${n.i}0${Math.floor(t/2600+n.i)%5===4?BLINK:0}`).setPosition(n.x,n.y).setDepth(n.y);continue}
+        n.img.setTexture(dnKey(n.i,n.dir,Math.floor(t/2600+n.i)%5===4?BLINK:0)).setPosition(n.x,n.y).setDepth(n.y);continue}
+      if(n.wait>0){n.wait-=dt;if(dp<760)n.img.setTexture(dnKey(n.i,0,Math.floor(t/2600+n.i)%5===4?BLINK:0)).setPosition(n.x,n.y).setDepth(n.y);continue}
       const dx=n.tx-n.x;
       if(Math.abs(dx)<8){n.wait=1.5+Math.random()*3.5;n.tx=n.lo+Math.random()*(n.hi-n.lo)}
       else{n.dir=dx<0?1:2;n.x+=Math.sign(dx)*Math.min(60*dt,Math.abs(dx));n.t+=dt*8;
-        n.img.setTexture(`dn${n.i}${n.dir}${1+Math.floor(n.t)%WALK}`).setPosition(n.x,n.y).setDepth(n.y)}
+        if(dp<760)n.img.setTexture(dnKey(n.i,n.dir,1+Math.floor(n.t)%WALK)).setPosition(n.x,n.y).setDepth(n.y);else n.img.setPosition(n.x,n.y)}
     }
   }
   return{find,tick};

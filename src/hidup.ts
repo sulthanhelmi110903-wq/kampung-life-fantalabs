@@ -18,10 +18,10 @@ export function drawWell(s:Save){ // kemarau: sumur terbatas 3 kali per hari
   h.wells++;s.water=Math.min(100,s.water+40);return `Air sumur menipis: sisa timba ${3-h.wells}.`;
 }
 export function makeHidup(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,me:Phaser.GameObjects.Image,lamps:Phaser.GameObjects.Image[],crow:()=>void){
-  const h=s.hidup,g=sc.add.graphics().setDepth(4978),flood=sc.add.graphics().setDepth(1);
+  const h=s.hidup,g=sc.add.graphics().setDepth(4978),flood=sc.add.graphics().setDepth(1).setData('nocull',1);
   for(let y=0;y<3600;y+=30)if((y<810||y>960)&&(y<2860||y>3010))flood.fillStyle(0x9a6b35,.88).fillRect(riverX(y+15)-145,y,290,31);
   flood.setVisible(false);
-  const foam=sc.add.graphics().setDepth(1),alarm=document.createElement('div');alarm.id='banjir';alarm.textContent='AWAS BANJIR! Jauhi tepi sungai';alarm.hidden=true;document.getElementById('ui')!.append(alarm);sc.events.once('shutdown',()=>alarm.remove());
+  const foam=sc.add.graphics().setDepth(1).setData('nocull',1),alarm=document.createElement('div');alarm.id='banjir';alarm.textContent='AWAS BANJIR! Jauhi tepi sungai';alarm.hidden=true;document.getElementById('ui')!.append(alarm);sc.events.once('shutdown',()=>alarm.remove());
   const dry=(y:number)=>(y>=800&&y<=970)||(y>=2850&&y<=3020);
   function drawFlood(){
     const v=sc.cameras.main.worldView,t=sc.time.now/1000;foam.clear();
@@ -57,15 +57,15 @@ export function makeHidup(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,
     // satu sumber data: anak dari u3, peliharaan dari u4 (save lama digabung)
     const k1=(s as Save&{u3?:{kids?:{name:string;born:number}[]}}).u3?.kids?.[0];if(k1){h.child=k1.name;h.born=k1.born}
     const u=u4of(s);if(h.pet&&!u.pet)u.pet={k:h.pet,x:s.x-40,y:s.y,love:0,fed:0,hug:0};if(u.pet)h.pet=u.pet.k;
-    lamps.forEach((l,i)=>l.setAlpha(Phaser.Math.Clamp((dark-.15-(i%6)*.1)*4,0,1)));
+    if(Math.abs(dark-(sc.data.get('lampDark')??-1))>.01){sc.data.set('lampDark',dark);lamps.forEach((l,i)=>l.setAlpha(Phaser.Math.Clamp((dark-.15-(i%6)*.1)*4,0,1)))}
     if(hour>=5&&hour<7&&h.cock!==s.day){h.cock=s.day;crow()}
-    g.clear();
+    if(weather===2||sc.data.get('payungOn')){g.clear();sc.data.set('payungOn',weather===2)}
     const payung=(s.inv.payung??0)>0&&!!s.payungPakai;
     // tanpa payung, hujan menguras stamina (berhenti di 20)
     if(weather===2&&!indoor&&!payung&&s.stamina>20)s.stamina=Math.max(20,s.stamina-4*dt);
     if(weather===2&&!indoor)for(const o of[...(payung?[me]:[]),...folk.list.flatMap(n=>n.img?.visible?[n.img]:[])]){const x=o.x,y=o.y-62;g.setDepth(4978).fillStyle(0xc62f2f).slice(x,y,22,Math.PI,0).fillPath();g.lineStyle(2,0x4b2f19).lineBetween(x,y,x,y+24)}
     floodT=weather===2&&rainy(s.day)?floodT+dt:Math.max(0,floodT-dt*2);
-    const wet=floodT>15;flood.setVisible(wet&&!indoor);foam.setVisible(wet&&!indoor);alarm.hidden=!wet||!!indoor;if(wet&&!indoor)drawFlood();
+    const wet=floodT>15;flood.setVisible(wet&&!indoor);foam.setVisible(wet&&!indoor);alarm.hidden=!wet||!!indoor;if(wet&&!indoor&&(sc.data.get('floodT')??0)<sc.time.now){sc.data.set('floodT',sc.time.now+66);drawFlood()}
     if((warnT-=dt)<0&&wet&&!indoor&&Math.abs(s.x-riverX(s.y))<150){warnT=8;s.stamina=Math.max(0,s.stamina-8);say('Sungai banjir! Menjauh dari tepi.')}
     const home=indoor==='rumah';
     kid.setVisible(!!h.child&&age()>=7&&(home&&(hour<7||hour>=13)||indoor==='sekolah'&&hour>=7&&hour<13));

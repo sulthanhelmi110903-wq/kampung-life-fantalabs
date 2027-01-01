@@ -53,8 +53,11 @@ export function buildWorld(sc:Phaser.Scene){
   reseed();
   const solids:Rect[]=[];
   for(let y=0;y<H;y+=40)if((y+40<=840||y>=960)&&(y+40<=2890||y>=3010)&&(y+40<=3560||y>=3740))solids.push({x:riverX(y+20)-100,y,w:200,h:40});
-  const full=document.createElement('canvas');full.width=W;full.height=H;const g=full.getContext('2d')!;
-  paintGround(g,W,H,riverX,keep);enrich(g,W,H,riverX);paintAreas(g,riverX);
+  // 1.30: tanah 3800x3750 hanya dilukis sekali; restart berikutnya memakai ubin
+  // tekstur yang sudah ada (bayangan alas sudah terpanggang di dalamnya).
+  const cached=sc.textures.exists('g0_0');
+  const full=document.createElement('canvas');full.width=cached?1:W;full.height=cached?1:H;const g=full.getContext('2d')!;
+  if(!cached){paintGround(g,W,H,riverX,keep);enrich(g,W,H,riverX);paintAreas(g,riverX)}
   solids.push({x:2680,y:1110,w:270,h:620},{x:3050,y:1110,w:270,h:620},{x:2950,y:1440,w:100,h:290});
   const put=(key:string,x:number,y:number,sw:number,sh:number)=>{
     cast(g,x,y,sw,sh);
@@ -110,7 +113,7 @@ export function buildWorld(sc:Phaser.Scene){
   const edge:[string,number,number][]=[['bamboo',40,210],['bamboo',980,130],['bamboo',1560,140],['palm',700,190],['palm',1850,330],['palm',40,900]];
   for(let x=60;x<2600;x+=190)if(Math.abs(x-riverX(130))>190)edge.push(['tree',x,120+rnd()*40]);
   for(const[k,x,y]of edge){cast(g,x,y,y<200?20:34,y<200?8:16);sc.add.image(x,y,k).setOrigin(.5,.94).setDepth(y).setScale((y<200?.5:1)/DPR);solids.push({x:x-12,y:y-16,w:24,h:16})}
-  dress(g,W,H,riverX,keep);
+  if(!cached)dress(g,W,H,riverX,keep);
   bakePond(g,sc);
   tex(sc,'ground',W/4,H/4,c=>c.drawImage(full,0,0,W/4,H/4));
   for(let y=0;y<H;y+=512)for(let x=0;x<W;x+=512){tex(sc,`g${x}_${y}`,Math.min(512,W-x),Math.min(512,H-y),c=>c.drawImage(full,-x,-y));sc.add.image(x,y,`g${x}_${y}`).setOrigin(0).setDepth(-10)}

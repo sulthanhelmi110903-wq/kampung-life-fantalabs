@@ -37,7 +37,7 @@ export function makeU4(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   const mk=(id:string)=>{const b=document.createElement('button');b.className='btn';b.id=id;b.hidden=true;ui.append(b);return b};
   const evb=mk('evb'),petb=mk('petb');
   for(const k of['ayam','kucing','anjing'])tex(sc,'u4'+k,96,80,c=>animal(c,k,0),DPR);
-  const hen=sc.add.image(0,0,'u4ayam').setOrigin(.5,.9).setScale(1/DPR).setVisible(false);
+  const hen=sc.add.image(0,0,'u4ayam').setOrigin(.5,.9).setScale(1/DPR).setData('nocull',1).setVisible(false);
   let img:Phaser.GameObjects.Image|undefined;
   const near=(x:number,y:number,r=90)=>Math.hypot(s.x-x,s.y-y)<r;
   const finish=(rep:number,pay:number)=>{const e=events[s.day%4];u.done=true;s.money+=pay;s.earned+=pay;addRep(s,rep,e.n,say);say(`${e.n} selesai. Rp${pay.toLocaleString('id-ID')}, reputasi +${rep}.`);storeSave(s)};

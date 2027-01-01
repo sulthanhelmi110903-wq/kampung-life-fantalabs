@@ -1,4 +1,14 @@
 export const faces:Record<string,string>={};
+/** Overlay memuat langsung tampil + beri browser satu frame sebelum kerja berat
+ *  (masuk game / bangun sesuatu), jadi sentuhan terasa langsung merespons. */
+export function muatLalu(label:string,fn:()=>void){
+  document.getElementById('muat')?.remove();
+  const d=document.createElement('div');d.id='muat';
+  d.innerHTML=`<div class="muat-kotak"><div class="muat-putar"></div><b>${label}</b><small>Sebentar ya…</small></div>`;
+  document.body.append(d);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{try{fn()}finally{
+    requestAnimationFrame(()=>d.remove())}}));
+}
 export function dialog(who:string,text:string,choices:[string,()=>void][]){
   close();const d=document.createElement('div');d.className='panel'+(faces[who]?'':' tanpa-potret')+(who.startsWith('Pilih warga')?' pilih-warga':'');d.id='dlg';
   d.innerHTML=`${faces[who]?`<img class="portrait" alt="" src="${faces[who]}">`:''}<h3>${who}</h3><p>${text}</p>`;

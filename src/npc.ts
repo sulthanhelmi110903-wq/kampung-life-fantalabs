@@ -110,7 +110,7 @@ export class Folk{
       if(!seen){n.img?.setVisible(false);continue}
       const key=this.key(n,dir,f);if(f===0)this.key(n,dir,BLINK);
       n.img??=this.sc.add.image(n.x,n.y,key).setOrigin(.5,.9);
-      n.img.setTexture(key).setScale(this.scale(n),this.scale(n)*(f===0?1+Math.sin(this.sc.time.now/520+n.i)*.012:1)).setPosition(n.x,n.y).setDepth(n.y).setVisible(true);
+      if(n.img.texture.key!==key)n.img.setTexture(key);n.img.setScale(this.scale(n),this.scale(n)*(f===0?1+Math.sin(this.sc.time.now/520+n.i)*.012:1)).setPosition(n.x,n.y);if(n.img.depth!==n.y)n.img.setDepth(n.y);n.img.setVisible(true);
     }
   }
   visible(n:Npc){return !!n.img?.visible}

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import {muatLalu} from './ui';
 import {sheet} from './p3';
 import {items} from './items';
 import {Save,storeSave} from './save';
@@ -17,7 +18,7 @@ export function makeUsaha2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   const log=(t:string)=>{s.log=[`H${s.day} ${t}`,...s.log].slice(0,12)};
   const spend=(n:number,why:string)=>{if(s.money<n){say('Uang kurang.');return false}s.money-=n;s.spent+=n;u.modal2+=n;log(`${why} -${rp(n)}`);return true};
   const earn=(n:number,why:string)=>{s.money+=n;s.earned+=n;u.pendapatan2+=n;log(`${why} +${rp(n)}`)};
-  const redo=()=>{save();sc.scene.restart(s)};
+  const redo=()=>{save();muatLalu('Membangun…',()=>sc.scene.restart(s))};
   const papan=(x:number,y:number,t:string)=>sc.add.text(x,y,t,{fontFamily:'Verdana',fontSize:'13px',color:'#ffedb8',backgroundColor:'#5b381c',padding:{x:6,y:3},align:'center'}).setOrigin(.5).setDepth(y+40);
   // ---- visual kos: bangunan 2 lantai, jendela menyala sesuai penghuni ----
   const drawKos=()=>tex(sc,'kos',300,250,c=>{
@@ -169,9 +170,11 @@ export function makeUsaha2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   // ---- harian: sewa, penghuni, pertumbuhan ikan ----
   let clock=0;
   function tick(dt:number){
-    ikanArt.forEach((im,i)=>{const t=sc.time.now/1400+i*1.3;im.setPosition(KOLAM.x+Math.cos(t)*(46+i*4),KOLAM.y+Math.sin(t*1.7)*(20+i*2)).setFlipX(Math.sin(t)>0)});
-    gelembung.forEach((b,i)=>{const t=((sc.time.now/1100)+i/5)%1;b.setPosition(KOLAM.x-40+i*20+Math.sin(t*9+i)*4,KOLAM.y+22-t*44).setRadius(2.5+t*3.5).setAlpha(.8*(1-t))});
-    asap.forEach((a,i)=>{const t=((sc.time.now/2600)+i/3)%1;a.setPosition(PABRIK.x+96+t*26,PABRIK.y-196-t*64).setRadius(8+t*16).setAlpha(.5*(1-t))});
+    const v=sc.cameras.main.worldView,near=(x:number,y:number)=>Math.abs(x-v.centerX)<v.width&&Math.abs(y-v.centerY)<v.height;
+    if(near(KOLAM.x,KOLAM.y)){
+      ikanArt.forEach((im,i)=>{const t=sc.time.now/1400+i*1.3;im.setPosition(KOLAM.x+Math.cos(t)*(46+i*4),KOLAM.y+Math.sin(t*1.7)*(20+i*2)).setFlipX(Math.sin(t)>0)});
+      gelembung.forEach((b,i)=>{const t=((sc.time.now/1100)+i/5)%1;b.setPosition(KOLAM.x-40+i*20+Math.sin(t*9+i)*4,KOLAM.y+22-t*44).setRadius(2.5+t*3.5).setAlpha(.8*(1-t))})}
+    if(near(PABRIK.x,PABRIK.y))asap.forEach((a,i)=>{const t=((sc.time.now/2600)+i/3)%1;a.setPosition(PABRIK.x+96+t*26,PABRIK.y-196-t*64).setRadius(8+t*16).setAlpha(.5*(1-t))});
     if((clock+=dt)<1)return;clock=0;
     if(!u.hari2){u.hari2=s.day;return}
     if(s.day-u.hari2>60)u.hari2=s.day-60;

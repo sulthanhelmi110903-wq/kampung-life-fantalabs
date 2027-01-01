@@ -79,7 +79,7 @@ export function makeP3(sc:Phaser.Scene,s:Save,say:(t:string)=>void,board:()=>voi
   // tanaman hias yang menutupi petak disembunyikan (alpha, agar tidak dinyalakan lagi oleh culling)
   for(const o of sc.children.list){if(!(o instanceof Phaser.GameObjects.Image)||o.depth<=10||/^(lahan|soil|p\d|kid)/.test(o.texture.key))continue;const b=o.getBounds();
     if(pos.some(([x,y])=>b.right>x-30&&b.x<x+30&&b.bottom>y-20&&b.y<y+28&&o.y>y-35))o.setAlpha(0)}
-  const soil=pos.map(([x,y])=>sc.add.image(x,y,'soil0').setDepth(1)),plant=pos.map(([x,y])=>sc.add.image(x,y+32,'padi0').setOrigin(.5,1).setDepth(y+10));
+  const soil=pos.map(([x,y])=>sc.add.image(x,y,'soil0').setDepth(1)),plant=pos.map(([x,y])=>sc.add.image(x,y+32,'padi0').setOrigin(.5,1).setDepth(y+10).setData('nocull',1));
   const stage=(i:number)=>{const p=s.plots[i];return p.c?Math.min(3,Math.floor(p.g/crops[p.c][0]*3)):0};
   const draw=()=>s.plots.forEach((p,i)=>{soil[i].setTexture(`soil${p.t?(p.w>0?2:1):0}`);plant[i].setVisible(!!p.c);if(p.c)plant[i].setTexture(p.c+stage(i))});
   draw();

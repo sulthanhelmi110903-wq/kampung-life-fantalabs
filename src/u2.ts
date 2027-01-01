@@ -23,7 +23,7 @@ const story:[string,(s:Save)=>boolean][]=[
 export function makeU2(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void){
   const u=s.u2,save=()=>storeSave(s),rp=(n:number)=>'Rp'+n.toLocaleString('id-ID');
   const pay=(n:number)=>{s.money+=n;s.earned+=Math.max(0,n)};
-  const flags=sc.add.graphics().setDepth(2),[fx,fy]=places.lapangan;
+  const flags=sc.add.graphics().setDepth(2).setData('nocull',1),[fx,fy]=places.lapangan;
   for(let i=0;i<24;i++){flags.fillStyle(i%2?0xffffff:0xc62f2f);flags.fillTriangle(fx-40+i*18,fy-90,fx-24+i*18,fy-90,fx-32+i*18,fy-70)}
   flags.lineStyle(2,0x4b2f19).lineBetween(fx-40,fy-90,fx+392,fy-90);
   const home=()=>{const n=u.wed?folk.list.find(n=>n.name===u.love):undefined;if(n)n.home='rumah'};home();

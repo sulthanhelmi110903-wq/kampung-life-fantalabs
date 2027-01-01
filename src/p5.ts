@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import {muatLalu} from './ui';
 import {sheet} from './p3';
 import {items} from './items';
 import {Save,storeSave} from './save';
@@ -34,7 +35,7 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
   const q=s.p5;q.land=Math.max(0,Math.min(4,q.land|0));const save=()=>storeSave(s),has=(k:string)=>s.inv[k]??0;
   const log=(t:string)=>{s.log=[`H${s.day} ${t}`,...s.log].slice(0,12)};
   const spend=(n:number,why:string)=>{if(s.money<n){say('Uang kurang.');return false}s.money-=n;s.spent+=n;log(`${why} -${rp(n)}`);return true};
-  const redo=()=>{save();sc.scene.restart(s)};
+  const redo=()=>{save();muatLalu('Membangun…',()=>sc.scene.restart(s))};
   const rep=()=>q.rep+s.p4.main*10+s.p4.done;
   // bangunan: bentuk digambar berlapis (tanah/dek di bawah, badan, pagar depan),
   // bukan kotak polos; posisi & kunci save lama tidak berubah.
