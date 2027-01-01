@@ -4,7 +4,8 @@ import {items} from './items';
 import {Save,storeSave} from './save';
 import {tex,dab,soft,hero,WALK,BLINK,facet,material,roofTiles,windowPane,grad,poly} from './art';
 import type {Rect} from './world';
-import {dialog} from './ui';
+import {dialog,muatLalu} from './ui';
+import {panelKaryawan} from './karyawan';
 import {siapCd,mulaiCd,labelCd} from './cooldown';
 const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
 // Bagian desa perluasan 5x (1.23.0): kebun teh, tambang, pantai, gunung camping,
@@ -296,6 +297,7 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
       ['Menginap Rp40.000 (tidur)',()=>{if(!bayar(40000,'Menginap homestay'))return;
         const min=(1440-s.minutes+360)%1440||1440;if(s.minutes+min>=1440)s.day++;s.minutes=360;
         s.hp=s.stamina=100;save();say('Tidur nyenyak di homestay.')}],
+      ...(u.homestay>0?[['Asisten pribadi',()=>panelKaryawan(sc,s,say,'homestay',()=>{save();muatLalu('Membangun…',()=>sc.scene.restart(s))},homestayPanel)] as [string,()=>void]]:[]),
       ['Promosi homestay Rp25.000 (tamu ramai)',()=>{if(sekali('promosi'))return say('Sudah promosi hari ini.');
         if(!bayar(25000,'Promosi homestay'))return;tandai('promosi');const hasil=80000+(s.day%3)*30000;
         earn(hasil,'Komisi promosi homestay',true);save();say(`Wisatawan berdatangan! Komisi +${rp(hasil)}.`)}]]);

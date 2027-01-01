@@ -5,6 +5,7 @@ import {items} from './items';
 import {Save,storeSave} from './save';
 import {tex,dab,soft,facet,material,roofTiles,windowPane} from './art';
 import {CALON_KOS} from './desa2';
+import {panelKaryawan} from './karyawan';
 const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
 export const KOS={x:1460,y:2680},KOLAM={x:1680,y:1620},PABRIK={x:1500,y:1080};
 const KOS_HARGA=[1500000,2000000,3000000,4500000],KOS_KAMAR=[0,4,8,12,18],SEWA=25000;
@@ -134,6 +135,7 @@ export function makeUsaha2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
        ...(!u.kosKantin?[[`Kantin kos ${rp(900000)} (sewa +${rp(5000)}/penghuni, penghuni betah)`,()=>{if(spend(900000,'Kantin kos')){u.kosKantin=1;s.p5.rep+=3;redo()}}] as [string,()=>void]]:[]),
        ...(u.penghuni<kamar?[[`Promosi kos ${rp(50000)} (penghuni cepat datang)`,()=>{if(s.money<50000)return say('Uang kurang.');s.money-=50000;s.spent+=50000;const masuk=Math.min(2,kamar-u.penghuni);u.penghuni+=masuk;log(`Promosi kos -${rp(50000)}`);save();segarKos();say(masuk>1?'Dua penghuni baru masuk kos.':'Satu penghuni baru masuk kos.');kosPanel()}] as [string,()=>void]]:[]),
        ...(!u.kosAc?[[`Pasang AC semua kamar ${rp(600000)} (sewa +${rp(10000)})`,()=>{if(spend(600000,'AC kos')){u.kosAc=1;s.p5.rep+=3;redo()}}] as [string,()=>void]]:[]),
+       ['Asisten pribadi',()=>panelKaryawan(sc,s,say,'kos',redo,kosPanel)],
        ...(!u.kosWifi?[[`Pasang WiFi kos ${rp(400000)} (sewa +${rp(5000)}, cepat penuh)`,()=>{if(spend(400000,'WiFi kos')){u.kosWifi=1;s.p5.rep+=2;redo()}}] as [string,()=>void]]:[]),
        ['Kembali',panel]]);
   }
@@ -147,6 +149,7 @@ export function makeUsaha2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
        ...(siap?[['Panen semua ikan',()=>{const n=u.ikanJumlah,k=u.ikanJenis;s.inv[k]=(s.inv[k]??0)+n;s.xp+=20;s.fishXp+=20;u.ikanJumlah=0;u.ikanJenis='';u.ikanTumbuh=0;save();say(`Panen ${items[k].n} x${n} masuk Tas.`);redo()}] as [string,()=>void]]:[]),
        ...(!u.aerator?[[`Pasang aerator ${rp(500000)} (tumbuh 50% lebih cepat)`,()=>{if(spend(500000,'Aerator kolam')){u.aerator=1;s.p5.rep+=2;redo()}}] as [string,()=>void]]:[]),
        ...(siap&&u.ikanJumlah>=kap?[['Panen raya: jual borongan +30%',()=>{const n=u.ikanJumlah,k=u.ikanJenis,total=Math.round((items[k].sell??0)*n*1.3);u.ikanJumlah=0;u.ikanJenis='';u.ikanTumbuh=0;s.xp+=30;s.fishXp+=30;s.p5.rep+=4;earn(total,'Panen raya '+items[k].n);save();say(`Panen raya ${items[k].n} x${n}: +${rp(total)}. Warga ikut menonton!`);redo()}] as [string,()=>void]]:[]),
+       ['Asisten pribadi',()=>panelKaryawan(sc,s,say,'kolam',redo,kolamPanel)],
        ...(u.kolam<2?[[`Perbesar kolam jadi ${KOLAM_KAP[2]} ekor ${rp(KOLAM_HARGA[1])}`,()=>{if(spend(KOLAM_HARGA[1],'Perbesar kolam')){u.kolam=2;s.p5.rep+=3;redo()}}] as [string,()=>void]]:[]),
        ['Kembali',panel]]);
   }
@@ -165,6 +168,7 @@ export function makeUsaha2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     sheet('Pabrik tahu tempe',`Level ${u.pabrik} · produksi hari ini ${batch-sisa}/${batch} batch · kedelai di Tas ${has('kedelai')}<br>1 kedelai → ${2+(u.merek?1:0)} tahu/tempe/susu kedelai, 1 tahu → ${2+(u.merek?1:0)} keripik tahu${u.merek?' (kemasan merekmu, hasil +1)':''}. Jual di Pasar Desa atau titip di warung sendiri.`,[],
       [['Produksi tahu',buat('tahu')],['Produksi tempe',buat('tempe')],['Keripik tahu (dari tahu)',buat('keripiktahu','tahu')],['Susu kedelai',buat('susukedelai')],['Titip produk ke warung',titip],
        ...(!u.merek?[[`Kemasan merek sendiri ${rp(800000)} (hasil produksi +1)`,()=>{if(spend(800000,'Kemasan merek')){u.merek=1;s.p5.rep+=4;redo()}}] as [string,()=>void]]:[]),
+       ['Asisten pribadi',()=>panelKaryawan(sc,s,say,'pabrik',redo,pabrikPanel)],
        ...(u.pabrik<2?[[`Naikkan pabrik jadi ${PABRIK_BATCH[2]} batch/hari ${rp(PABRIK_HARGA[1])}`,()=>{if(spend(PABRIK_HARGA[1],'Naikkan pabrik')){u.pabrik=2;s.p5.rep+=4;redo()}}] as [string,()=>void]]:[]),
        ['Kembali',panel]]);
   }

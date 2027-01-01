@@ -3,7 +3,8 @@ import {sheet} from './p3';
 import {items} from './items';
 import {Save,storeSave} from './save';
 import {tex,dab,soft,hero,WALK,BLINK,facet,material,windowPane,grad,poly} from './art';
-import {dialog} from './ui';
+import {dialog,muatLalu} from './ui';
+import {panelKaryawan} from './karyawan';
 import {rainy} from './kalender';
 import {siapCd,mulaiCd,labelCd} from './cooldown';
 import type {Rect} from './world';
@@ -412,6 +413,7 @@ const knKey=(i:number,d:number,f:number)=>{const k=`kn${i}${d}${f}`;
     const perHari=u.tokoKota*180000+u.ruko*250000,sudah=s.stock['bisnisKotaHari']===s.day;
     sheet('Ruko Bisnis Kota',`Toko mal tingkat ${u.tokoKota}/3 · Ruko tingkat ${u.ruko}/3<br>Pendapatan bisnis kota ${rp(perHari)}/hari${sudah?' · sudah diklaim hari ini':''} · total bisnis ${rp(u.kotaBisnis)} · modal kota ${rp(u.kotaModal)}`,[],
       [...(perHari>0&&!sudah?[[`Klaim pendapatan hari ini ${rp(perHari)}`,()=>{s.stock['bisnisKotaHari']=s.day;earn(perHari,'Pendapatan bisnis kota',true);save();say(`Pendapatan bisnis kota +${rp(perHari)}.`);bisnisPanel()}] as [string,()=>void]]:[]),
+       ...(perHari>0?[['Asisten pribadi',()=>panelKaryawan(sc,s,say,'kota',()=>{save();muatLalu('Membangun…',()=>sc.scene.restart(s))},bisnisPanel)] as [string,()=>void]]:[]),
        ...(u.ruko<3?[[`Sewa ruko tingkat ${u.ruko+1} ${rp([2000000,3500000,5500000][u.ruko])}`,()=>{if(modal([2000000,3500000,5500000][u.ruko],'Sewa ruko kota')){u.ruko++;save();say('Rukomu buka!');bisnisPanel()}}] as [string,()=>void]]:[]),
        ...(u.tokoKota<3?[[`Sewa toko mal tingkat ${u.tokoKota+1} ${rp([1500000,2500000,4000000][u.tokoKota])}`,()=>{if(modal([1500000,2500000,4000000][u.tokoKota],'Sewa toko mal')){u.tokoKota++;save();say('Toko malmu buka!');bisnisPanel()}}] as [string,()=>void]]:[])]);
   }

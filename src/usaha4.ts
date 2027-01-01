@@ -4,8 +4,8 @@ import {sheet} from './p3';
 import {Save,storeSave} from './save';
 import {tex,soft,material,facet,roofTiles,dab} from './art';
 import type {Rect} from './world';
+import {panelKaryawan,asistenAda} from './karyawan';
 const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
-const GAJI=35000;
 // Usaha baru 1.32.0: bengkel las, salon, laundry — deret selatan jalan utama,
 // tiap bangunan ada jalur jalan ke jalan utama, tabrakan persis visual,
 // pembukuan terpisah per usaha (pendapatan/modal/gaji/laba).
@@ -91,7 +91,7 @@ export function makeUsaha4(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   // percikan las hidup saat dekat (partikel ringan, hanya bengkel las dibangun)
   const percik=u.las?[0,1,2,3,4,5].map(i=>sc.add.circle(750+60,3260-70,2.5,0xffd34d,.9).setDepth(3262).setData('i',i)):[];
   // ---- panel ----
-  const kapasitas=(d:Def)=>2+u[d.k]*2+u[`${d.k}Kar` as const]*2;
+  const kapasitas=(d:Def)=>2+u[d.k]*2+(asistenAda(s)?2:0);
   const manualHari=(d:Def)=>{const v=s.stock['u4'+d.k]??0;return Math.floor(v/100)===s.day?v%100:0};
   function panelUsaha(d:Def){
     const f=F(d);
@@ -100,7 +100,7 @@ export function makeUsaha4(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
       [['Kembali',panel]]);
     const sisa=kapasitas(d)-manualHari(d),laba=f.pend-f.modal-f.gaji;
     sheet(d.n,
-      `Level ${f.lvl}/2 · karyawan ${f.kar}/3 (gaji ${rp(GAJI)}/orang/hari) · layani manual sisa ${Math.max(0,sisa)}/${kapasitas(d)} hari ini<br>`+
+      `Level ${f.lvl}/2 · asisten pribadi ${asistenAda(s)?'membantu semua usaha':'belum direkrut'} · layani manual sisa ${Math.max(0,sisa)}/${kapasitas(d)} hari ini<br>`+
       `<b>Pembukuan ${d.n.toLowerCase()}</b> — pendapatan ${rp(f.pend)} · modal ${rp(f.modal)} · gaji total ${rp(f.gaji)} · <b>laba ${rp(laba)}</b><br>`+
       `<small>Buka 07.00–20.00, pelanggan datang sendiri (lebih ramai bila level/karyawan naik). Melayani manual: stamina -10, waktu +1 jam.</small>`,
       d.jasa.map(([n,harga])=>({label:`Layani: ${n}<br>${rp(harga)}`,off:sisa<=0,fn:()=>{
@@ -109,13 +109,12 @@ export function makeUsaha4(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
         s.stamina-=10;advance(60);s.stock['u4'+d.k]=s.day*100+manualHari(d)+1;
         earn(d,harga,`${d.n}: ${n}`);s.xp+=8;save();say(`${n} selesai: +${rp(harga)}.`);panelUsaha(d)}})),
       [...(f.lvl<2?[[`Naikkan level 2 ${rp(d.harga[1])} (pelanggan lebih ramai)`,()=>{if(spend(d,d.harga[1],'Naikkan '+d.n)){u[d.k]=2;s.p5.rep+=4;redo()}}] as [string,()=>void]]:[]),
-       ...(f.kar<3?[[`Rekrut karyawan ${rp(50000)}`,()=>{if(spend(d,50000,'Rekrut karyawan '+d.n)){u[`${d.k}Kar` as const]++;s.p5.rep+=2;redo()}}] as [string,()=>void]]:[]),
-       ...(f.kar>0?[['Lepas 1 karyawan',()=>{u[`${d.k}Kar` as const]--;save();redo()}] as [string,()=>void]]:[]),
+       ['Asisten pribadi',()=>panelKaryawan(sc,s,say,d.k,redo,()=>panelUsaha(d))],
        ['Kembali',panel]]);
   }
   function panel(){
     sheet('Usaha baru: las, salon, laundry',
-      USAHA4.map(d=>{const f=F(d);return`${d.n}: ${f.lvl?`level ${f.lvl} · karyawan ${f.kar} · laba ${rp(f.pend-f.modal-f.gaji)}`:'belum dibangun'}`}).join('<br>')+
+      USAHA4.map(d=>{const f=F(d);return`${d.n}: ${f.lvl?`level ${f.lvl} · asisten pribadi ${asistenAda(s)?'membantu':'belum ada'} · laba ${rp(f.pend-f.modal-f.gaji)}`:'belum dibangun'}`}).join('<br>')+
       `<br><small>Pembukuan tiap usaha terpisah; rincian gabungan di Usaha → Pembukuan keuangan.</small>`,[],
       USAHA4.map(d=>[d.n,()=>panelUsaha(d)] as [string,()=>void]));
   }
@@ -133,14 +132,10 @@ export function makeUsaha4(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
       const hariK=`${d.k}Hari` as const,lastK=`${d.k}Last` as const,karK=`${d.k}Kar` as const;
       if(!u[hariK]){u[hariK]=s.day;u[lastK]=now();continue}
       if(s.day-u[hariK]>60)u[hariK]=s.day-60;
-      while(u[hariK]<s.day){u[hariK]++;
-        if(u[karK]>0){const total=GAJI*u[karK];
-          if(s.money>=total){s.money-=total;s.spent+=total;u[`${d.k}Gaji` as const]+=total;log(`Gaji karyawan ${d.n.toLowerCase()} -${rp(total)}`);say(`Gaji ${u[karK]} karyawan ${d.n.toLowerCase()}: -${rp(total)}.`)}
-          else{u[karK]=Math.max(0,u[karK]-1);say(`Uang tidak cukup untuk gaji, 1 karyawan ${d.n.toLowerCase()} berhenti.`);save();redo();return}}
-        save()}
+      while(u[hariK]<s.day){u[hariK]++;save()}
       const h=s.minutes/60;
       if(h>=7&&h<20){
-        const gap=Math.max(34,120-u[d.k]*26-u[karK]*18);
+        const gap=Math.max(34,120-u[d.k]*26-(asistenAda(s)?18:0));
         for(let i=0;now()-u[lastK]>=gap;i++){
           if(i>=14){u[lastK]=now();break}
           u[lastK]+=gap;if(Math.random()>.82)continue;

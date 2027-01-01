@@ -8,6 +8,7 @@ import {vehicle} from './props';
 import {cry} from './audio';
 import {Folk} from './npc';
 import type {Rect} from './world';
+import {hargaDinamis} from './usaha';
 const rp=(n:number)=>'Rp'+n.toLocaleString('id-ID');
 export const LOT:Rect={x:2140,y:2080,w:480,h:680};
 // lahan diperlebar bertahap ke timur/selatan; land lama=1 adalah tingkat 1
@@ -30,7 +31,8 @@ export const lotSolids=(s:Save):Rect[]=>[
  ...(s.p5.b.includes('warung')?[{x:2389,y:2534,w:212,h:124}]:[]),
  ...(s.p5.b.includes('ayam')?[{x:2485,y:2292,w:120,h:52},{x:2485,y:2292,w:8,h:90},{x:2597,y:2292,w:8,h:90}]:[]),
  ...(s.p5.b.includes('sapi')?[{x:2485,y:2402,w:120,h:52},{x:2485,y:2402,w:8,h:90},{x:2597,y:2402,w:8,h:90}]:[]),
- ...(s.p5.b.includes('sumur')?[{x:2300,y:2600,w:60,h:44}]:[])];
+ ...(s.p5.b.includes('sumur')?[{x:2300,y:2600,w:60,h:44}]:[]),
+ ...(s.usaha.rumahKar&&s.p5.land?[{x:2225-118,y:2405-168,w:236,h:162}]:[])]; // rumah karyawan di lahan
 export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,rest:()=>void,recipes:()=>void,sit:(x:number,y:number)=>void=()=>rest()){
   const q=s.p5;q.land=Math.max(0,Math.min(4,q.land|0));const save=()=>storeSave(s),has=(k:string)=>s.inv[k]??0;
   const log=(t:string)=>{s.log=[`H${s.day} ${t}`,...s.log].slice(0,12)};
@@ -188,7 +190,7 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
     sheet('Properti',`Uang ${rp(s.money)} · lahan ${q.land?`tingkat ${q.land} (${lotRect(q.land).w}x${lotRect(q.land).h})`:'belum punya'} · ${q.house?HOUSE[q.house-1][0]:'belum punya rumah'}`,cells);
   }
   const build=()=>q.land?sheet('Bangun',`Uang ${rp(s.money)} · lahan tingkat ${q.land} (${lotRect(q.land).w}x${lotRect(q.land).h}), ada jalan tanah dan gerbang selatan`,Object.entries(BUILD).map(([k,[n,p]])=>({label:`${n}<br>${q.b.includes(k)?'sudah ada':rp(p)}`,off:q.b.includes(k),fn:()=>{if(spend(p,'Bangun '+n)){q.b.push(k);s.xp+=30;q.rep+=3;redo()}}}))):sheet('Bangun','Beli tanah dulu lewat panel Properti.',[],[['Buka Properti',property]]);
-  const price=(k:string)=>Math.round((items[k].sell??items[k].buy!)*1.3);
+  const price=(k:string)=>Math.round((items[k].sell??items[k].buy!)*1.3*hargaDinamis(s,k));
   // titip/ambil stok sekaligus banyak: 1, 5, 10, atau semua
   function titipStok(k:string){
     const tas=has(k),stok=q.shop[k]??0;
@@ -200,21 +202,104 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
         q.shop[k]-=m;if(q.shop[k]<=0)delete q.shop[k];s.inv[k]=has(k)+m;save();say(`${items[k].n} x${m} diambil kembali ke Tas.`);business()}}))],
       [['Kembali',business]]);
   }
+  const PERABOT:[string,string,number,string][]=[
+    ['sofa','Sofa empuk',250000,'Istirahat: stamina +30'],
+    ['tv','TV keluarga',800000,'Nonton: stamina +20, XP +10'],
+    ['kulkas','Kulkas',1200000,'Ambil makanan & minuman: kenyang +40, haus +20'],
+    ['ac','AC kamar',1500000,'Tidur sejuk: HP +20, stamina +30'],
+    ['rakbuku','Rak buku',400000,'Baca buku: XP +25'],
+    ['kompor','Kompor modern',600000,'Masak cepat: kenyang +50'],
+    ['shower','Shower',700000,'Mandi segar: HP +15, stamina +15'],
+    ['mejakerja','Meja kerja',900000,'Kerja dari rumah: +Rp75.000'],
+    ['kasurtamu','Kasur tamu',500000,'Tamu bisa menginap di rumahmu'],
+  ];
+  const kenyamanan=()=>PERABOT.filter(([k])=>s.usaha.perabot[k]).length;
+  function pakaiPerabot(k:string){
+    if(s.stock['perabot_'+k]===s.day)return say('Perabot itu sudah dipakai hari ini.');
+    s.stock['perabot_'+k]=s.day;
+    if(k==='sofa'){s.stamina=Math.min(100,s.stamina+30);say('Rebahan di sofa empuk. Stamina +30.')}
+    else if(k==='tv'){s.stamina=Math.min(100,s.stamina+20);s.xp+=10;say('Nonton TV keluarga. Stamina +20, XP +10.')}
+    else if(k==='kulkas'){s.food=Math.min(100,s.food+40);s.water=Math.min(100,s.water+20);say('Ambil makanan & minuman dari kulkas. Kenyang +40, haus +20.')}
+    else if(k==='ac'){s.hp=Math.min(100,s.hp+20);s.stamina=Math.min(100,s.stamina+30);say('Tidur sejuk ber-AC. HP +20, stamina +30.')}
+    else if(k==='rakbuku'){s.xp+=25;say('Baca buku dari rak. XP +25.')}
+    else if(k==='kompor'){s.food=Math.min(100,s.food+50);say('Masak cepat di kompor modern. Kenyang +50.')}
+    else if(k==='shower'){s.hp=Math.min(100,s.hp+15);s.stamina=Math.min(100,s.stamina+15);say('Mandi shower segar. HP +15, stamina +15.')}
+    else if(k==='mejakerja'){s.money+=75000;s.earned+=75000;log('Kerja dari rumah +Rp75.000');say('Kerja dari rumah selesai: +Rp75.000.')}
+    save();perabotPanel();
+  }
+  function perabotPanel(){
+    const u=s.usaha;
+    sheet('Perabot rumah & tamu menginap',
+      `Perabot berfungsi ${kenyamanan()}/${PERABOT.length} · kenyamanan rumah menentukan bayaran tamu menginap.<br>`+
+      (u.tamuNama?`Tamu menginap: <b>${u.tamuNama}</b> sampai hari ${u.tamuSampai} · bayaran total ${rp(u.tamuBayar)} dibayar saat pulang pagi hari.`
+        :s.usaha.perabot['kasurtamu']?'Belum ada tamu. Undang tamu menginap, bayaran per malam naik sesuai perabot & tingkat rumah.'
+        :'Beli kasur tamu dulu agar tamu bisa menginap.'),
+      PERABOT.map(([k,n,harga,fungsi])=>({label:`${n}<br>${u.perabot[k]?fungsi+' · ketuk pakai (1x/hari)':rp(harga)+' · '+fungsi}`,
+        fn:()=>{if(u.perabot[k])return pakaiPerabot(k);
+          if(!spend(harga,'Beli '+n))return;
+          u.perabot[k]=1;if(!s.p9.deco.includes(k)){s.p9.deco.push(k);
+            const i=s.p9.deco.length-1;s.p9.pos['d'+i]=[90+(i%4)*150,180+Math.floor(i/4)*110]}
+          q.rep+=2;save();say(`${n} terpasang di rumahmu dan bisa dipakai.`);redo()}})),
+      [...(!u.tamuNama&&u.perabot['kasurtamu']?[['Undang tamu menginap',()=>{
+          const nama=['Bu Tini','Pak Rahman','Mbak Dewi','Mas Andi','Bu Ratna','Pak Joko','Mbak Wulan','Mas Galih'][Math.floor(Math.random()*8)];
+          const malam=1+Math.floor(Math.random()*3);
+          const perMalam=60000+kenyamanan()*15000+q.house*20000;
+          u.tamuNama=nama;u.tamuSampai=s.day+malam;u.tamuBayar=perMalam*malam;
+          save();say(`${nama} menginap ${malam} malam di rumahmu. Bayaran ${rp(u.tamuBayar)} saat pulang.`);redo()}] as [string,()=>void]]:[]),
+       ...(u.tamuNama?[['Layani tamu (sarapan Rp20.000)',()=>{
+          if(s.stock['layaniTamu']===s.day)return say('Tamu sudah dilayani hari ini.');
+          if(!spend(20000,'Sarapan tamu'))return;
+          s.stock['layaniTamu']=s.day;u.tamuBayar+=25000;q.rep+=2;save();
+          say(`Tamu senang dilayani, bayaran naik jadi ${rp(u.tamuBayar)}.`);perabotPanel()}] as [string,()=>void]]:[]),
+       ['Kembali',()=>sheet('Rumahku','Mau apa?',[],[['Perabot & tamu',perabotPanel],['Properti',property]])]]);
+  }
   function business(){
     if(!q.b.includes('warung'))return sheet('Bisnis','Bangun warung sendiri dulu.',[],[['Buka Bangun',build],['Keuangan',money]]);
     const keys=new Set([...Object.keys(s.inv),...Object.keys(q.shop)].filter(k=>items[k]&&(items[k].sell||items[k].food||items[k].water)));
     sheet('Warungku',`${q.open?'BUKA':'TUTUP'} · terjual ${q.sold} · pemasukan ${rp(q.income)} · reputasi ${rep()}<br>Ketuk barang untuk titip/ambil sekaligus banyak (1/5/10/semua). Buka 07.00-20.00.`,[...keys].map(k=>({k,label:`${items[k].n}<br>Tas ${has(k)} · warung ${q.shop[k]??0}<br>${rp(price(k))}`,off:!has(k)&&!(q.shop[k]>0),fn:()=>titipStok(k)})),
-      [[q.open?'Tutup warung':'Buka warung',()=>{q.open=q.open?0:1;q.last=now();save();business()}],['Ambil semua stok',()=>{for(const[k,n]of Object.entries(q.shop))s.inv[k]=has(k)+n;q.shop={};save();business()}],['Keuangan',money]]);
+      [[q.open?'Tutup warung':'Buka warung',()=>{q.open=q.open?0:1;q.last=now();save();business()}],['Stok otomatis & langganan',()=>{document.getElementById('dlg')?.remove();
+        Array.from(document.querySelectorAll<HTMLElement>('#p4nav button')).find(b=>b.textContent==='Usaha')?.click();
+        setTimeout(()=>Array.from(document.querySelectorAll<HTMLElement>('#dlg button')).find(b=>(b.textContent??'').includes('Warung berkembang'))?.click(),350);
+        setTimeout(()=>Array.from(document.querySelectorAll<HTMLElement>('#dlg button')).find(b=>(b.textContent??'').includes('Stok otomatis & langganan'))?.click(),800)}],['Ambil semua stok',()=>{for(const[k,n]of Object.entries(q.shop))s.inv[k]=has(k)+n;q.shop={};save();business()}],['Keuangan',money]]);
   }
   const money=()=>sheet('Keuangan',`Uang ${rp(s.money)} · Tabungan ${rp(s.bank)}<br>Modal/pengeluaran ${rp(s.spent)} · Pemasukan ${rp(s.earned)} · Selisih ${rp(s.earned-s.spent)}<br>Level ${1+Math.floor(Math.sqrt(s.xp/50))} · XP ${s.xp} · Reputasi ${rep()}<br><small>${s.log.join('<br>')}</small>`,[]);
   const near=(x:number,y:number,a:number,b:number,r:number)=>Math.hypot(x-a,y-b)<r;
-  const garage=()=>sheet('Garasi',q.v.length?'Kendaraan terparkir. Dekati lalu tekan Aksi untuk naik.':'Belum punya kendaraan. Beli di Terminal.',q.v.map(v=>{const m=V[v.k],at=near(v.x,v.y,1280,2265,280);return{label:`${m.n}<br>${m.use?'bensin '+Math.ceil(v.fuel)+'%':'tanpa bensin'}<br>${at&&m.use?'isi penuh':near(v.x,v.y,s.x,s.y,200)?'di dekatmu':'lihat titik biru di minimap'}`,fn:()=>{if(!(at&&m.use&&v.fuel<99))return say(!m.use?'Sepeda tidak perlu bensin.':v.fuel>=99?'Bensin masih penuh.':'Bawa ke dekat Bengkel untuk isi bensin.');const c=Math.ceil(100-v.fuel)*200;if(spend(c,'Bensin')){v.fuel=100;save();garage()}}}}));
+  const servisInfo=(v:{k:string})=>{
+    const aus=Math.round(s.p9.wear[v.k]??0),terakhir=s.usaha.servisHari[v.k]??0;
+    const jatuhTempo=aus>=70||(terakhir>0&&s.day-terakhir>=14&&aus>20);
+    return{aus,terakhir,jatuhTempo,teks:v.k==='sepeda'?'tanpa bensin & servis mesin':
+      `aus ${aus}% · servis terakhir ${terakhir?'hari '+terakhir:'belum pernah'} · ${jatuhTempo?'SERVIS BERKALA JATUH TEMPO':aus>=50?'servis berkala sebentar lagi':'kondisi baik'}`};
+  };
+  function kendaraanPanel(i:number){
+    const v=q.v[i],m=V[v.k],info=servisInfo(v),at=near(v.x,v.y,1280,2265,280);
+    const biayaBensin=Math.ceil(100-v.fuel)*200,biayaServis=10000+info.aus*500;
+    sheet(m.n,
+      `${m.use?`Bensin ${Math.ceil(v.fuel)}%${v.fuel<25?' — SEGERA ISI':''}`:'Tanpa bensin'} · ${info.teks}<br>`+
+      `<small>Servis berkala jatuh tempo saat aus 70% atau 14 hari sejak servis terakhir. Aus 70%+ kendaraan melambat, 100% mogok. Isi bensin & servis di dekat Bengkel, atau perintahkan asisten pribadi: ketik "isi bensin" / "servis kendaraan".</small>`,[],
+      [...(m.use&&v.fuel<99?[['Isi bensin penuh '+rp(biayaBensin)+(at?'':' (bawa ke Bengkel)'),()=>{
+          if(!at)return say('Bawa kendaraan ke dekat Bengkel untuk isi bensin, atau perintah asisten "isi bensin".');
+          if(spend(biayaBensin,'Bensin '+m.n)){v.fuel=100;save();say('Bensin '+m.n+' penuh.');kendaraanPanel(i)}}] as [string,()=>void]]:[]),
+       ...(v.k!=='sepeda'&&info.aus>0?[['Servis berkala '+rp(biayaServis)+(at?'':' (bawa ke Bengkel)'),()=>{
+          if(!at)return say('Bawa kendaraan ke dekat Bengkel untuk servis, atau perintah asisten "servis kendaraan".');
+          if(spend(biayaServis,'Servis berkala '+m.n)){s.p9.wear[v.k]=0;s.usaha.servisHari[v.k]=s.day;save();say('Servis berkala '+m.n+' selesai, seperti baru.');kendaraanPanel(i)}}] as [string,()=>void]]:[]),
+       ['Kembali',garage]]);
+  }
+  const garage=()=>sheet('Garasi',q.v.length?'Kendaraan terparkir. Dekati lalu tekan Aksi untuk naik.':'Belum punya kendaraan. Beli di Terminal.',q.v.map(v=>{const m=V[v.k],at=near(v.x,v.y,1280,2265,280);return{label:`${m.n}<br>${m.use?'bensin '+Math.ceil(v.fuel)+'%':'tanpa bensin'} · ${servisInfo(v).teks}<br>ketuk untuk isi bensin / servis berkala`,fn:()=>kendaraanPanel(q.v.indexOf(v))}}));
   const dealer=()=>sheet('Dealer Terminal',`Uang ${rp(s.money)}`,Object.entries(V).map(([k,m])=>{const own=q.v.some(v=>v.k===k);return{label:`${m.n}<br>${own?'dimiliki':rp(m.price)}`,off:own,fn:()=>{if(spend(m.price,'Beli '+m.n)){q.v.push({k,x:900+q.v.length*100,y:2945,fuel:100});redo();}}}}));
   // kendaraan
   tex(sc,'spoke',40,40,c=>{c.strokeStyle='#222';c.lineWidth=3;c.beginPath();c.moveTo(4,20);c.lineTo(36,20);c.moveTo(20,4);c.lineTo(20,36);c.stroke()});
   const art=q.v.map(v=>{tex(sc,'v_'+v.k,200,104,c=>vehicle(c,v.k));return{img:sc.add.image(v.x,v.y,'v_'+v.k).setOrigin(.5,.94),w:V[v.k].w.map(()=>sc.add.image(0,0,'spoke').setScale(V[v.k].r/22)),flip:false,a:0}});
   const place=(i:number)=>{const v=q.v[i],o=art[i];o.img.setPosition(v.x,v.y).setDepth(v.y+1).setFlipX(o.flip);o.w.forEach((w,j)=>{const[dx,dy]=V[v.k].w[j];w.setPosition(v.x+(o.flip?-dx:dx),v.y+dy).setDepth(v.y+2).setRotation(o.a)})};
   art.forEach((_,i)=>place(i));
+  if(s.usaha.tamuNama&&q.house){tex(sc,'tamu-rumah',64,96,c=>{
+      c.fillStyle='#3a3f6a';c.fillRect(22,58,8,30);c.fillRect(35,58,8,30);
+      c.fillStyle='#7a4a9a';c.beginPath();c.roundRect(16,30,32,34,8);c.fill();
+      c.fillStyle='#e8b48a';c.beginPath();c.arc(32,20,12,0,7);c.fill();
+      c.fillStyle='#2a190b';c.beginPath();c.arc(32,14,12,Math.PI,0);c.fill();c.fillRect(20,12,24,5);
+      c.fillStyle='#2a190b';c.beginPath();c.arc(27,20,1.8,0,7);c.arc(37,20,1.8,0,7);c.fill();
+      c.fillStyle='#8a5a30';c.fillRect(42,62,16,22);c.fillStyle='#f0c430';c.fillRect(42,70,16,4)});
+    sc.add.image(2380,2320,'tamu-rumah').setOrigin(.5,.94).setDepth(2322);
+    text(2380,2296,'Tamu: '+s.usaha.tamuNama)}
   const horn=document.createElement('button');horn.className='btn round';horn.id='horn';horn.textContent='Klakson';horn.style.cssText='right:24px;bottom:196px;display:none';horn.onclick=()=>cry(420);
   const nav=document.createElement('button');nav.className='btn';nav.textContent='Milik';
   nav.onclick=()=>{if(!document.getElementById('dlg'))sheet('Milikku','Pilih panel',[],[['Garasi',garage],['Properti',property],['Bangun',build],['Bisnis',business]])};
@@ -225,13 +310,13 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
     if(moving){const d=Math.hypot(s.x-v.x,s.y-v.y);v.fuel=Math.max(0,v.fuel-d*m.use/1000);if(Math.abs(ax)>.2)o.flip=ax<0;o.a+=(o.flip?-1:1)*d/m.r;if(Math.random()<dt*14)dust.emitParticleAt(s.x+(o.flip?40:-40),s.y-4)}
     v.x=s.x;v.y=s.y;place(q.ride);p.setPosition(s.x,s.y-26).setTexture(`p${o.flip?1:2}0`).setDepth(s.y).setAngle(0);
   }
-  const speed=()=>{const v=q.v[q.ride];return !v?0:V[v.k].use&&(v.fuel<=0||(s.p9.wear[v.k]??0)>=100)?70:V[v.k].speed};
+  const speed=()=>{const v=q.v[q.ride];if(!v)return 0;const aus=s.p9.wear[v.k]??0;return V[v.k].use&&(v.fuel<=0||aus>=100)?70:aus>=70?Math.round(V[v.k].speed*.6):V[v.k].speed};
   function find(x:number,y:number):{label:string;run:()=>void}|undefined{
     if(q.ride>=0)return{label:'Turun',run:()=>{q.ride=-1;horn.style.display='none';save()}};
     const i=q.v.findIndex(v=>near(x,y,v.x,v.y,60));
     if(i>=0)return{label:'Naik '+V[q.v[i].k].n,run:()=>{q.ride=i;s.x=q.v[i].x;s.y=q.v[i].y;save()}};
     if(near(x,y,1050,2830,90))return{label:'Dealer kendaraan',run:dealer};
-    if(q.house&&near(x,y,2290,2270,75))return{label:'Rumahku',run:()=>sheet('Rumahku','Mau apa?',[],[['Istirahat',rest],...(q.up.includes('dapur')?[['Resep',recipes] as [string,()=>void]]:[]),...(q.up.includes('dapur')?[['Masak (sekali sehari)',()=>{if(q.cook===s.day)return say('Dapur sudah dipakai hari ini.');q.cook=s.day;s.food=Math.min(100,s.food+(q.up.includes('kamar')?70:50));save();say('Kenyang.')}] as [string,()=>void]]:[]),['Properti',property]])};
+    if(q.house&&near(x,y,2290,2270,75))return{label:'Rumahku',run:()=>sheet('Rumahku','Mau apa?',[],[['Istirahat',rest],...(q.up.includes('dapur')?[['Resep',recipes] as [string,()=>void]]:[]),...(q.up.includes('dapur')?[['Masak (sekali sehari)',()=>{if(q.cook===s.day)return say('Dapur sudah dipakai hari ini.');q.cook=s.day;s.food=Math.min(100,s.food+(q.up.includes('kamar')?70:50));save();say('Kenyang.')}] as [string,()=>void]]:[]),['Perabot & tamu',perabotPanel],['Properti',property]])};
     if(q.b.includes('saung')&&near(x,y,2220,2640,90))return{label:'Saungku',run:()=>sit(2220,2660)};
     if(q.b.includes('sumur')&&near(x,y,2330,2640,60))return{label:'Sumur',run:()=>{s.can=10;s.water=Math.min(100,s.water+40);save();say('Minum dan isi penyiram.')}};
     if(q.b.includes('warung')&&near(x,y,2495,2680,90))return{label:'Warungku',run:business};
@@ -241,6 +326,15 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
   let clock=0;
   function tick(dt:number){
     if((clock+=dt)<1)return;clock=0;
+    if(s.stock['ingatKendaraan']!==s.day){s.stock['ingatKendaraan']=s.day;
+      for(const v of q.v){if(v.k==='sepeda')continue;const info=servisInfo(v);
+        if(v.fuel<25)say(`Bensin ${V[v.k].n} tinggal ${Math.ceil(v.fuel)}%. Isi di Bengkel atau perintah asisten "isi bensin".`);
+        else if(info.jatuhTempo)say(`Servis berkala ${V[v.k].n} jatuh tempo (aus ${info.aus}%). Servis di Bengkel atau perintah asisten "servis kendaraan".`)}}
+    if(s.usaha.tamuNama&&s.day>=s.usaha.tamuSampai){
+      const bayar=s.usaha.tamuBayar,nama=s.usaha.tamuNama;
+      s.usaha.tamuNama='';s.usaha.tamuSampai=0;s.usaha.tamuBayar=0;
+      s.money+=bayar;s.earned+=bayar;q.rep+=3;log(`Tamu menginap ${nama} +${rp(bayar)}`);
+      say(`${nama} pulang dari menginap dan membayar ${rp(bayar)}. Terima kasih!`);redo();return}
     if(!q.open){q.last=now();return}
     const gap=Math.max(12,30-rep()/5);
     for(let n=0;now()-q.last>=gap;n++){

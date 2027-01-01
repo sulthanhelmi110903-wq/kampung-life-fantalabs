@@ -66,6 +66,18 @@ export const parseSave=(raw:unknown):Save|null=>{
   o.usaha.kosLaundry=clamp(o.usaha.kosLaundry,0,1);o.usaha.kosKantin=clamp(o.usaha.kosKantin,0,1);
   for(const k of['las','salon','laundry'] as const)o.usaha[k]=clamp(o.usaha[k],0,2);
   for(const k of['lasKar','salonKar','laundryKar'] as const)o.usaha[k]=clamp(o.usaha[k],0,3);
+  for(const k of['kosKar','kolamKar','pabrikKar','homestayKar'] as const)o.usaha[k]=clamp(o.usaha[k],0,4);
+  o.usaha.kotaKar=clamp(o.usaha.kotaKar,0,6);o.usaha.asisten=clamp(o.usaha.asisten,0,1);o.usaha.asistenAuto=clamp(o.usaha.asistenAuto,0,1);
+  o.usaha.stokAuto=clamp(o.usaha.stokAuto,0,1);o.usaha.stokTarget=[10,20,30,50].includes(o.usaha.stokTarget)?o.usaha.stokTarget:20;
+  o.usaha.langganan=clamp(o.usaha.langganan,0,50);o.usaha.langgananPoin=Math.max(0,o.usaha.langgananPoin);
+  o.usaha.perabot=rec(o.usaha.perabot);o.usaha.servisHari=rec(o.usaha.servisHari,true);
+  o.usaha.tamuNama=typeof o.usaha.tamuNama==='string'?o.usaha.tamuNama.slice(0,40):'';
+  o.usaha.tamuSampai=Math.max(0,o.usaha.tamuSampai);o.usaha.tamuBayar=Math.max(0,o.usaha.tamuBayar);o.usaha.rumahKar=clamp(o.usaha.rumahKar,0,3);
+  o.usaha.karHari=Math.max(0,o.usaha.karHari);o.usaha.karGajiTotal=Math.max(0,o.usaha.karGajiTotal);
+  o.usaha.karLaporan=typeof o.usaha.karLaporan==='string'?o.usaha.karLaporan.slice(0,600):'';
+  {const tk:Record<string,string[]>={},valid=['layani','beli','bersih','pakan','antar','rawat','jaga','produksi','promosi','catat'];
+   if(o.usaha.tugasKar&&typeof o.usaha.tugasKar==='object')for(const k in o.usaha.tugasKar){const a=o.usaha.tugasKar[k];if(Array.isArray(a))tk[k]=[...new Set(a.filter((x:any)=>valid.includes(x)))]}
+   o.usaha.tugasKar=tk}
   for(const k of['waralabaPendapatan','waralabaModal','lasPendapatan','lasModal','lasGaji','salonPendapatan','salonModal','salonGaji','laundryPendapatan','laundryModal','laundryGaji'] as const)o.usaha[k]=Math.max(0,o.usaha[k]);
   o.usaha.harga=[90,100,120,150].includes(o.usaha.harga)?o.usaha.harga:100;
   o.usaha.rating=Math.max(0,Math.min(5,o.usaha.rating));

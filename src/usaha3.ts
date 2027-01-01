@@ -4,9 +4,10 @@ import {sheet} from './p3';
 import {items} from './items';
 import {Save,storeSave} from './save';
 import {tex,soft,material,roofTiles,windowPane,facet,dab} from './art';
+import {panelKaryawan,asistenAda} from './karyawan';
 const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
 export const PMC={x:3000,y:1870};
-const HARGA=[1800000,2500000],KAP=[0,200,450],GAJI=35000;
+const HARGA=[1800000,2500000],KAP=[0,200,450];
 const BENIH:Record<string,{n:string;harga:number}>={lele:{n:'Lele',harga:2500},nila:{n:'Nila',harga:3000},mujair:{n:'Mujair',harga:2200},gurame:{n:'Gurame',harga:7000}};
 const FAS=[['pmcSaung','Saung teduh',500000,5000],['pmcKopi','Warung kopi',700000,5000],['pmcToilet','Toilet bersih',400000,3000],['pmcParkir','Area parkir',600000,5000]] as const;
 const SPOT:[number,number,number][]=[[2780,1785,-1],[2920,1795,-1],[3060,1795,-1],[3200,1785,-1],[2645,1300,1],[2645,1500,1],[3345,1300,-1],[3345,1500,-1]];
@@ -67,7 +68,7 @@ export function makeUsaha3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   for(let i=0;i<u.pmcKaryawan;i++)jaga.push(sc.add.image(PMC.x-120+i*90,PMC.y+64,'pmc-jaga').setOrigin(.5,.95).setDepth(PMC.y+66));
   const garis=sc.add.graphics().setDepth(1900);
   const aktifTamu=()=>{const h=s.minutes/60;if(!u.pmc||u.pmcStok<=0||h<6||h>=20)return 0;
-    return Math.min(8,2+(u.pmc>1?2:0)+FAS.filter(([k])=>u[k]).length+u.pmcKaryawan+(s.day%7===0?2:0))};
+    return Math.min(8,2+(u.pmc>1?2:0)+FAS.filter(([k])=>u[k]).length+(asistenAda(s)?1:0)+(s.day%7===0?2:0))};
   // ---- panel ----
   function tebarPanel(){
     const sisa=KAP[u.pmc]-u.pmcStok;
@@ -80,12 +81,7 @@ export function makeUsaha3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
       [...FAS.filter(([k])=>!u[k]).map(([k,n,harga,naik])=>[`Bangun ${n} ${rp(harga)} (tiket +${rp(naik)})`,()=>{if(spend(harga,n)){u[k]=1;s.p5.rep+=3;redo()}}] as [string,()=>void]),
        ['Kembali',panel]]);
   }
-  function karyawanPanel(){
-    sheet('Karyawan pemancingan',`${u.pmcKaryawan}/3 orang · gaji ${rp(GAJI)}/orang/hari dibayar tiap pagi.<br>Karyawan menjaga kolam, memberi pakan (stok tidak menyusut), dan menarik lebih banyak pengunjung. Tanpa karyawan stok berkurang 2 ekor/hari.`,[],
-      [...(u.pmcKaryawan<3?[['Rekrut penjaga '+rp(50000),()=>{if(spend(50000,'Rekrut penjaga kolam')){u.pmcKaryawan++;s.p5.rep+=2;redo()}}] as [string,()=>void]]:[]),
-       ...(u.pmcKaryawan>0?[['Lepas 1 penjaga',()=>{u.pmcKaryawan--;save();redo()}] as [string,()=>void]]:[]),
-       ['Kembali',panel]]);
-  }
+  const karyawanPanel=()=>panelKaryawan(sc,s,say,'pmc',redo,panel);
   function lombaPanel(){
     const minggu=Math.floor((s.day-1)/7)+1,hariLomba=s.day%7===0,terdaftar=u.pmcLombaMinggu===minggu,sudahKlaim=u.pmcLombaMinggu===-minggu||u.lombaMinggu===-minggu,lombaLain=u.lombaMinggu===minggu&&!terdaftar;
     const klaim=terdaftar&&u.lombaSkor>0&&(!hariLomba||s.minutes>=1080);
@@ -105,11 +101,11 @@ export function makeUsaha3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
       [['Kembali',()=>{}]]);
     const laba=u.pmcPendapatan-u.pmcModal-u.pmcGajiTotal;
     sheet('Usaha pemancingan',
-      `Level ${u.pmc} · tiket ${rp(tiket())} · stok ${u.pmcStok}/${KAP[u.pmc]} ekor · pengunjung hari ini ${u.pmcTamuHari} · penjaga ${u.pmcKaryawan}/3<br>`+
+      `Level ${u.pmc} · tiket ${rp(tiket())} · stok ${u.pmcStok}/${KAP[u.pmc]} ekor · pengunjung hari ini ${u.pmcTamuHari} · asisten pribadi ${asistenAda(s)?'menjaga semua usaha':'belum direkrut'}<br>`+
       `Fasilitas: ${FAS.filter(([k])=>u[k]).map(([,n])=>n).join(', ')||'belum ada'}<br>`+
       `<b>Pembukuan pemancingan</b> — pendapatan ${rp(u.pmcPendapatan)} · modal ${rp(u.pmcModal)} · gaji total ${rp(u.pmcGajiTotal)} · laba ${rp(laba)}<br>`+
       `<small>Buka 06.00–20.00. Stok habis = sepi. Lomba tiap hari ke-7. Rincian gabungan di Usaha → Pembukuan.</small>`,[],
-      [['Tebar stok ikan',tebarPanel],['Fasilitas',fasPanel],['Karyawan penjaga',karyawanPanel],['Lomba mingguan',lombaPanel],
+      [['Tebar stok ikan',tebarPanel],['Fasilitas',fasPanel],['Asisten pribadi',karyawanPanel],['Lomba mingguan',lombaPanel],
        ...(u.pmc<2?[[`Perbesar kolam stok ${KAP[2]} ekor ${rp(HARGA[1])} (tiket +${rp(10000)})`,()=>{if(spend(HARGA[1],'Perbesar pemancingan')){u.pmc=2;s.p5.rep+=5;redo()}}] as [string,()=>void]]:[])]);
   }
   // ---- tick: pengunjung, gaji, stok ----
@@ -131,14 +127,11 @@ export function makeUsaha3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     if(!u.pmcHari){u.pmcHari=s.day;u.pmcLast=now();return}
     if(s.day-u.pmcHari>60)u.pmcHari=s.day-60;
     while(u.pmcHari<s.day){u.pmcHari++;u.pmcTamuHari=0;
-      if(u.pmcKaryawan>0){const total=GAJI*u.pmcKaryawan;
-        if(s.money>=total){s.money-=total;s.spent+=total;u.pmcGajiTotal+=total;log(`Gaji penjaga kolam -${rp(total)}`);say(`Gaji ${u.pmcKaryawan} penjaga pemancingan: -${rp(total)}.`)}
-        else{u.pmcKaryawan=Math.max(0,u.pmcKaryawan-1);say('Uang tidak cukup untuk gaji, 1 penjaga pemancingan berhenti.');save();redo();return}}
-      else if(u.pmcStok>0){u.pmcStok=Math.max(0,u.pmcStok-2)}
+      if(!asistenAda(s)&&u.pmcStok>0){u.pmcStok=Math.max(0,u.pmcStok-2)}
       save()}
     const h=s.minutes/60;
     if(u.pmcStok>0&&h>=6&&h<20){
-      const gap=Math.max(26,95-FAS.filter(([k])=>u[k]).length*10-u.pmcKaryawan*9-(u.pmc>1?14:0)-(s.day%7===0?20:0));
+      const gap=Math.max(26,95-FAS.filter(([k])=>u[k]).length*10-(asistenAda(s)?9:0)-(u.pmc>1?14:0)-(s.day%7===0?20:0));
       for(let i=0;now()-u.pmcLast>=gap;i++){
         if(i>=16){u.pmcLast=now();break}
         u.pmcLast+=gap;if(u.pmcStok<=0||Math.random()>.85)continue;

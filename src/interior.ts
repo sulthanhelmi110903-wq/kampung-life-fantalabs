@@ -6,10 +6,10 @@ import type {Rect} from './world';
 type C=CanvasRenderingContext2D;
 export const RY=4200,RW=640,RH=420;
 export type Act='tidur'|'masak'|'warung'|'papan'|'koperasi'|'bengkel'|'tani'|'tulis'|'lemari';
-type Kind='akuarium'|'kasur'|'meja'|'kursi'|'rak'|'dapur'|'papan'|'bengku'|'kasir'|'lemari'|'tikar'|'pot'|'ban'|'karung'|'bangku'|'rakalat';
+type Kind='akuarium'|'kasur'|'meja'|'kursi'|'rak'|'dapur'|'papan'|'bengku'|'kasir'|'lemari'|'tikar'|'pot'|'ban'|'karung'|'bangku'|'rakalat'|'sofa'|'tv'|'kulkas'|'ac'|'rakbuku'|'kompor'|'shower'|'mejakerja'|'kasurtamu';
 /** jenis, x tengah, y alas, aksi */
 type Item=[Kind,number,number,[Act,string]?];
-const size:Record<Kind,[number,number,number]>={akuarium:[96,80,30],kasur:[110,110,74],meja:[90,64,28],kursi:[34,48,14],rak:[100,104,30],dapur:[130,88,36],papan:[220,90,0],bengku:[150,86,36],kasir:[150,70,32],lemari:[80,110,28],tikar:[170,90,0],pot:[36,50,14],ban:[60,66,24],karung:[80,58,26],bangku:[90,64,28],rakalat:[100,104,30]};
+const size:Record<Kind,[number,number,number]>={akuarium:[96,80,30],kasur:[110,110,74],meja:[90,64,28],kursi:[34,48,14],rak:[100,104,30],dapur:[130,88,36],papan:[220,90,0],bengku:[150,86,36],kasir:[150,70,32],lemari:[80,110,28],tikar:[170,90,0],pot:[36,50,14],ban:[60,66,24],karung:[80,58,26],bangku:[90,64,28],rakalat:[100,104,30],sofa:[130,72,34],tv:[110,84,24],kulkas:[64,116,30],ac:[90,44,0],rakbuku:[90,110,28],kompor:[76,84,32],shower:[70,118,26],mejakerja:[110,80,30],kasurtamu:[104,104,70]};
 const seats=(...x:[number,number][]):Item[]=>x.map(([a,b])=>['kursi',a,b]);
 const home:Item[]=[['tikar',320,300],['kasur',90,210],['meja',330,240],...seats([265,240],[395,240]),['lemari',210,140],['pot',590,150]];
 const rooms:Record<string,Item[]>={
@@ -42,6 +42,15 @@ const paint:Record<Kind,(c:C,w:number,h:number)=>void>={
   rakalat:(c,w,h)=>{wood(c,0,0,w,h,'#5d646a');for(let y=8;y<h-16;y+=30){box(c,6,y,w-12,26,'#2a2e33');for(let x=10,i=0;x<w-22;x+=22,i++){const k=(i+y)%3;if(k===0){box(c,x,y+8,16,17,'#c0392b',3);box(c,x+4,y+4,7,5,'#2b2b2b',1)}else if(k===1){dab(c,x+9,y+17,9,8,'#1d1b19');dab(c,x+9,y+17,3.5,3,'#8d9298')}else{box(c,x+6,y+4,4,21,'#c8ccd0',1);dab(c,x+8,y+6,7,5,'#c8ccd0')}}wood(c,3,y+25,w-6,5,'#8d9298')}},
   pot:(c,w,h)=>{box(c,8,h-18,w-16,18,'#a8543a',5);for(let i=0;i<20;i++)dab(c,5+rnd()*(w-10),6+rnd()*(h-28),6,4,i%3?'#3f7a2e':'#8cc24b')},
   ban:(c,w,h)=>{for(const y of[h-16,h-30,h-44]){dab(c,w/2,y,24,11,'#1d1b19');dab(c,w/2,y-4,21,8,'#3a3632');dab(c,w/2,y-4,9,3,'#111')}},
+  sofa:(c,w,h)=>{box(c,4,22,w-8,h-22,'#2f7a6a',10);box(c,0,34,20,h-34,'#25685a',8);box(c,w-20,34,20,h-34,'#25685a',8);box(c,24,38,w/2-26,20,'#3a9a86',6);box(c,w/2+2,38,w/2-26,20,'#3a9a86',6);box(c,30,26,24,16,'#e8c46a',5);box(c,w-54,26,24,16,'#d4503c',5)},
+  tv:(c,w,h)=>{box(c,8,6,w-16,52,'#1d242c',4);box(c,13,11,w-26,42,'#3a7ac0',2);dab(c,w/2,32,20,12,'#7fc4e8');box(c,20,62,w-40,14,'#6a4022');dab(c,w/2,69,4,3,'#f0c64a')},
+  kulkas:(c,w,h)=>{box(c,4,2,w-8,h-4,'#dfe8ec',6);box(c,4,34,w-8,3,'#9ab0b8',0);box(c,w-14,12,4,16,'#7a8a92',2);box(c,w-14,44,4,24,'#7a8a92',2);box(c,12,12,16,12,'#f6e3b0',2);dab(c,20,18,3,3,'#d4503c')},
+  ac:(c,w,h)=>{box(c,2,6,w-4,26,'#eef4f6',6);for(let x=10;x<w-10;x+=10)box(c,x,24,6,3,'#9ab0b8',1);dab(c,w-12,14,3,3,'#3a9a5a');for(let i=0;i<4;i++)dab(c,16+i*20,40,7,3,'#bfe0ea')},
+  rakbuku:(c,w,h)=>{wood(c,0,0,w,h,'#6a4022');for(let y=8;y<h-14;y+=32){box(c,6,y,w-12,26,'#3a2410');for(let x=10;x<w-16;x+=11)box(c,x,y+3,8,20,goods[(x+y)%5],1);wood(c,3,y+25,w-6,5,'#b0783f')}},
+  kompor:(c,w,h)=>{box(c,4,30,w-8,h-30,'#c8ccd0',4);box(c,4,22,w-8,12,'#3a3f44',3);for(const x of[20,w-20]){dab(c,x,28,11,5,'#1d1d1d');dab(c,x,25,7,4,'#55504a')}box(c,14,48,w-28,24,'#2a2e33',3);box(c,18,52,w-36,10,'#7fc4d855',2);for(let i=0;i<4;i++)dab(c,16+i*14,40,3,3,'#d4503c')},
+  shower:(c,w,h)=>{box(c,6,4,w-12,h-8,'#bfe0ea88',6);c.strokeStyle='#8aa8b4';c.lineWidth=3;c.strokeRect(6,4,w-12,h-8);box(c,w/2-3,8,6,22,'#8a94a0');dab(c,w/2,34,13,5,'#aab8c0');for(let i=0;i<14;i++)dab(c,14+(i*13)%(w-28),44+(i*17)%(h-56),2,4,'#5aa7d0')},
+  mejakerja:(c,w,h)=>{wood(c,4,34,w-8,12,'#8a5c32');for(const x of[8,w-14])wood(c,x,46,6,h-46,'#5b381c');box(c,w/2-22,8,44,28,'#1d242c',3);box(c,w/2-19,11,38,22,'#7fc4e8',2);box(c,w/2-16,38,32,6,'#3a3f44',2);dab(c,18,40,7,5,'#f4f1e8')},
+  kasurtamu:(c,w,h)=>{wood(c,0,6,w,h-6,'#7a4e28');box(c,6,14,w-12,h-24,'#eef4ea',8);box(c,16,18,w-32,24,'#fffaf0',9);box(c,6,48,w-12,h-58,'#2a7a8a',8);for(let y=56;y<h-14;y+=12)box(c,10,y,w-20,3,'#f0c25a88',1);box(c,6,48,w-12,9,'#eef4ea',3)},
   karung:(c,w,h)=>{for(const x of[22,54]){dab(c,x,h-22,21,22,'#d8c49a');box(c,x-8,2,16,14,'#c2ab7e',5);box(c,x-9,13,18,3,'#7a5a30');dab(c,x-8,h-28,6,11,'#ffffff40')}}};
 function shell(c:C,id:string){
   const tile=id==='balai'||id==='sekolah',concrete=id==='bengkel';

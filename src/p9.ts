@@ -33,9 +33,10 @@ export function makeP9(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,at:
     if(!v)return dialog('Kendaraan','Dekati atau naiki kendaraanmu dulu. Beli di Terminal.',[ok('Tutup')]);
     const w=Math.round(q.wear[v.k]??0),price=10000+w*500,near=Math.hypot(v.x-BENGKEL[0],v.y-BENGKEL[1])<300;
     const set=(p:string)=>()=>{q.pax=p;save();if(p&&!who())say(p==='anak'?'Anak harus berumur 7 hari.':'Belum menikah.')};
-    dialog('Kendaraan',`${{sepeda:'Sepeda',motor:'Motor bebek',matic:'Motor matic',mobil:'Mobil'}[v.k]??v.k} · aus ${w}%${w>=100?' (MOGOK)':''} · boncengan: ${who()?q.pax:'tidak ada'}`,[
+    dialog('Kendaraan',`${{sepeda:'Sepeda',motor:'Motor bebek',matic:'Motor matic',mobil:'Mobil'}[v.k]??v.k} · bensin ${Math.ceil(v.fuel)}% · aus ${w}%${w>=100?' (MOGOK)':w>=70?' (servis berkala jatuh tempo, melambat)':''} · servis terakhir ${s.usaha.servisHari[v.k]?'hari '+s.usaha.servisHari[v.k]:'belum pernah'} · boncengan: ${who()?q.pax:'tidak ada'}`,[
       ['Ajak pasangan',set('pasangan')],['Ajak anak',set('anak')],['Turunkan',set('')],
-      ...(near&&v.k!=='sepeda'?[[`Servis ${rp(price)}`,()=>{if(cost(price)){q.wear[v.k]=0;save();sfx('menang');say('Servis selesai.')}}] as [string,()=>void]]:[]),ok('Tutup')]);
+      ...(near&&v.k!=='sepeda'&&v.fuel<99?[[`Isi bensin penuh ${rp(Math.ceil(100-v.fuel)*200)}`,()=>{if(cost(Math.ceil(100-v.fuel)*200)){v.fuel=100;save();sfx('menang');say('Bensin penuh.')}}] as [string,()=>void]]:[]),
+      ...(near&&v.k!=='sepeda'&&w>0?[[`Servis berkala ${rp(price)}`,()=>{if(cost(price)){q.wear[v.k]=0;s.usaha.servisHari[v.k]=s.day;save();sfx('menang');say('Servis berkala selesai, seperti baru.')}}] as [string,()=>void]]:[]),ok('Tutup')]);
   }
   // ---- acara: mini-game. Tiap lomba/wahana festival maksimal 1x sehari
   // (dihitung sejak mulai, keluar di tengah tetap terhitung) agar hadiah dan
