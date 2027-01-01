@@ -34,6 +34,9 @@ import {makeUsaha,CABANG,TOWER} from './usaha';
 import {makeUsaha2,KOS,KOLAM,PABRIK} from './usaha2';
 import {makeUsaha3,PMC} from './usaha3';
 import {makeUsaha4,USAHA4_SOLIDS} from './usaha4';
+import {makeUsaha5,USAHA5_SOLIDS} from './usaha5';
+import {makeKtp} from './ktp';
+import {makeTutorial} from './tutorial';
 import {makeDesa3} from './desa3';
 import {desa3Solids} from './perluasan';
 import {makeKaryawan} from './karyawan';
@@ -49,7 +52,7 @@ export class Game extends Phaser.Scene{
   private actors:Actor[]=[];private gold:Phaser.GameObjects.Image[]=[];private rain!:Phaser.GameObjects.Particles.ParticleEmitter;private cloud!:Phaser.GameObjects.Rectangle;private weather=0;private weatherT=45;private map!:CanvasRenderingContext2D;private dot=0;
   private mist:Phaser.GameObjects.Image[]=[];private dust!:Phaser.GameObjects.Particles.ParticleEmitter;
   private folk!:Folk;private nav!:Nav;private u2!:ReturnType<typeof makeU2>;private p3!:ReturnType<typeof makeP3>;private p4!:ReturnType<typeof makeP4>;private p5!:ReturnType<typeof makeP5>;private fx?:ReturnType<typeof makeFx>;private sky!:(dt:number,h:number,w:number)=>number;private statics:Phaser.GameObjects.Image[]=[];private cullT=0;private cullables:{o:Phaser.GameObjects.GameObject&{visible:boolean;type:string;x:number;y:number;getBounds?:()=>Phaser.Geom.Rectangle;setVisible:(v:boolean)=>unknown};x:number;y:number;w:number;h:number;px:number;py:number}[]=[];private culled=new Set<unknown>();private emitters:Phaser.GameObjects.Particles.ParticleEmitter[]=[];private markT=0;private waterT=0;private d4T=0;private lampOn=false;
-  private rooms!:ReturnType<typeof makeRooms>;private room?:Room;private rp={x:0,y:0};private fit=()=>{};private guests=new Map<Npc,Phaser.GameObjects.Image>();private guestAt=new Map<Npc,{x:number;y:number;tx:number;ty:number;wait:number;t:number;dir:number}>();private amb?:ReturnType<typeof ambient>;private horizon!:ReturnType<typeof makeHorizon>;private water?:ReturnType<typeof makeWater>;private debug?:()=>void;private hidup!:ReturnType<typeof makeHidup>;private usaha!:ReturnType<typeof makeUsaha>;private usaha2!:ReturnType<typeof makeUsaha2>;private usaha3!:ReturnType<typeof makeUsaha3>;private usaha4!:ReturnType<typeof makeUsaha4>;private desa3!:ReturnType<typeof makeDesa3>;private karyawan!:ReturnType<typeof makeKaryawan>;private kota!:ReturnType<typeof makeKota>;private desa2!:ReturnType<typeof makeDesa2>;private mabar!:ReturnType<typeof makeMabar>;private d4?:ReturnType<typeof makeD4>;private feet:Foot[]=[];
+  private rooms!:ReturnType<typeof makeRooms>;private room?:Room;private rp={x:0,y:0};private fit=()=>{};private guests=new Map<Npc,Phaser.GameObjects.Image>();private guestAt=new Map<Npc,{x:number;y:number;tx:number;ty:number;wait:number;t:number;dir:number}>();private amb?:ReturnType<typeof ambient>;private horizon!:ReturnType<typeof makeHorizon>;private water?:ReturnType<typeof makeWater>;private debug?:()=>void;private hidup!:ReturnType<typeof makeHidup>;private usaha!:ReturnType<typeof makeUsaha>;private usaha2!:ReturnType<typeof makeUsaha2>;private usaha3!:ReturnType<typeof makeUsaha3>;private usaha4!:ReturnType<typeof makeUsaha4>;private usaha5!:ReturnType<typeof makeUsaha5>;private ktp!:ReturnType<typeof makeKtp>;private tutorial!:ReturnType<typeof makeTutorial>;private rescue?:{path:[number,number][];warga:Phaser.GameObjects.Image[];label:Phaser.GameObjects.Text};private desa3!:ReturnType<typeof makeDesa3>;private karyawan!:ReturnType<typeof makeKaryawan>;private kota!:ReturnType<typeof makeKota>;private desa2!:ReturnType<typeof makeDesa2>;private mabar!:ReturnType<typeof makeMabar>;private d4?:ReturnType<typeof makeD4>;private feet:Foot[]=[];
   private sitting?:{x:number;y:number};private bangunBtn?:HTMLElement;private miniZoom=1;private sleepDay=0;private sleepGuide=false;private work=0;private dir=0;private t=0;private saveT=0;private birdT=3;private tired=false;private foot=0;private toastT=0;
   private hudText='';private topText='';private cfg=loadSettings();private hud!:HTMLElement;private toast!:HTMLElement;
   constructor(){super('game')}
@@ -68,6 +71,7 @@ export class Game extends Phaser.Scene{
     if(u.pmcKopi)this.solids.push({x:2850-72,y:1960-96,w:144,h:90});
     if(u.pmcToilet)this.solids.push({x:3160-48,y:1960-92,w:96,h:86});
     this.solids.push(...USAHA4_SOLIDS(u)); // bengkel las/salon/laundry bertabrakan persis visual
+    this.solids.push(...USAHA5_SOLIDS(u)); // 10 usaha baru + Toko Serba Ada bertabrakan persis visual
     // tabrakan pohon kecil di zona lahan/usaha ikut dibersihkan
     this.solids=this.solids.filter(o=>!(o.w<=34&&o.h<=24&&clearZones.some(r=>o.x+o.w/2>r.x&&o.x+o.w/2<r.x+r.w&&o.y+o.h/2>r.y&&o.y+o.h/2<r.y+r.h)))
     this.rooms=makeRooms(this);
@@ -127,8 +131,10 @@ export class Game extends Phaser.Scene{
     makeP9(this,this.s,this.folk,t=>this.say(t),()=>{const o=this.room?this.rp:this.s;return{room:this.room?this.roomId:'',x:o.x,y:o.y}},()=>{if(this.room)this.room=this.rooms.build(this.roomId as Door['room'],this.s.p9)});
     this.hidup=makeHidup(this,this.s,this.folk,t=>this.say(t),this.p,this.lamps,()=>{if(this.cfg.sound)crow()});
     this.karyawan=makeKaryawan(this,this.s,t=>this.say(t),()=>({x:this.p.x,y:this.p.y,room:!!this.room}),this.nav);
-    this.usaha2=makeUsaha2(this,this.s,t=>this.say(t));this.usaha3=makeUsaha3(this,this.s,t=>this.say(t));this.usaha4=makeUsaha4(this,this.s,t=>this.say(t));this.desa3=makeDesa3(this,this.s,t=>this.say(t));
-    this.usaha=makeUsaha(this,this.s,t=>this.say(t),[['Kos, kolam & pabrik',()=>this.usaha2.panel()],['Usaha pemancingan',()=>this.usaha3.panel()],['Las, salon & laundry',()=>this.usaha4.panel()],['Perumahan, ruko, sumur bor & listrik',()=>this.desa3.panel()]]);
+    this.ktp=makeKtp(this,this.s,t=>this.say(t),this.folk,this.nav,()=>({x:this.p.x,y:this.p.y}));
+    this.tutorial=makeTutorial(this.s,t=>this.say(t));
+    this.usaha2=makeUsaha2(this,this.s,t=>this.say(t));this.usaha3=makeUsaha3(this,this.s,t=>this.say(t));this.usaha4=makeUsaha4(this,this.s,t=>this.say(t));this.desa3=makeDesa3(this,this.s,t=>this.say(t));this.usaha5=makeUsaha5(this,this.s,t=>this.say(t),this.nav);
+    this.usaha=makeUsaha(this,this.s,t=>this.say(t),[['Kos, kolam & pabrik',()=>this.usaha2.panel()],['Usaha pemancingan',()=>this.usaha3.panel()],['Las, salon & laundry',()=>this.usaha4.panel()],['Perumahan, ruko, sumur bor & listrik',()=>this.desa3.panel()],['Usaha baru & Toko Serba Ada',()=>this.usaha5.panel()],['KTP, KK & keluarga warga',()=>this.ktp.panel()]]);
     this.kota=makeKota(this,this.s,t=>this.say(t),keKota=>{const s=this.s;s.usaha.kota=keKota?1:0;
       if(keKota&&!this.kota.built()){this.kota.build();this.collectCullables()}
       if(keKota){s.x=BUS_KOTA.x;s.y=BUS_KOTA.y+40}else{s.x=BUS_DESA.x;s.y=BUS_DESA.y+40}
@@ -143,7 +149,7 @@ export class Game extends Phaser.Scene{
     this.events.once('shutdown',()=>this.mabar.disconnect(false));
     makeU3(this,this.s,t=>this.say(t));
     makeU4(this,this.s,t=>this.say(t));
-    if(!this.s.guide){this.s.guide=1;dialog('Cara bermain','Joystick bergerak, Lari berlari, Aksi (atau E) berinteraksi sesuai tempat.<br>Cangkul, tanam, siram, panen di sawah. Belanja di warung dan toko. Tidur di rumah. Saung untuk duduk istirahat dan neduh hujan.<br>Balai Desa: papan kerja. Jurnal: quest. Relasi: warga. Milik: kendaraan, properti, bangun, bisnis.<br>Menu: jeda, pengaturan, simpan.',[['Mulai',()=>{}]])}
+    if(!this.s.guide&&this.s.day===1&&!this.s.usaha.turMulai){this.s.guide=1;this.tutorial.mulai()}else if(!this.s.guide){this.s.guide=1;dialog('Cara bermain','Joystick bergerak, Lari berlari, Aksi (atau E) berinteraksi sesuai tempat.<br>Cangkul, tanam, siram, panen di sawah. Belanja di warung dan toko. Tidur di rumah. Saung untuk duduk istirahat dan neduh hujan.<br>Balai Desa: papan kerja. Jurnal: quest. Relasi: warga. Milik: kendaraan, properti, bangun, bisnis.<br>Menu: jeda, pengaturan, simpan.',[['Mulai',()=>{}]])}
     this.fx=makeFx(this,this.s,this.cfg,this.statics,()=>this.s.p4.main>=4);
     const rich=!this.cfg.eco;
     this.horizon=makeHorizon(this,W,this.cfg.eco);this.water=rich?makeWater(this):undefined;
@@ -313,7 +319,7 @@ export class Game extends Phaser.Scene{
     this.cameras.main.setFollowOffset(0,this.room||s.usaha.kota?0:Math.max(0,360-s.y)*.75);
     const dark=this.sky(dt,h,this.room?0:this.weather);
     this.amb?.(dt,h,dark,this.weather===2,!!this.room);this.horizon(dt,h,this.weather);this.debug?.();
-    this.fx!.update(dt);this.p5.tick(dt);this.usaha.tick(dt);this.usaha2.tick(dt);this.usaha3.tick(dt);this.usaha4.tick(dt);this.desa3.tick();this.karyawan.tick(dt);this.kota.tick(dt,dark);this.desa2.tick(dt);this.p4.tick(dt);this.p3.tick(gm,this.weather===2);this.u2.tick();if((this.markT-=dt)<0){this.markT=.2;this.mark()}
+    this.fx!.update(dt);this.p5.tick(dt);this.usaha.tick(dt);this.usaha2.tick(dt);this.usaha3.tick(dt);this.usaha4.tick(dt);this.desa3.tick();this.usaha5.tick(dt);this.ktp.tick(dt);this.tutorial.tick(dt);this.rescueTick(dt);this.karyawan.tick(dt);this.kota.tick(dt,dark);this.desa2.tick(dt);this.p4.tick(dt);this.p3.tick(gm,this.weather===2);this.u2.tick();if((this.markT-=dt)<0){this.markT=.2;this.mark()}
     if(this.cfg.sound&&(this.birdT-=dt)<0){if(dark<.5&&!this.room)chirp();this.birdT=4+Math.random()*6}
     this.life(dt);
     if(this.room)this.indoor(dt,a);else this.outdoor(dt,a,dark);
@@ -341,7 +347,8 @@ export class Game extends Phaser.Scene{
     this.s.y+=48;this.dir=0;this.say('Berdiri lagi.');storeSave(this.s);
   }
   private outdoor(dt:number,a:{x:number;y:number;run:boolean},dark:number){
-    const s=this.s,moving=Math.hypot(a.x,a.y)>.15;
+    const s=this.s;if(this.rescue){input.act=false;return} // sedang digotong warga
+    const moving=Math.hypot(a.x,a.y)>.15;
     if(this.sitting){ // duduk diam di bangku: tidak bisa gerak, neduh hujan, stamina pulih
       s.x=this.sitting.x;s.y=this.sitting.y;
       s.stamina=Phaser.Math.Clamp(s.stamina+8*dt,0,100);
@@ -385,7 +392,7 @@ export class Game extends Phaser.Scene{
     const crop=s.quest===1?this.gold.find(g=>g.visible&&Math.hypot(g.x-s.x,g.y-s.y)<50):undefined;
     if(isOpen())input.act=false;
     const mine=isOpen()?undefined:this.p4.find(s.x,s.y);
-    const own=isOpen()?undefined:this.desa2.find(s.x,s.y)??this.kota.find(s.x,s.y)??this.p5.find(s.x,s.y)??this.usaha.find(s.x,s.y)??this.usaha2.find(s.x,s.y)??this.usaha3.find(s.x,s.y)??this.usaha4.find(s.x,s.y)??this.desa3.find(s.x,s.y)??this.karyawan.find(s.x,s.y),useOwn=!!own&&(s.p5.ride>=0||own.label.startsWith('Terminal:')||/Kebun Teh|Tambang Sukamaju|Pantai Sukamaju|Gunung & Camping|Puskesmas|Homestay|Ojek Desa|Bank Desa|Bengkel Modif|Hajatan|Pos Ronda|Masjid Besar|Balai Desa Baru|SD Sukamaju Baru|Danau Besar/.test(own.label)||!who&&!mine);
+    const own=isOpen()?undefined:this.desa2.find(s.x,s.y)??this.kota.find(s.x,s.y)??this.p5.find(s.x,s.y)??this.usaha.find(s.x,s.y)??this.usaha2.find(s.x,s.y)??this.usaha3.find(s.x,s.y)??this.usaha4.find(s.x,s.y)??this.usaha5.find(s.x,s.y)??this.ktp.find(s.x,s.y)??this.desa3.find(s.x,s.y)??this.karyawan.find(s.x,s.y),useOwn=!!own&&(s.p5.ride>=0||own.label.startsWith('Terminal:')||/Kebun Teh|Tambang Sukamaju|Pantai Sukamaju|Gunung & Camping|Puskesmas|Homestay|Ojek Desa|Bank Desa|Bengkel Modif|Hajatan|Pos Ronda|Masjid Besar|Balai Desa Baru|SD Sukamaju Baru|Danau Besar/.test(own.label)||!who&&!mine);
     if(input.act&&door&&s.p5.ride<0&&!(mine&&mine.job)){input.act=false;this.enter(door);return}
     if(input.act&&crop){input.act=false;crop.setVisible(false);s.padi++;this.say(`Padi dipanen (${s.padi}/5).`)}
     if(input.act&&useOwn){input.act=false;own!.run()}
@@ -406,7 +413,7 @@ export class Game extends Phaser.Scene{
     const html=`<div class="nama">${esc} ${ico('pencil',13)}</div>`+bar('HP',s.hp,'#ff5a6e')+bar('Stamina',s.stamina,'#8fd16a')+bar('Lapar',s.food,'#f0a13c')+bar('Haus',s.water,'#4db2ff');
     if(this.hudText!==html||!this.hud.firstChild){this.hud.innerHTML=this.hudText=html;const lv=document.getElementById('lv');if(lv)lv.textContent='Lv.'+lvl(s.xp);
       const qc=document.getElementById('questcard');if(qc){const mains:[string,string,number,number][]=[['Kenal Desa','Bicara dengan 5 warga',Object.keys(s.talked).length,5],['Bantu Warga','Selesaikan 2 pekerjaan',s.p4.done,2],['Panen Besar','Panen 5 petak lahan sendiri',s.p4.harvest,5],['Festival Desa','Akrab dengan 3 warga',Object.values(s.rel).filter(r=>r>=30).length,3]];
-        const q=mains[s.p4.main];qc.innerHTML=q?`<div class="qt">${ico('quest',16)} Quest Utama</div><div class="qn">${q[0]}</div><div class="qd">${q[1]} (${Math.min(q[2],q[3])} / ${q[3]})</div><div class="qbar"><i style="width:${Math.min(100,q[2]/q[3]*100)}%"></i></div>`:`<div class="qt">${ico('trophy',16)} Quest Utama</div><div class="qn">Festival Desa</div><div class="qd">Semua quest utama selesai. Nikmati hidup di Sukamaju!</div>`}}
+        const q=mains[s.p4.main],turInfo=this.tutorial?.info();qc.innerHTML=turInfo?`<div class="qt">${ico('quest',16)} ${turInfo.judul}</div><div class="qn">${turInfo.tujuan}</div><div class="qd">Wajib keliling tata letak area (${turInfo.n} / ${turInfo.total})</div><div class="qbar"><i style="width:${turInfo.n/turInfo.total*100}%"></i></div>`:q?`<div class="qt">${ico('quest',16)} Quest Utama</div><div class="qn">${q[0]}</div><div class="qd">${q[1]} (${Math.min(q[2],q[3])} / ${q[3]})</div><div class="qbar"><i style="width:${Math.min(100,q[2]/q[3]*100)}%"></i></div>`:`<div class="qt">${ico('trophy',16)} Quest Utama</div><div class="qn">Festival Desa</div><div class="qd">Semua quest utama selesai. Nikmati hidup di Sukamaju!</div>`}}
     const top=`<div class="pills"><span class="pill">${ico(dark<.5?'sun':'moon',17)} ${String(Math.floor(h)).padStart(2,'0')}:${String(Math.floor(s.minutes%60)).padStart(2,'0')} ${phase} · Hari ${s.day}</span><span class="pill">${ico('coin',17)} Rp ${s.money.toLocaleString('id-ID')} <span class="plus">+</span></span></div><span class="pill zona">${ico('heart',14)} <b>${zone||'Desa Sukamaju'}</b> · ${['Cerah','Mendung','Hujan'][this.weather]} · ${repName(s)}${this.p4.info()}${this.u2.info()}${s.quest===1?` · Panen Padi ${s.padi}/5`:''}</span>`;
     const bar2=document.querySelector('.top');if(bar2&&(this.topText!==top||!bar2.firstChild))bar2.innerHTML=this.topText=top;
     if(!this.room&&(this.dot-=dt)<0){this.dot=.4;if(s.usaha.kota)this.kota.mini(this.map);else{const m=this.map,view=[350,700,1400,2800][this.miniZoom],k=130/view,ox=s.x-view/2,oy=s.y-view/2;m.fillStyle='#4f7c30';m.fillRect(0,0,130,130);
@@ -414,7 +421,7 @@ export class Game extends Phaser.Scene{
       m.fillStyle='#b4452f';for(const r of this.solids)if(r.w>110&&r.h>60&&r.h<200&&r.w<=310)m.fillRect((r.x-ox)*k,(r.y-oy-30)*k,r.w*k,(r.h+30)*k);
       m.fillStyle='#ffd34d';m.strokeStyle='#ffe9bd88';for(const[,r]of zones)m.strokeRect((r.x-ox)*k,(r.y-oy)*k,r.w*k,r.h*k);
       m.fillStyle='#ffd34d';for(const n of this.folk.list)if(this.folk.visible(n))m.fillRect((n.x-ox)*k-2,(n.y-oy)*k-2,4,4);
-      this.p5.mini(m,ox,oy,k);this.usaha.mini(m,ox,oy,k);this.usaha2.mini(m,ox,oy,k);this.usaha3.mini(m,ox,oy,k);this.usaha4.mini(m,ox,oy,k);this.desa3.mini(m,ox,oy,k);const g=this.p4.point();if(g){m.fillStyle='#ff3b30';m.beginPath();m.arc(Phaser.Math.Clamp((g[0]-ox)*k,6,124),Phaser.Math.Clamp((g[1]-oy)*k,6,124),6,0,7);m.fill()}
+      this.p5.mini(m,ox,oy,k);this.usaha.mini(m,ox,oy,k);this.usaha2.mini(m,ox,oy,k);this.usaha3.mini(m,ox,oy,k);this.usaha4.mini(m,ox,oy,k);this.usaha5.mini(m,ox,oy,k);this.desa3.mini(m,ox,oy,k);const g=this.p4.point();if(g){m.fillStyle='#ff3b30';m.beginPath();m.arc(Phaser.Math.Clamp((g[0]-ox)*k,6,124),Phaser.Math.Clamp((g[1]-oy)*k,6,124),6,0,7);m.fill()}
       // arahan misi: penanda berdenyut, terjepit di tepi + panah bila tujuan di luar jangkauan
       const pulse=7+Math.sin(this.time.now/220)*1.6;m.font='bold 11px sans-serif';m.textAlign='center';m.textBaseline='middle';
       for(const tg of this.targets()){const rx=(tg.x-ox)*k,ry=(tg.y-oy)*k,cx=Phaser.Math.Clamp(rx,11,119),cy=Phaser.Math.Clamp(ry,11,119),off=cx!==rx||cy!==ry;
@@ -423,6 +430,49 @@ export class Game extends Phaser.Scene{
         if(off){const a=Math.atan2(ry-65,rx-65);m.fillStyle=tg.col;m.beginPath();m.moveTo(cx+Math.cos(a)*11,cy+Math.sin(a)*11);m.lineTo(cx+Math.cos(a+2.5)*7,cy+Math.sin(a+2.5)*7);m.lineTo(cx+Math.cos(a-2.5)*7,cy+Math.sin(a-2.5)*7);m.fill()}}
       m.fillStyle='#fff';m.beginPath();m.arc(65,65,4,0,7);m.fill();m.strokeStyle='#2a190b';m.stroke()}}
     if((this.saveT+=dt)>8){this.saveT=0;storeSave(s)}
+  }
+  // Pingsan kelaparan/kehausan: warga menggotong pemain ke Puskesmas untuk berobat
+  private rescueTick(dt:number){
+    const s=this.s;
+    if(!this.rescue){
+      if(s.hp>0||this.room||s.usaha.kota)return;
+      const sebab=!s.food&&!s.water?'kelaparan dan kehausan':!s.food?'kelaparan':'kehausan';
+      input.x=input.y=0;input.run=false;
+      const warga=[0,1].map(i=>{
+        const k='gotong'+i;
+        if(!this.textures.exists(k))tex(this,k,96,126,c=>hero(c,0,0,i?'#4a6fa5':'#c4674a','#3a3f6a','',i),DPR);
+        return this.add.image(s.x+(i?46:-46),s.y,k).setOrigin(.5,.91).setScale(1/DPR).setDepth(s.y+1).setData('nocull',1)});
+      const label=this.add.text(s.x,s.y-110,'Warga menggotongmu ke Puskesmas…',{fontFamily:'Verdana',fontSize:'13px',color:'#ffedb8',backgroundColor:'#7a2a1a',padding:{x:7,y:3}}).setOrigin(.5).setDepth(s.y+60).setData('nocull',1);
+      this.rescue={path:this.nav.path([s.x,s.y],[800,2460]),warga,label};
+      dialog('Pingsan '+sebab,
+        `Darahmu habis karena ${sebab}. Warga menemukanmu dan <b>menggotongmu berjalan ke Puskesmas</b> untuk berobat. Lain kali makan dan minum sebelum lapar/haus habis!`,
+        [['Digotong warga…',()=>{}]]);
+      return;
+    }
+    const r=this.rescue;
+    while(r.path.length&&Math.hypot(r.path[0][0]-s.x,r.path[0][1]-s.y)<=6)r.path.shift();
+    if(!r.path.length){ // sampai puskesmas: berobat
+      r.warga.forEach(w=>w.destroy());r.label.destroy();this.rescue=undefined;
+      const biaya=Math.min(s.money,50000);s.money-=biaya;s.spent+=biaya;
+      s.hp=60;s.food=Math.max(s.food,50);s.water=Math.max(s.water,50);s.stamina=60;
+      s.minutes+=120;if(s.minutes>=1440){s.minutes-=1440;s.day++}
+      s.log=[`H${s.day} Berobat puskesmas -Rp${biaya.toLocaleString('id-ID')}`,...s.log].slice(0,12);
+      this.p.setAngle(0);storeSave(s);
+      dialog('Berobat di Puskesmas',
+        `Kamu diobati di Puskesmas setelah digotong warga. Biaya berobat Rp${biaya.toLocaleString('id-ID')}${biaya<50000?' (uangmu kurang, sisanya dibantu warga)':''}. HP, lapar, haus, dan stamina pulih sebagian. Jaga makan dan minummu!`,
+        [['Terima kasih, warga',()=>this.say('Sudah berobat di Puskesmas. Jaga makan dan minum!')]]);
+      return;
+    }
+    const[tx,ty]=r.path[0],dx=tx-s.x,dy=ty-s.y,dist=Math.hypot(dx,dy),step=Math.min(dist,235*dt);
+    s.x+=dx/dist*step;s.y+=dy/dist*step;
+    const dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);
+    const f=1+2*(Math.floor(this.time.now/170)%4);
+    r.warga.forEach((w,i)=>{const k='gotong'+i;
+      const kk=k+'_'+dir+f;
+      if(!this.textures.exists(kk))tex(this,kk,96,126,c=>hero(c,dir,f,i?'#4a6fa5':'#c4674a','#3a3f6a','',i),DPR);
+      w.setTexture(kk).setPosition(s.x+(i?46:-46),s.y).setDepth(s.y+1)});
+    r.label.setPosition(s.x,s.y-110).setDepth(s.y+60);
+    this.p.setPosition(s.x,s.y-26).setAngle(90).setDepth(s.y+2); // terbaring digotong
   }
   private say(t:string){if(this.fx?.event(t))this.work=.7;this.toast.textContent=t;this.toastT=3}
   private spawn(){
@@ -458,7 +508,7 @@ export class Game extends Phaser.Scene{
       else{const eat=Math.sin(n.t*1.7)>.55,i=eat?4:Math.floor(n.t*14)%4;n.img.setTexture(i?n.key+i:n.key).setFlipX(!right)}
     }
     s.food=Math.max(0,s.food-dt*.12);s.water=Math.max(0,s.water-dt*.18);
-    if(!s.food||!s.water)s.hp=Math.max(10,s.hp-dt);else s.hp=Math.min(100,s.hp+dt*.5);
+    if(!s.food||!s.water)s.hp=Math.max(0,s.hp-dt*1.6);else s.hp=Math.min(100,s.hp+dt*.5); // lapar/haus habis: darah berkurang sampai pingsan
     if((this.weatherT-=dt)<0){this.weatherT=150+Math.random()*150;this.weather=weatherFor(s.day)}
     this.folk.update(dt,s.minutes/60,this.weather===2,this.room?-9999:s.x,this.room?-9999:s.y,this.cameras.main.worldView);
   }
@@ -466,7 +516,7 @@ export class Game extends Phaser.Scene{
     const s=this.s,name=n.name;faces[name]??=this.folk.face(n);
     if(s.talked[name]!==s.day){s.talked[name]=s.day;s.rel[name]=Math.min(100,(s.rel[name]??0)+5)}
     // aksi tempat yang tertutup oleh warga tetap bisa dipakai
-    const here=this.room?undefined:this.desa2.find(s.x,s.y)??this.kota.find(s.x,s.y)??this.p4.find(s.x,s.y)??this.p5.find(s.x,s.y)??this.usaha.find(s.x,s.y)??this.usaha2.find(s.x,s.y)??this.usaha3.find(s.x,s.y)??this.usaha4.find(s.x,s.y)??this.desa3.find(s.x,s.y)??this.karyawan.find(s.x,s.y)??this.p3.find(s.x,s.y);
+    const here=this.room?undefined:this.desa2.find(s.x,s.y)??this.kota.find(s.x,s.y)??this.p4.find(s.x,s.y)??this.p5.find(s.x,s.y)??this.usaha.find(s.x,s.y)??this.usaha2.find(s.x,s.y)??this.usaha3.find(s.x,s.y)??this.usaha4.find(s.x,s.y)??this.usaha5.find(s.x,s.y)??this.ktp.find(s.x,s.y)??this.desa3.find(s.x,s.y)??this.karyawan.find(s.x,s.y)??this.p3.find(s.x,s.y);
     dialog(name,`${s.rel[name]<=5?'Halo, selamat datang di Desa Sukamaju! ':''}${s.rel[name]>=70?'Sahabatku! ':s.rel[name]>=30?'Eh, kamu lagi. ':''}${n.line}<br><small>${level(s.rel[name])} · ${s.rel[name]}/100</small>`,[
       ...(Wg.penjual[name]?[['Belanja',()=>this.p3.shop(Wg.penjual[name])] as [string,()=>void]]:[]),
       ['Misi',()=>this.misi(n)],
@@ -509,6 +559,7 @@ export class Game extends Phaser.Scene{
       if(q.to&&!m.sent){const p=this.npcPos(q.to);if(p)out.push({x:p[0],y:p[1],ch:'>',col:'#6cc8f5'})}
       else{const p=this.npcPos(g);if(p)out.push({x:p[0],y:p[1],ch:M.ready(s,g,this.job(g))?'?':'…',col:M.ready(s,g,this.job(g))?'#8fd16a':'#ffffff'})}}
     if(s.quest===1&&s.padi<5)out.push({x:700,y:1130,ch:'…',col:'#e8c33c'});
+    const tur=this.tutorial?.target();if(tur)out.push({x:tur.x,y:tur.y,ch:'T',col:'#ffd34d'});
     if(this.sleepGuide||s.minutes>=1320){const p=this.sleepSpot();out.push({x:p[0],y:p[1],ch:'Z',col:'#b9a2ff'})}
     if(this.mabar?.active()){for(const p of this.mabar.players())if(p.name!==s.name)out.push({x:p.x,y:p.y,ch:'M',col:'#7fd16a'});
       const e=this.mabar.event();if(e)out.push({x:e.x,y:e.y,ch:'★',col:'#ffd23f'})}

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import {tex,hero,WALK,BLINK} from './art';
+import {tex,hero,WALK,BLINK,WORK} from './art';
 import {Nav,P} from './nav';
 import {DPR} from './hd';
 import {RoomId,doorOf} from './places';
@@ -84,6 +84,15 @@ export class Folk{
     if(this.fest&&!rain)return['f',[places.lapangan[0]+(n.i%8)*40,places.lapangan[1]+(n.i%4)*35]];
     if(h<6||h>=18.5||rain)return go('h',n.home);
     if(line){const[x,y]=queues[line[0]];return[line[0]+line[1],[x+line[1]*52,y]]}
+    // aktivitas kehidupan asli bergilir (bukan notif): warga jalan sendiri
+    // ibadah, belanja, berobat/bank, mancing/olahraga, lalu kembali kerja
+    if(!rain&&n.job!=='bebas'){
+      if(h>=6&&h<7&&n.i%4===0)return['a-ibadah',[690+(n.i%6)*38,880]];
+      if(h>=10&&h<11&&n.i%5===1)return n.i%10===1?['a-belanja-toko',[2860+(n.i%3)*60-60,2760]]:['a-belanja',[1290+(n.i%6)*40,855]];
+      if(h>=13&&h<14&&n.i%7===3)return n.i%14===3?['a-berobat',[800,2460]]:['a-bank',[1240,2460]];
+      if(h>=15&&h<16&&n.i%5===2)return n.i%10===2?['a-mancing',[3000+(n.i%4)*50-75,1460]]:['a-olahraga',[380+(n.i%7)*42,2280]];
+      if(h>=17&&h<18.5&&n.i%4===3)return['a-ibadah-sore',[690+(n.i%6)*38,880]];
+    }
     if(n.job==='bebas'){const titik:[number,number][]=[[1290,790],[1360,520],[690,860],[420,1430],[380,2240],[1050,2830],[900,2310],[620,640],[1910,1010],[3000,1460]];
       const[x,y]=titik[(n.i+Math.floor(h/3))%titik.length];return['b'+Math.floor(h/3),[x+(n.i%5-2)*36,y+(n.i%3)*24]]}
     if(h>=16.5)return['n',[places.lapangan[0]+(n.i%8)*40,places.lapangan[1]+(n.i%4)*35]];
@@ -105,7 +114,7 @@ export class Folk{
           if(l<=left){[n.x,n.y]=next;n.path.shift();left-=l}else{n.x+=dx/l*left;n.y+=dy/l*left;left=0}}
         dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);f=1+2*(Math.floor(this.sc.time.now/170+n.i)%(WALK/2));
         if(!n.path.length&&n.to)n.room=n.to;
-      }else{if(n.goal[0]==='q')dir=1;f=idleFrame(this.sc.time.now,n.i)}
+      }else{if(n.goal[0]==='q')dir=1;f=n.goal.startsWith('a-')?(Math.floor(this.sc.time.now/900+n.i)%3===2?BLINK:WORK+(Math.floor(this.sc.time.now/450)%2)):idleFrame(this.sc.time.now,n.i)}
       const seen=!n.room&&n.x>v.x-80&&n.x<v.right+80&&n.y>v.y-20&&n.y<v.bottom+130;
       if(!seen){n.img?.setVisible(false);continue}
       const key=this.key(n,dir,f);if(f===0)this.key(n,dir,BLINK);

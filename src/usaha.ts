@@ -154,15 +154,17 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
        ['Kembali',panel]]);
   }
   function pembukuan(){
-    const bisnis=q.income+u.pendapatan+u.pendapatan2+u.pmcPendapatan+u.waralabaPendapatan+u.lasPendapatan+u.salonPendapatan+u.laundryPendapatan+u.rukoDesaPendapatan+u.sumurBorPendapatan;
+    const u5pend=Object.entries(u.u5pend).reduce((a,[k,v])=>a+(u.u5owner[k]===1?v:0),0),u5modal=Object.entries(u.u5modal).reduce((a,[k,v])=>a+(u.u5owner[k]===1?v:0),0);
+    const bisnis=q.income+u.pendapatan+u.pendapatan2+u.pmcPendapatan+u.waralabaPendapatan+u.lasPendapatan+u.salonPendapatan+u.laundryPendapatan+u.rukoDesaPendapatan+u.sumurBorPendapatan+u5pend+u.tokoPend;
     const kerja=Math.max(0,s.earned-bisnis);
     const modalWarung=warungAda()?1200000:0;
-    const modalUsaha=modalWarung+u.modal+u.modal2+u.pmcModal+u.waralabaModal+u.lasModal+u.salonModal+u.laundryModal+u.rukoDesaModal+u.sumurBorModal+u.listrikModal;
-    const laba=bisnis-modalUsaha-u.gajiTotal-u.pmcGajiTotal-u.lasGaji-u.salonGaji-u.laundryGaji-u.karGajiTotal;
+    const modalUsaha=modalWarung+u.modal+u.modal2+u.pmcModal+u.waralabaModal+u.lasModal+u.salonModal+u.laundryModal+u.rukoDesaModal+u.sumurBorModal+u.listrikModal+u5modal+u.tokoModal;
+    const laba=bisnis-modalUsaha-u.gajiTotal-u.pmcGajiTotal-u.lasGaji-u.salonGaji-u.laundryGaji-u.karGajiTotal-u.tokoGaji;
     sheet('Pembukuan keuangan',
       `<b>Penghasilan kerja &amp; lainnya</b> (kerja, misi, jual hasil tani/ikan): ${rp(kerja)}<br>`+
       `<b>Penghasilan warung/bisnis</b>: ${rp(bisnis)}<br>`+
       `&nbsp;&nbsp;Warung utama: ${rp(q.income)} · Cabang desa/kota/menu musiman/online: ${rp(u.pendapatan)} · Royalti waralaba: ${rp(u.waralabaPendapatan)} · Kos/kolam/pabrik: ${rp(u.pendapatan2)} · Pemancingan: ${rp(u.pmcPendapatan)}<br>`+
+      `&nbsp;&nbsp;10 usaha baru milikmu: ${rp(u5pend)} · Toko Serba Ada: ${rp(u.tokoPend)} (gaji karyawan toko ${rp(u.tokoGaji)})<br>`+
       `&nbsp;&nbsp;Bengkel las: ${rp(u.lasPendapatan)} · Salon: ${rp(u.salonPendapatan)} · Laundry: ${rp(u.laundryPendapatan)} (pembukuan terpisah per usaha)<br>Ruko desa: ${rp(u.rukoDesaPendapatan)} · Sumur bor: ${rp(u.sumurBorPendapatan)} · Tagihan listrik: ${rp(u.listrikTagihan)}<br>`+
       `<b>Modal usaha</b>: ${rp(modalUsaha)} (warung ${rp(modalWarung)} + cabang/karyawan/tower ${rp(u.modal)} + kos/kolam/pabrik ${rp(u.modal2)} + pemancingan ${rp(u.pmcModal)})<br>`+
       `Kota besar: gaji kantor & kerja kota ${rp(u.kotaGaji)} (penghasilan kerja) · bisnis kota ${rp(u.kotaBisnis)} · modal kota ${rp(u.kotaModal)} · biaya kota ${rp(u.kotaBiaya)} · pinjaman bank ${rp(u.pinjam)}<br>`+

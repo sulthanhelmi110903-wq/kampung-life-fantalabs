@@ -26,6 +26,7 @@ export const paths:Seg[]=[
  [1460,2680,1610,2680,44],[1610,2680,1610,2950,44], // kos: jalur timur menghindari cabang terminal
  [1500,1080,1500,900,46],[1680,1620,1470,1620,44], // pabrik ke jalan utara, kolam ke jalan vertikal
  [3000,1870,3000,2950,48],[2730,1900,3000,1900,40],[3270,1900,3000,1900,40],[2850,1960,3000,1960,40],[3160,1960,3000,1960,40], // pemancingan + fasilitas ke jalan utama
+ [2860,2735,2860,2950,48],[2860,2735,2495,2735,40], // Toko Serba Ada depan lahan samping warung ke jalan utama
  [2150,5600,2150,5900,44],[2150,6200,2150,6500,44], // sumur bor & gardu ke jalan grid selatan
  // jalur masuk tiap lot perumahan/ruko distrik baru (pintu ke jalan di selatan lot)
  ...[4400,5000,5600,6200,6800].flatMap(y=>[215,715,1315,2680,3280].map(x=>[x,y,x,y+300,44] as Seg))];

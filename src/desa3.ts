@@ -32,7 +32,7 @@ export function makeDesa3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   },DPR);
   for(const[l,i]of LOTS.map((l,i)=>[l,i] as const)){
     const milikPemain=l.x===RUKO_PEMAIN.x&&l.y===RUKO_PEMAIN.y;
-    if(terpakai.has(i)||(milikPemain&&u.rukoDesa))continue;
+    if(terpakai.has(i)||(i>=5&&i<=14)||(milikPemain&&u.rukoDesa))continue; // lot 5-14: 10 usaha baru (usaha5)
     sc.add.image(l.x,l.y+40,'lotkosong').setOrigin(.5,1).setDepth(l.y+40).setScale(1/DPR);
     papan(l.x,l.y+96,`${l.blok} • ${l.jenis==='ruko'?'lahan ruko':'lahan rumah'}`,'#2f5a44');
   }
@@ -169,7 +169,7 @@ export function makeDesa3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     if(Math.abs(px-GARDU.x)<170&&Math.abs(py-GARDU.y)<190)
       return{label:u.listrik?'Gardu listrik':'Rencana gardu listrik',run:panel};
     for(const[l,i]of LOTS.map((l,i)=>[l,i] as const))
-      if(!terpakai.has(i)&&Math.abs(px-l.x)<210&&py>l.y-260&&py<l.y+110)
+      if(!terpakai.has(i)&&!(i>=5&&i<=14)&&Math.abs(px-l.x)<210&&py>l.y-260&&py<l.y+110)
         return{label:l.blok,run:()=>sheet(l.blok,`<p>Lahan kosong ${l.jenis==='ruko'?'ruko':'perumahan'} tertata, siap dibangun. Warga akan pindah & membuka usaha di lahan seperti ini bertahap (${nPindah}/${PINDAH.length} sudah pindah).</p>`,[])};
     return null;
   }
