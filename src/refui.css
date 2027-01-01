@@ -1,0 +1,102 @@
+/* Referensi UI Sulthan (1 Jan 2027): penempatan sejajar grid, ikon SVG premium,
+   panel cokelat-emas, pill atas, menu awal kiri. Dimuat terakhir. */
+:root{--cok:#5a3a1e;--cok2:#3a2412;--emas2:#e8b84a;--krem2:#fff3d6}
+.ic{flex:none;vertical-align:-4px}
+/* --- baris atas sejajar --- */
+.face{left:calc(8px + env(safe-area-inset-left));top:8px;width:54px;height:54px;z-index:5}
+#lv{position:absolute;left:calc(14px + env(safe-area-inset-left));top:56px;z-index:6;background:linear-gradient(180deg,#2a7ac0,#155a96);border:2px solid #bfe3ff;color:#fff;font-size:11px;font-weight:900;padding:1px 9px;border-radius:999px;box-shadow:0 3px 8px #0008}
+.hud{left:calc(70px + env(safe-area-inset-left));top:8px;width:172px;padding:5px 10px 7px;border-radius:14px;z-index:5}
+.hud .nama{font-size:14px;font-weight:900;color:#ffe7a8;display:flex;align-items:center;gap:5px;line-height:1.15}
+.hud .row{gap:5px;margin-top:3px}
+.hud .bar{flex:1;width:auto;height:11px;border-radius:6px;background:#1c0f04;border:1px solid #00000088;overflow:hidden;position:relative}
+.hud .bar i{border-radius:5px;box-shadow:inset 0 2px 2px #ffffff66}
+.hud .bar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:8.5px;color:#fff;text-shadow:0 1px 2px #000;line-height:1}
+.top{top:8px;transform:translateX(-50%);background:none!important;border:0;box-shadow:none!important;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;z-index:5}
+.top .pills{display:flex;gap:7px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#4a2f18ee,#2a190bee);border:2px solid var(--emas2);border-radius:999px;padding:4px 13px;font-size:13px;font-weight:900;color:var(--krem2);box-shadow:0 5px 14px #0007,inset 0 1px #ffe9bd55;white-space:nowrap}
+.pill.zona{font-size:11.5px;padding:3px 12px;border-radius:13px;text-align:center;line-height:1.3}
+.pill .plus{background:linear-gradient(180deg,#7fd16a,#3f8a2a);border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:14px;line-height:1}
+.mini{right:calc(8px + env(safe-area-inset-right));top:8px;width:86px;height:86px;border-radius:50%;z-index:5}
+.mz{right:calc(12px + env(safe-area-inset-right));width:25px;height:25px;font-size:15px;z-index:6;background:linear-gradient(180deg,#7a5030,#422a16);border:2px solid var(--emas2);color:#ffe7a8;border-radius:50%;padding:0;line-height:1}
+#mzin{top:66px}#mzout{top:66px;right:calc(42px + env(safe-area-inset-right))}
+#banjir{top:96px;z-index:6;display:flex;align-items:center;gap:7px;border-radius:999px;padding:5px 16px;box-shadow:0 6px 16px #0008}
+/* --- kartu quest kiri --- */
+#questcard{position:absolute;left:calc(8px + env(safe-area-inset-left));top:104px;width:178px;z-index:4;background:linear-gradient(180deg,#2a3a1ee8,#16240fe8);border:2px solid #9ccc4a;border-radius:15px;padding:8px 11px;color:#eaffd6;box-shadow:0 7px 18px #0008;pointer-events:none}
+#questcard .qt{color:#ffd23f;font-weight:900;font-size:12.5px;display:flex;gap:6px;align-items:center}
+#questcard .qn{font-weight:900;font-size:13.5px;margin-top:2px}
+#questcard .qd{font-size:11.5px;opacity:.92;line-height:1.35}
+#questcard .qbar{height:7px;background:#0008;border-radius:4px;margin-top:5px;overflow:hidden}
+#questcard .qbar i{display:block;height:100%;background:linear-gradient(90deg,#9ccc4a,#ffd23f);border-radius:4px}
+/* --- grid tombol kanan sejajar (referensi) --- */
+#rgrid{position:absolute;right:calc(8px + env(safe-area-inset-right));top:100px;display:grid;grid-template-columns:67px 67px;gap:5px;z-index:5}
+#rgrid .btn{position:relative!important;inset:auto!important;width:67px!important;height:41px!important;min-height:0;margin:0;padding:2px 1px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:10.5px;line-height:1.05;border-radius:13px;text-transform:capitalize;background:linear-gradient(180deg,#8a5a2e,#5d3a1c);border:2px solid var(--emas2);box-shadow:0 4px 0 #241305,inset 0 1px #ffe9bd77}
+#rgrid .btn::before{content:'';width:19px;height:19px;background:center/contain no-repeat}
+#rgrid #mabar{background:linear-gradient(180deg,#2a8ac0,#155a96);border-color:#bfe3ff}
+#rgrid #act,#rgrid #run,#rgrid #horn{grid-column:1/-1;width:139px!important;height:43px!important;flex-direction:row;gap:8px;font-size:14.5px;font-weight:900}
+#rgrid #act{background:linear-gradient(180deg,#a8682a,#6e3f14)!important}
+#rgrid #run{background:linear-gradient(180deg,#8a5a2e,#4a2c10)!important}
+#rgrid #act::before,#rgrid #run::before,#rgrid #horn::before{width:24px;height:24px}
+#rgrid .btn[hidden]{display:none}
+/* --- nav bawah tengah sejajar --- */
+#p4nav{bottom:max(6px,env(safe-area-inset-bottom));gap:6px;padding:6px;border-radius:17px;z-index:5}
+#p4nav .btn{width:66px;min-height:46px;margin:0;padding:3px 1px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:11px;line-height:1.05;border-radius:12px}
+#p4nav .btn::before{content:'';width:20px;height:20px;background:center/contain no-repeat}
+.toast{bottom:66px;z-index:6}
+#bangun{bottom:118px!important}
+/* --- menu awal referensi --- */
+#mainmenu{position:absolute;inset:0;z-index:3;pointer-events:none}
+#mainmenu .kiri{position:absolute;left:calc(18px + env(safe-area-inset-left));top:12px;width:min(300px,40vw);display:flex;flex-direction:column;gap:7px;pointer-events:auto}
+#mainmenu .logo{text-align:center;padding:8px 10px 7px}
+#mainmenu .logo h1{font-size:clamp(26px,5.2vw,44px);line-height:.95;color:#ffd23f;text-shadow:0 3px 0 #8a4d16,0 6px 0 #4d2f17}
+#mainmenu .logo small{display:block;margin-top:5px;background:#fff3d6;color:#5a3a1e;border-radius:999px;padding:2px 10px;font-weight:900;font-size:11.5px}
+#mainmenu .mbtn{display:flex;align-items:center;gap:11px;width:100%;margin:0;padding:9px 16px;font-size:16.5px;font-weight:900;text-align:left;border-radius:14px;background:linear-gradient(180deg,#7a5030,#422a16);border:2px solid var(--emas2);color:#fff3d6;box-shadow:0 4px 0 #241305,inset 0 1px #ffe9bd66}
+#mainmenu .mbtn.utama{background:linear-gradient(180deg,#ffd23f,#f09a1e);color:#4d2f17;font-size:19px;padding:12px 16px;border-color:#fff3b0}
+#mainmenu .mbtn:disabled{opacity:.45}
+#mainmenu .atas{position:absolute;right:calc(12px + env(safe-area-inset-right));top:10px;display:flex;gap:7px;pointer-events:auto}
+#mainmenu .atas .btn,#mainmenu .bawah .btn{width:64px;height:58px;margin:0;padding:4px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;border-radius:15px;background:linear-gradient(180deg,#3a3f4ae8,#1e222ce8);border:2px solid #8a93a8;color:#fff}
+#mainmenu .bawah{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:12px;display:flex;gap:7px;pointer-events:auto}
+#mainmenu .sambut{position:absolute;left:calc(14px + env(safe-area-inset-left));bottom:12px;max-width:min(430px,52vw);background:#16240fd9;border:2px solid #9ccc4a;border-radius:15px;color:#eaffd6;padding:8px 13px;font-size:12.5px;line-height:1.4;pointer-events:auto}
+#mainmenu .papan{position:absolute;right:16%;bottom:21%;background:repeating-linear-gradient(4deg,#8a5a30 0 9px,#9c6a39 9px 15px);border:4px solid #4d2f17;border-radius:10px;color:#fff3d6;font-weight:900;text-align:center;padding:8px 18px;font-size:clamp(14px,2.4vw,24px);line-height:1.15;box-shadow:0 7px 0 #2a190b;pointer-events:none}
+#mainmenu .versi{position:absolute;left:50%;transform:translateX(-50%);top:10px;pointer-events:auto}
+#mainmenu .tokoh{position:absolute;left:46%;bottom:9%;pointer-events:none;filter:drop-shadow(0 8px 8px #0006)}
+@media(max-height:430px){
+ .hud{width:150px}.hud .bar{height:9px}.face{width:46px;height:46px}#lv{top:48px}
+ .mini{width:76px;height:76px}#mzin,#mzout{top:58px}
+ #rgrid{top:90px;grid-template-columns:62px 62px}#rgrid .btn{width:62px!important;height:37px!important;font-size:10px}
+ #rgrid #act,#rgrid #run,#rgrid #horn{width:129px!important;height:39px!important}
+ #questcard{top:92px;width:158px;padding:6px 9px}
+ #p4nav .btn{width:60px;min-height:42px}
+ #mainmenu .kiri{gap:5px}#mainmenu .mbtn{padding:6px 13px;font-size:14.5px}#mainmenu .mbtn.utama{padding:9px 13px;font-size:17px}
+ #mainmenu .atas .btn,#mainmenu .bawah .btn{width:56px;height:50px}
+ #mainmenu .sambut{display:none}
+}
+#rgrid #hidup::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M2%2012h20M2%2012v6M22%2012v6M2%2018h20M6%2012V9a2%202%200%200%201%202-2h8a2%202%200%200%201%202%202v3%27%20fill%3D%27%237fd16a40%27%20stroke%3D%27%237fd16a%27%20stroke-width%3D%272.1%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E")}
+#rgrid #menu::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M4%204h7v7H4zM13%204h7v7h-7zM4%2013h7v7H4zM13%2013h7v7h-7z%27%20fill%3D%27%23cfd8e340%27%20stroke%3D%27%23cfd8e3%27%20stroke-width%3D%272.1%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E")}
+#rgrid #evb::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M5%204h14a2%202%200%200%201%202%202v14a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2V6a2%202%200%200%201%202-2zM3%2010h18M8%202v4M16%202v4M9%2016l2%202%204-4%27%20fill%3D%27%23ff7a7a40%27%20stroke%3D%27%23ff7a7a%27%20stroke-width%3D%272.1%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E")}
+#rgrid #desa::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M3%2021h18M5%2021V10l7-6%207%206v11M12%2021v-5M8%2012h.01M16%2012h.01%27%20fill%3D%27%23ffb52e40%27%20stroke%3D%27%23ffb52e%27%20stroke-width%3D%272.1%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E")}
+#rgrid #mabar::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M16%2021v-2a4%204%200%200%200-4-4H6a4%204%200%200%200-4%204v2M9%2011a4%204%200%201%200%200-8%204%204%200%200%200%200%208zM22%2021v-2a4%204%200%200%200-3-3.9M16%203.1a4%204%200%200%201%200%207.8%27%20fill%3D%27%234db2ff40%27%20stroke%3D%27%234db2ff%27%20stroke-width%3D%272.1%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E")}
+#rgrid #petb::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M12%2013c3%200%206%202.2%206%204.6%200%201.8-1.4%202.9-3.2%202.9-1%200-1.7-.4-2.8-.4s-1.8.4-2.8.4C7.4%2020.5%206%2019.4%206%2017.6%206%2015.2%209%2013%2012%2013zM5.5%2010a1.8%202.2%200%201%200%20.1%200M9.3%206.6a1.9%202.4%200%201%200%20.1%200M14.7%206.6a1.9%202.4%200%201%200%20.1%200M18.5%2010a1.8%202.2%200%201%200%20.1%200%27%20fill%3D%27%23ff9d5c40%27%20stroke%3D%27%23ff9d5c%27%20stroke-width%3D%272.1%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E")}
+#rgrid #ctx::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M12%2021s-7-6-7-11a7%207%200%200%201%2014%200c0%205-7%2011-7%2011zM12%2012.5a2.5%202.5%200%201%200%200-5%202.5%202.5%200%200%200%200%205z%27%20fill%3D%27%23ff5a6e40%27%20stroke%3D%27%23ff5a6e%27%20stroke-width%3D%272.1%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E")}
+#rgrid #bag::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M5%208h14l1.2%2012.2a1.8%201.8%200%200%201-1.8%201.8H5.6a1.8%201.8%200%200%201-1.8-1.8zM8.5%2011V6.5a3.5%203.5%200%200%201%207%200V11M8.5%2015h7%27%20fill%3D%27%23ffb52e40%27%20stroke%3D%27%23ffb52e%27%20stroke-width%3D%272.1%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E")}
+#rgrid #act::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M8%2013V5.5a1.8%201.8%200%200%201%203.6%200V11m0-6.5v-1a1.8%201.8%200%200%201%203.6%200V11m0-6.8a1.8%201.8%200%200%201%203.6%200V13m0-5a1.8%201.8%200%200%201%203.6%200v4c0%205-3.2%208-8%208-4.4%200-6-2.6-8.6-7.4-.8-1.5.8-2.9%202.2-1.9L8%2013%27%20fill%3D%27%23ffe9bd40%27%20stroke%3D%27%23ffe9bd%27%20stroke-width%3D%272.1%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E")}
+#rgrid #run::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M14.5%204.5h.01M7%2021l3.6-5.6L8.4%2012l3-5%203.2%203.6L19%2012M11.6%2013.8l4%201.8V21M9.4%208.6%205%2011%27%20fill%3D%27%237fd16a40%27%20stroke%3D%27%237fd16a%27%20stroke-width%3D%272.1%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E")}
+#rgrid #horn::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M4%2010v4h3l7%205V5l-7%205zM17%209a4.5%204.5%200%200%201%200%206M19.5%206.5a8%208%200%200%201%200%2011%27%20fill%3D%27%23ffd23f40%27%20stroke%3D%27%23ffd23f%27%20stroke-width%3D%272.1%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E")}
+#p4nav .btn:nth-child(1)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M6%202h13v20H6zM6%202v20M10%207h5M10%2011h5%27%20fill%3D%27%237fd16a40%27%20stroke%3D%27%237fd16a%27%20stroke-width%3D%272.1%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E")}
+#p4nav .btn:nth-child(2)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M16%2021v-2a4%204%200%200%200-4-4H6a4%204%200%200%200-4%204v2M9%2011a4%204%200%201%200%200-8%204%204%200%200%200%200%208zM17.5%2011.5l1.8%201.8%203.2-3.5%27%20fill%3D%27%23ff9ecf40%27%20stroke%3D%27%23ff9ecf%27%20stroke-width%3D%272.1%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E")}
+#p4nav .btn:nth-child(3)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M14%2010a5%205%200%201%200%205%205c0-.5-.1-1-.2-1.4L21%2011.4V7h-4.4L14.4%204.8A5%205%200%200%200%2014%2010zM7.5%2012.5h.01%27%20fill%3D%27%23ffd23f40%27%20stroke%3D%27%23ffd23f%27%20stroke-width%3D%272.1%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E")}
+#p4nav .btn:nth-child(4)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M12%2021a9%209%200%201%200%200-18%209%209%200%200%200%200%2018zM15.5%208.5%2013%2013l-4.5%202.5L11%2011z%27%20fill%3D%27%234db2ff40%27%20stroke%3D%27%234db2ff%27%20stroke-width%3D%272.1%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E")}
+#p4nav .btn:nth-child(5)::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M3%209l1.8-5h14.4L21%209M3%209v11h18V9M3%209a3%203%200%200%200%206%200%203%203%200%200%200%206%200%203%203%200%200%200%206%200M8%2020v-5h8v5%27%20fill%3D%27%23ff9d5c40%27%20stroke%3D%27%23ff9d5c%27%20stroke-width%3D%272.1%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E")}#mainmenu #mabar{position:relative;left:auto;top:auto}
+#questcard .qt{white-space:nowrap}
+.panel,#dlg{z-index:8}
+#questcard{top:122px}
+#mainmenu .mbtn.utama .ic{filter:brightness(.3)}
+@media(max-height:430px){
+ #questcard{top:116px}
+ #mainmenu .kiri{top:6px;gap:4px;width:min(270px,38vw)}
+ #mainmenu .logo{padding:5px 8px 5px}#mainmenu .logo h1{font-size:27px}#mainmenu .logo small{font-size:10px;margin-top:3px}
+ #mainmenu .mbtn{padding:5px 12px;font-size:13.5px;border-radius:12px}
+ #mainmenu .mbtn.utama{padding:7px 12px;font-size:16px}
+ #mainmenu .tokoh{transform:scale(.82);transform-origin:bottom left}
+}
+#rgrid #bag,#rgrid #act,#rgrid #run{background-image:linear-gradient(180deg,#8a5a2e,#5d3a1c)!important}
+#rgrid #act{background-image:linear-gradient(180deg,#a8682a,#6e3f14)!important}

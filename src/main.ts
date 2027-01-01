@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import './style.css';
 import './premium.css';
+import './refui.css';
 import {Menu} from './menu';
 import {Game} from './game';
 import {DPR} from './hd';

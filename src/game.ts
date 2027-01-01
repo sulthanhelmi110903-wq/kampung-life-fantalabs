@@ -36,6 +36,8 @@ import {makeUsaha3,PMC} from './usaha3';
 import {makeKota,KOTA,BUS_DESA,BUS_KOTA} from './kota';
 import {makeDesa2} from './desa2';
 import {makeMabar} from './mabar';
+import {ico} from './icons';
+import {lvl} from './p3';
 interface Actor{img:Phaser.GameObjects.Image;key:string;x:number;y:number;t:number;range:number;bx:number;name?:string}
 export class Game extends Phaser.Scene{
   private s!:Save;private p!:Phaser.GameObjects.Image;private solids:Rect[]=[];
@@ -93,7 +95,7 @@ export class Game extends Phaser.Scene{
       const vw=Math.max(RW,this.scale.width/cam.zoom),vh=Math.max(RH,this.scale.height/cam.zoom);cam.setBounds((RW-vw)/2,RY+(RH-vh)/2,vw,vh)};this.fit=fit;
     fit();this.scale.on('resize',fit);
     const ui=document.getElementById('ui')!;
-    ui.innerHTML='<canvas class="face" width="60" height="60"></canvas><div class="hud"></div><div class="top"></div><div class="toast"></div><canvas class="mini" width="130" height="130"></canvas><button class="btn mz" id="mzin" aria-label="Perbesar minimap">+</button><button class="btn mz" id="mzout" aria-label="Perkecil minimap">−</button><button class="btn round" id="bag">Tas</button><button class="btn" id="menu">Menu</button><button class="btn" id="mabar">Mabar</button>';
+    ui.innerHTML='<canvas class="face" width="60" height="60"></canvas><span id="lv"></span><div class="hud"></div><div id="questcard"></div><div class="top"></div><div class="toast"></div><canvas class="mini" width="130" height="130"></canvas><button class="btn mz" id="mzin" aria-label="Perbesar minimap">+</button><button class="btn mz" id="mzout" aria-label="Perkecil minimap">−</button><div id="rgrid"><button class="btn" id="bag">Tas</button><button class="btn" id="menu">Menu</button><button class="btn" id="mabar">Mabar</button></div>';
     this.hud=ui.querySelector('.hud')!;ui.querySelector<HTMLCanvasElement>('.face')!.getContext('2d')!.drawImage(this.textures.get('p00').getSourceImage() as HTMLCanvasElement,18*DPR,0,60*DPR,60*DPR,0,0,60,60);this.toast=ui.querySelector('.toast')!;
     touchControls(ui);input.act=false;
     const bangun=document.createElement('button');bangun.className='btn';bangun.id='bangun';bangun.textContent='Bangun';bangun.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:64px;width:auto;margin:0;padding:12px 34px;display:none;background:#8a5a30;z-index:6';bangun.onclick=()=>this.stand();ui.append(bangun);this.bangunBtn=bangun;
@@ -137,6 +139,12 @@ export class Game extends Phaser.Scene{
     this.debug=debugView(this,this.solids,this.folk);
     this.d4=rich?makeD4(this,this.statics,this.cfg.quality===1):undefined;
     if(location.search.includes('debug'))(window as unknown as {kl:Game}).kl=this;
+    {const rg=ui.querySelector('#rgrid')!;for(const id of['hidup','menu','evb','desa','mabar','petb','ctx','bag','horn','act','run']){const b=document.getElementById(id);if(b)rg.append(b)}
+     const open=sessionStorage.getItem('kl.open');sessionStorage.removeItem('kl.open');
+     if(open)setTimeout(()=>{if(open==='mabar')ui.querySelector<HTMLElement>('#mabar')?.click();
+       else if(open==='menu')ui.querySelector<HTMLElement>('#menu')?.click();
+       else if(open==='harian')document.getElementById('evb')?.click();
+       else{const t=open==='jurnal'?'Jurnal':'Usaha';Array.from(document.querySelectorAll<HTMLElement>('#p4nav .btn')).find(b=>b.textContent===t)?.click()}},450)}
     ui.insertAdjacentHTML('afterbegin','<div id="grade"></div>');
     persist();
   }
@@ -326,10 +334,11 @@ export class Game extends Phaser.Scene{
     const zone=this.room?.name??(s.usaha.kota?'Kota Sebelah':zones.find(([,r])=>s.x>=r.x&&s.x<r.x+r.w&&s.y>=r.y&&s.y<r.y+r.h)?.[0]??'');
     const esc=s.name.replace(/[<&]/g,'');
     const phase=h<5||h>=19?'Malam':h<11?'Pagi':h<15?'Siang':'Sore';
-    const html=`<b>${esc}</b>`+bar('HP',s.hp,'#d9534f')+bar('Stamina',s.stamina,'#8fd16a')+bar('Lapar',s.food,'#e0a13c')+bar('Haus',s.water,'#4fa8d8');
-    if(this.hudText!==html||!this.hud.firstChild)this.hud.innerHTML=this.hudText=html;
-    const icon=`<svg viewBox="0 0 16 16" width="14" height="14"><path fill="${dark<.5?'#ffd23f':'#cfe0ff'}" d="${dark<.5?'M8 4a4 4 0 1 0 .1 0M7 0h2v3H7zM7 13h2v3H7zM0 7h3v2H0zM13 7h3v2h-3z':'M10 1A7 7 0 1 0 15 11 6 6 0 0 1 10 1z'}"/></svg>`;
-    const top=`${icon} <b>Rp${s.money.toLocaleString('id-ID')}</b> · ${String(Math.floor(h)).padStart(2,'0')}.${String(Math.floor(s.minutes%60)).padStart(2,'0')} ${phase}, ${['Cerah','Mendung','Hujan'][this.weather]}<br><small>${zone}${this.p4.info()} · ${repName(s)}${this.u2.info()}${s.quest===1?` · Panen Padi ${s.padi}/5`:''}</small>`;
+    const html=`<div class="nama">${esc} ${ico('pencil',13)}</div>`+bar('HP',s.hp,'#ff5a6e')+bar('Stamina',s.stamina,'#8fd16a')+bar('Lapar',s.food,'#f0a13c')+bar('Haus',s.water,'#4db2ff');
+    if(this.hudText!==html||!this.hud.firstChild){this.hud.innerHTML=this.hudText=html;const lv=document.getElementById('lv');if(lv)lv.textContent='Lv.'+lvl(s.xp);
+      const qc=document.getElementById('questcard');if(qc){const mains:[string,string,number,number][]=[['Kenal Desa','Bicara dengan 5 warga',Object.keys(s.talked).length,5],['Bantu Warga','Selesaikan 2 pekerjaan',s.p4.done,2],['Panen Besar','Panen 5 petak lahan sendiri',s.p4.harvest,5],['Festival Desa','Akrab dengan 3 warga',Object.values(s.rel).filter(r=>r>=30).length,3]];
+        const q=mains[s.p4.main];qc.innerHTML=q?`<div class="qt">${ico('quest',16)} Quest Utama</div><div class="qn">${q[0]}</div><div class="qd">${q[1]} (${Math.min(q[2],q[3])} / ${q[3]})</div><div class="qbar"><i style="width:${Math.min(100,q[2]/q[3]*100)}%"></i></div>`:`<div class="qt">${ico('trophy',16)} Quest Utama</div><div class="qn">Festival Desa</div><div class="qd">Semua quest utama selesai. Nikmati hidup di Sukamaju!</div>`}}
+    const top=`<div class="pills"><span class="pill">${ico(dark<.5?'sun':'moon',17)} ${String(Math.floor(h)).padStart(2,'0')}:${String(Math.floor(s.minutes%60)).padStart(2,'0')} ${phase} · Hari ${s.day}</span><span class="pill">${ico('coin',17)} Rp ${s.money.toLocaleString('id-ID')} <span class="plus">+</span></span></div><span class="pill zona">${ico('heart',14)} <b>${zone||'Desa Sukamaju'}</b> · ${['Cerah','Mendung','Hujan'][this.weather]} · ${repName(s)}${this.p4.info()}${this.u2.info()}${s.quest===1?` · Panen Padi ${s.padi}/5`:''}</span>`;
     const bar2=document.querySelector('.top');if(bar2&&(this.topText!==top||!bar2.firstChild))bar2.innerHTML=this.topText=top;
     if(!this.room&&(this.dot-=dt)<0){this.dot=.25;if(s.usaha.kota)this.kota.mini(this.map);else{const m=this.map,view=[350,700,1400,2800][this.miniZoom],k=130/view,ox=s.x-view/2,oy=s.y-view/2;m.fillStyle='#4f7c30';m.fillRect(0,0,130,130);
       m.drawImage(this.textures.get('ground').getSourceImage() as HTMLCanvasElement,-ox*k,-oy*k,W*k,H*k);
