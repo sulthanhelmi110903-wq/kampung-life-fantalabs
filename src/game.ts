@@ -40,6 +40,7 @@ import {makeTutorial} from './tutorial';
 import {makeDesa3} from './desa3';
 import {desa3Solids} from './perluasan';
 import {makeKaryawan} from './karyawan';
+import {makePekerja} from './pekerja';
 import {makeKota,KOTA,BUS_DESA,BUS_KOTA} from './kota';
 import {makeDesa2,DESA2_SOLIDS} from './desa2';
 import {makeMabar} from './mabar';
@@ -52,7 +53,7 @@ export class Game extends Phaser.Scene{
   private actors:Actor[]=[];private gold:Phaser.GameObjects.Image[]=[];private rain!:Phaser.GameObjects.Particles.ParticleEmitter;private cloud!:Phaser.GameObjects.Rectangle;private weather=0;private weatherT=45;private map!:CanvasRenderingContext2D;private dot=0;
   private mist:Phaser.GameObjects.Image[]=[];private dust!:Phaser.GameObjects.Particles.ParticleEmitter;
   private folk!:Folk;private nav!:Nav;private u2!:ReturnType<typeof makeU2>;private p3!:ReturnType<typeof makeP3>;private p4!:ReturnType<typeof makeP4>;private p5!:ReturnType<typeof makeP5>;private fx?:ReturnType<typeof makeFx>;private sky!:(dt:number,h:number,w:number)=>number;private statics:Phaser.GameObjects.Image[]=[];private cullT=0;private cullables:{o:Phaser.GameObjects.GameObject&{visible:boolean;type:string;x:number;y:number;getBounds?:()=>Phaser.Geom.Rectangle;setVisible:(v:boolean)=>unknown};x:number;y:number;w:number;h:number;px:number;py:number}[]=[];private culled=new Set<unknown>();private emitters:Phaser.GameObjects.Particles.ParticleEmitter[]=[];private markT=0;private waterT=0;private d4T=0;private lampOn=false;
-  private rooms!:ReturnType<typeof makeRooms>;private room?:Room;private rp={x:0,y:0};private fit=()=>{};private guests=new Map<Npc,Phaser.GameObjects.Image>();private guestAt=new Map<Npc,{x:number;y:number;tx:number;ty:number;wait:number;t:number;dir:number}>();private amb?:ReturnType<typeof ambient>;private horizon!:ReturnType<typeof makeHorizon>;private water?:ReturnType<typeof makeWater>;private debug?:()=>void;private hidup!:ReturnType<typeof makeHidup>;private usaha!:ReturnType<typeof makeUsaha>;private usaha2!:ReturnType<typeof makeUsaha2>;private usaha3!:ReturnType<typeof makeUsaha3>;private usaha4!:ReturnType<typeof makeUsaha4>;private usaha5!:ReturnType<typeof makeUsaha5>;private ktp!:ReturnType<typeof makeKtp>;private tutorial!:ReturnType<typeof makeTutorial>;private rescue?:{path:[number,number][];warga:Phaser.GameObjects.Image[];label:Phaser.GameObjects.Text};private desa3!:ReturnType<typeof makeDesa3>;private karyawan!:ReturnType<typeof makeKaryawan>;private kota!:ReturnType<typeof makeKota>;private desa2!:ReturnType<typeof makeDesa2>;private mabar!:ReturnType<typeof makeMabar>;private d4?:ReturnType<typeof makeD4>;private feet:Foot[]=[];
+  private rooms!:ReturnType<typeof makeRooms>;private room?:Room;private rp={x:0,y:0};private fit=()=>{};private guests=new Map<Npc,Phaser.GameObjects.Image>();private guestAt=new Map<Npc,{x:number;y:number;tx:number;ty:number;wait:number;t:number;dir:number}>();private amb?:ReturnType<typeof ambient>;private horizon!:ReturnType<typeof makeHorizon>;private water?:ReturnType<typeof makeWater>;private debug?:()=>void;private hidup!:ReturnType<typeof makeHidup>;private usaha!:ReturnType<typeof makeUsaha>;private usaha2!:ReturnType<typeof makeUsaha2>;private usaha3!:ReturnType<typeof makeUsaha3>;private usaha4!:ReturnType<typeof makeUsaha4>;private usaha5!:ReturnType<typeof makeUsaha5>;private ktp!:ReturnType<typeof makeKtp>;private tutorial!:ReturnType<typeof makeTutorial>;private rescue?:{path:[number,number][];warga:Phaser.GameObjects.Image[];label:Phaser.GameObjects.Text};private desa3!:ReturnType<typeof makeDesa3>;private karyawan!:ReturnType<typeof makeKaryawan>;private pekerja!:ReturnType<typeof makePekerja>;private kota!:ReturnType<typeof makeKota>;private desa2!:ReturnType<typeof makeDesa2>;private mabar!:ReturnType<typeof makeMabar>;private d4?:ReturnType<typeof makeD4>;private feet:Foot[]=[];
   private hudKey='';private topKey='';private sitting?:{x:number;y:number};private bangunBtn?:HTMLElement;private miniZoom=1;private sleepDay=0;private sleepGuide=false;private work=0;private dir=0;private t=0;private saveT=0;private birdT=3;private tired=false;private foot=0;private toastT=0;
   private hudText='';private topText='';private cfg=loadSettings();private hud!:HTMLElement;private toast!:HTMLElement;
   constructor(){super('game')}
@@ -131,6 +132,7 @@ export class Game extends Phaser.Scene{
     makeP9(this,this.s,this.folk,t=>this.say(t),()=>{const o=this.room?this.rp:this.s;return{room:this.room?this.roomId:'',x:o.x,y:o.y}},()=>{if(this.room)this.room=this.rooms.build(this.roomId as Door['room'],this.s.p9)});
     this.hidup=makeHidup(this,this.s,this.folk,t=>this.say(t),this.p,this.lamps,()=>{if(this.cfg.sound)crow()});
     this.karyawan=makeKaryawan(this,this.s,t=>this.say(t),()=>({x:this.p.x,y:this.p.y,room:!!this.room}),this.nav);
+    this.pekerja=makePekerja(this,this.s,t=>this.say(t),this.nav,()=>({x:this.p.x,y:this.p.y,room:!!this.room}));
     this.ktp=makeKtp(this,this.s,t=>this.say(t),this.folk,this.nav,()=>({x:this.p.x,y:this.p.y}));
     this.tutorial=makeTutorial(this.s,t=>this.say(t));
     this.usaha2=makeUsaha2(this,this.s,t=>this.say(t));this.usaha3=makeUsaha3(this,this.s,t=>this.say(t));this.usaha4=makeUsaha4(this,this.s,t=>this.say(t));this.desa3=makeDesa3(this,this.s,t=>this.say(t));this.usaha5=makeUsaha5(this,this.s,t=>this.say(t),this.nav);
@@ -141,7 +143,7 @@ export class Game extends Phaser.Scene{
       this.dir=0;this.p.setPosition(s.x,s.y);this.fit();this.cameras.main.startFollow(this.p,false,1,1).fadeIn(300);
       this.say(keKota?'Sampai di Kota Besar. Mal 2 lantai, bank, kampus, stasiun, dan taman danau menanti.':'Sampai kembali di Desa Sukamaju.');storeSave(s)});
     if(this.s.usaha.kota){this.unstick(this.s);this.p.setPosition(this.s.x,this.s.y)}
-    this.desa2=makeDesa2(this,this.s,t=>this.say(t));
+    this.desa2=makeDesa2(this,this.s,t=>this.say(t),this.nav);
     this.mabar=makeMabar(this,this.s,t=>this.say(t),
       ()=>this.folk.list.map(n=>({name:n.name,x:Math.round(n.x),y:Math.round(n.y),room:n.room||''})),
       list=>{for(const q of list){const n=this.folk.list.find(v=>v.name===q.name);if(n&&!this.room){n.x=q.x;n.y=q.y}}});
@@ -326,7 +328,7 @@ export class Game extends Phaser.Scene{
     this.cameras.main.setFollowOffset(0,this.room||s.usaha.kota?0:Math.max(0,360-s.y)*.75);
     const dark=this.sky(dt,h,this.room?0:this.weather);
     this.amb?.(dt,h,dark,this.weather===2,!!this.room);this.horizon(dt,h,this.weather);this.debug?.();
-    this.fx!.update(dt);this.p5.tick(dt);this.usaha.tick(dt);this.usaha2.tick(dt);this.usaha3.tick(dt);this.usaha4.tick(dt);this.desa3.tick();this.usaha5.tick(dt);this.ktp.tick(dt);this.tutorial.tick(dt);this.rescueTick(dt);this.karyawan.tick(dt);this.kota.tick(dt,dark);this.desa2.tick(dt);this.p4.tick(dt);this.p3.tick(gm,this.weather===2);this.u2.tick();if((this.markT-=dt)<0){this.markT=.2;this.mark()}
+    this.fx!.update(dt);this.p5.tick(dt);this.usaha.tick(dt);this.usaha2.tick(dt);this.usaha3.tick(dt);this.usaha4.tick(dt);this.desa3.tick();this.usaha5.tick(dt);this.ktp.tick(dt);this.tutorial.tick(dt);this.rescueTick(dt);this.karyawan.tick(dt);this.pekerja.tick(dt);this.kota.tick(dt,dark);this.desa2.tick(dt);this.p4.tick(dt);this.p3.tick(gm,this.weather===2);this.u2.tick();if((this.markT-=dt)<0){this.markT=.2;this.mark()}
     if(this.cfg.sound&&(this.birdT-=dt)<0){if(dark<.5&&!this.room)chirp();this.birdT=4+Math.random()*6}
     this.life(dt);
     if(this.room)this.indoor(dt,a);else this.outdoor(dt,a,dark);
@@ -399,7 +401,7 @@ export class Game extends Phaser.Scene{
     const crop=s.quest===1?this.gold.find(g=>g.visible&&Math.hypot(g.x-s.x,g.y-s.y)<50):undefined;
     if(isOpen())input.act=false;
     const mine=isOpen()?undefined:this.p4.find(s.x,s.y);
-    const own=isOpen()?undefined:this.desa2.find(s.x,s.y)??this.kota.find(s.x,s.y)??this.p5.find(s.x,s.y)??this.usaha.find(s.x,s.y)??this.usaha2.find(s.x,s.y)??this.usaha3.find(s.x,s.y)??this.usaha4.find(s.x,s.y)??this.usaha5.find(s.x,s.y)??this.ktp.find(s.x,s.y)??this.desa3.find(s.x,s.y)??this.karyawan.find(s.x,s.y),useOwn=!!own&&(s.p5.ride>=0||own.label.startsWith('Terminal:')||/Kebun Teh|Tambang Sukamaju|Pantai Sukamaju|Gunung & Camping|Puskesmas|Homestay|Ojek Desa|Bank Desa|Bengkel Modif|Hajatan|Pos Ronda|Masjid Besar|Balai Desa Baru|SD Sukamaju Baru|Danau Besar/.test(own.label)||!who&&!mine);
+    const own=isOpen()?undefined:this.desa2.find(s.x,s.y)??this.kota.find(s.x,s.y)??this.p5.find(s.x,s.y)??this.usaha.find(s.x,s.y)??this.usaha2.find(s.x,s.y)??this.usaha3.find(s.x,s.y)??this.usaha4.find(s.x,s.y)??this.usaha5.find(s.x,s.y)??this.ktp.find(s.x,s.y)??this.desa3.find(s.x,s.y)??this.pekerja.find(s.x,s.y)??this.karyawan.find(s.x,s.y),useOwn=!!own&&(s.p5.ride>=0||own.label.startsWith('Terminal:')||/Kebun Teh|Tambang Sukamaju|Pantai Sukamaju|Gunung & Camping|Puskesmas|Homestay|Ojek Desa|Bank Desa|Bengkel Modif|Hajatan|Pos Ronda|Masjid Besar|Balai Desa Baru|SD Sukamaju Baru|Danau Besar/.test(own.label)||!who&&!mine);
     if(input.act&&door&&s.p5.ride<0&&!(mine&&mine.job)){input.act=false;this.enter(door);return}
     if(input.act&&crop){input.act=false;crop.setVisible(false);s.padi++;this.say(`Padi dipanen (${s.padi}/5).`)}
     if(input.act&&useOwn){input.act=false;own!.run()}
@@ -528,7 +530,7 @@ export class Game extends Phaser.Scene{
     const s=this.s,name=n.name;faces[name]??=this.folk.face(n);
     if(s.talked[name]!==s.day){s.talked[name]=s.day;s.rel[name]=Math.min(100,(s.rel[name]??0)+5)}
     // aksi tempat yang tertutup oleh warga tetap bisa dipakai
-    const here=this.room?undefined:this.desa2.find(s.x,s.y)??this.kota.find(s.x,s.y)??this.p4.find(s.x,s.y)??this.p5.find(s.x,s.y)??this.usaha.find(s.x,s.y)??this.usaha2.find(s.x,s.y)??this.usaha3.find(s.x,s.y)??this.usaha4.find(s.x,s.y)??this.usaha5.find(s.x,s.y)??this.ktp.find(s.x,s.y)??this.desa3.find(s.x,s.y)??this.karyawan.find(s.x,s.y)??this.p3.find(s.x,s.y);
+    const here=this.room?undefined:this.desa2.find(s.x,s.y)??this.kota.find(s.x,s.y)??this.p4.find(s.x,s.y)??this.p5.find(s.x,s.y)??this.usaha.find(s.x,s.y)??this.usaha2.find(s.x,s.y)??this.usaha3.find(s.x,s.y)??this.usaha4.find(s.x,s.y)??this.usaha5.find(s.x,s.y)??this.ktp.find(s.x,s.y)??this.desa3.find(s.x,s.y)??this.pekerja.find(s.x,s.y)??this.karyawan.find(s.x,s.y)??this.p3.find(s.x,s.y);
     dialog(name,`${s.rel[name]<=5?'Halo, selamat datang di Desa Sukamaju! ':''}${s.rel[name]>=70?'Sahabatku! ':s.rel[name]>=30?'Eh, kamu lagi. ':''}${n.line}<br><small>${level(s.rel[name])} · ${s.rel[name]}/100</small>`,[
       ...(Wg.penjual[name]?[['Belanja',()=>this.p3.shop(Wg.penjual[name])] as [string,()=>void]]:[]),
       ['Misi',()=>this.misi(n)],

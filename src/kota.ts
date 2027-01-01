@@ -62,7 +62,7 @@ export function makeKota(sc:Phaser.Scene,s:Save,say:(t:string)=>void,travel:(keK
   const {x:CX,y:CY,w:CW,h:CH}=KOTA;
   // 1.30 anti-stuck: visual kota dibangun MALAS saat pertama ke kota (atau bila
   // save memang di kota), bukan saat Lanjutkan di desa.
-  interface KN{img:Phaser.GameObjects.Image;x:number;y:number;dir:number;t:number;wait:number;tx:number;i:number;lo:number;hi:number}
+  interface KN{img:Phaser.GameObjects.Image;x:number;y:number;dir:number;t:number;wait:number;tx:number;i:number;lo:number;hi:number;laneY:number;mode:string}
   let built=false,flags:Phaser.GameObjects.Graphics[]=[],lamps:Phaser.GameObjects.Image[]=[],cars:Phaser.GameObjects.Image[]=[],knpcs:KN[]=[];
   let kereta!:Phaser.GameObjects.Image,tl!:Phaser.GameObjects.Graphics,fountain!:Phaser.GameObjects.Graphics;
   let night!:Phaser.GameObjects.Rectangle,rainG!:Phaser.GameObjects.Graphics,solids:Rect[]=[];
@@ -265,7 +265,7 @@ const knKey=(i:number,d:number,f:number)=>{const k=`kn${i}${d}${f}`;
     NPCK.forEach(([name,shirt,pants,,laneY,lo,hi],i)=>{
       knKey(i,0,0); // 1.30: frame jalan dibuat malas saat NPC terlihat, bukan 390 frame di awal
       const x=lo+((i*173)%Math.max(60,hi-lo));
-      knpcs.push({img:sc.add.image(x,laneY,`kn${i}00`).setOrigin(.5,.91).setDepth(laneY),x,y:laneY,dir:i%2?1:2,t:Math.random()*9,wait:0,tx:x,i,lo,hi});
+      knpcs.push({img:sc.add.image(x,laneY,`kn${i}00`).setOrigin(.5,.91).setDepth(laneY),x,y:laneY,dir:i%2?1:2,t:Math.random()*9,wait:0,tx:x,i,lo,hi,laneY,mode:''});
       void name;
     });
     night=sc.add.rectangle(CX,CY,CW,CH,0x2c3a6e,0).setOrigin(0).setDepth(4950);
@@ -451,7 +451,7 @@ const knKey=(i:number,d:number,f:number)=>{const k=`kn${i}${d}${f}`;
   function talkKota(i:number){
     const[name,,,line]=NPCK[i];
     if(s.talked[name]!==s.day){s.talked[name]=s.day;s.rel[name]=Math.min(100,(s.rel[name]??0)+5)}
-    dialog(name,`${line}<br><small>Relasi ${s.rel[name]??0}/100</small>`,[['Sampai jumpa',()=>{}]]);
+    dialog(name,`${line}<br><small>Tinggal di ${i%2?'Kos Kota Bu Endah':'Apartemen Asri'}, pulang jalan tiap malam.</small><br><small>Relasi ${s.rel[name]??0}/100</small>`,[['Sampai jumpa',()=>{}]]);
   }
   const hotspots:[number,number,string,()=>void][]=[
     [4380,960,'Terminal Kota: bus pulang',()=>busPanel(false)],
@@ -526,6 +526,23 @@ const knKey=(i:number,d:number,f:number)=>{const k=`kn${i}${d}${f}`;
     }
     for(const n of knpcs){
       const dp=Math.hypot(n.x-s.x,n.y-s.y);
+      // 1.41: NPC kota wajib rumah/ngekos — malam pulang jalan ke Apartemen
+      // Asri / Kos Kota Bu Endah, pagi kembali ke jalur aktivitasnya
+      const malam=s.minutes>=1260||s.minutes<360;
+      const rumah=n.i%2?{x:5560+((n.i*41)%140)-70,y:1705}:{x:6250+((n.i*41)%160)-80,y:1035};
+      const tujuan=malam?rumah:{x:(n.lo+n.hi)/2,y:n.laneY};
+      if(Math.hypot(n.x-tujuan.x,n.y-tujuan.y)>24&&(malam||n.mode==='pulang')){
+        const dx=tujuan.x-n.x,dy=tujuan.y-n.y,d=Math.hypot(dx,dy),sp=140*dt;
+        n.x+=dx/d*Math.min(sp,d);n.y+=dy/d*Math.min(sp,d);
+        n.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?2:1):(dy>0?0:3);n.t+=dt*8;
+        if(dp<900)n.img.setTexture(knKey(n.i,n.dir,1+Math.floor(n.t)%WALK)).setPosition(n.x,n.y).setDepth(n.y);
+        else n.img.setPosition(n.x,n.y);
+        if(!malam&&Math.hypot(n.x-tujuan.x,n.y-tujuan.y)<=24)n.mode='';
+        else if(malam)n.mode='pulang';
+        continue;
+      }
+      if(malam){n.mode='pulang';if(dp<760)n.img.setTexture(knKey(n.i,0,Math.floor(sc.time.now/2600+n.i)%5===4?BLINK:0)).setPosition(n.x,n.y).setDepth(n.y);continue}
+      n.mode='';
       if(u.kota&&dp<52){n.dir=Math.abs(s.x-n.x)>Math.abs(s.y-n.y)?(s.x<n.x?1:2):(s.y<n.y?3:0);
         n.img.setTexture(knKey(n.i,n.dir,Math.floor(sc.time.now/2600+n.i)%5===4?BLINK:0)).setPosition(n.x,n.y).setDepth(n.y);continue}
       if(n.wait>0){n.wait-=dt;if(dp<760)n.img.setTexture(knKey(n.i,0,Math.floor(sc.time.now/2600+n.i)%5===4?BLINK:0)).setPosition(n.x,n.y).setDepth(n.y);continue}

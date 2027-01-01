@@ -305,13 +305,13 @@ export function makeUsaha5(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav)
   const pemilik=new Map<string,Aktor>();
   const gagalRestock=new Map<string,number>(); // menit game terakhir gagal belanja (stok toko/uang kosong)
   for(const d of USAHA5){
-    if(!owner(d))continue;
+    if(owner(d)!==2)continue; // usaha pemain diurus pekerja tetapnya (panel Pekerja Semua Usaha)
     const dp=depan5(d);
     const a=buatAktor(owner(d)===1?`Pengelola ${d.n}`:d.pemilik,dp.x,dp.y,d.baju,USAHA5.indexOf(d)%4,235);
     pemilik.set(d.k,a);
     a.patroli=()=>{
       const jam=s.minutes/60;
-      if(jam<6||jam>=21)return[{x:dp.x,y:dp.y,label:'istirahat di usaha',kerja:6}];
+      if(jam<6||jam>=21)return[{x:dp.x+175,y:dp.y+10,label:'pulang ke rumah di belakang usaha',kerja:6}];
       const sudahHariIni=(u.u5restock[d.k]??0)===s.day;
       const darurat=stok(d)<=0&&(s.day*1440+s.minutes-(gagalRestock.get(d.k)??-9999))>=180;
       // jadwal berangkat belanja bergiliran 06.30-11.00 per usaha dan maks
@@ -547,7 +547,7 @@ export function makeUsaha5(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav)
           if(s.money<d.harga[0])return say('Uang kurang.');
           s.money-=d.harga[0];s.spent+=d.harga[0];u.u5owner[d.k]=1;u.u5lvl[d.k]=1;u.u5stok[d.k]=12;
           u.u5modal[d.k]=(u.u5modal[d.k]??0)+d.harga[0];s.p5.rep+=5;
-          log(`Bangun ${d.n} -${rp(d.harga[0])}`);say(`${d.n} milikmu berdiri! Pengelola akan jalan beli bahan dan pelanggan datang sendiri.`);redo()}}],
+          log(`Bangun ${d.n} -${rp(d.harga[0])}`);say(`${d.n} milikmu berdiri! Rekrut pekerjanya di Usaha → Pekerja Semua Usaha agar ada yang melayani dan refill bahan; pelanggan datang sendiri.`);redo()}}],
       [[`Undang ${d.pemilik} buka usaha ini (gratis, usaha milik warga)`,()=>{
           u.u5owner[d.k]=2;u.u5lvl[d.k]=1;u.u5stok[d.k]=12;s.p5.rep+=3;
           log(`${d.pemilik} membuka ${d.n}`);say(`${d.pemilik} membuka ${d.n}! Ia akan jalan belanja bahan${u.toko?' ke Toko Serba Ada punyamu':''}.`);redo()}],
@@ -557,11 +557,11 @@ export function makeUsaha5(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav)
       `Pemilik: <b>${own===1?'kamu':d.pemilik+' (warga)'}</b> · level ${lvl(d)}/2 · stok bahan <b>${stok(d)}/${stokTargetUsaha(d)}</b> (${d.bahan.map(c=>BAHAN[c].n).join(' + ')}) · terjual ${u.u5jual[d.k]??0}x<br>`+
       `Pelanggan hari ini: <b>${demandPakai(d)}/${demandKuota(d)}</b> (sesuai kebutuhan warga, tersebar 07.00-19.30) · belanja bahan lagi saat stok ≤ ${titikPesanUlang(d)}<br>`+
       `<b>Pembukuan</b> — pendapatan ${rp(pend)} · modal+bahan ${rp(modal)} · <b>laba ${rp(pend-modal)}</b><br>`+
-      `<small>${own===1?'Pengelola usaha jalan beli bahan ke '+(u.toko?'Toko Serba Ada':'Toko Tani')+' saat stok menipis; pelanggan NPC jalan datang, transaksi saat mereka sampai. Kamu juga bisa melayani manual (stamina -10, +1 jam, bahan -1).'
+      `<small>${own===1?(u.pekerja[d.k]?'Pekerja tetapmu melayani, refill bahan (jalan ke '+(u.toko?'TOKO SERBA ADA':'Toko Tani/Pasar')+'), bersih-bersih, antar, promosi, kasir; malam pulang ngekos.':'BELUM ADA PEKERJA: rekrut di Usaha \u2192 Pekerja Semua Usaha. Tanpa pekerja tidak ada yang melayani/refill bahan otomatis.')+' Pelanggan NPC jalan datang, transaksi saat mereka sampai. Kamu juga bisa melayani manual (stamina -10, +1 jam, bahan -1).'
         :d.pemilik+' berjalan sendiri beli bahan ke '+(u.toko?'Toko Serba Ada punyamu — kamu dapat pemasukan tiap ia belanja':'Toko Tani')+', melayani pelanggan yang jalan datang. Kamu bisa memakai jasanya di sini.'}</small>`,
       d.jasa.map(([jn,harga])=>({label:own===1?`Layani: ${jn}<br>${rp(harga)} · bahan ${unitJasa(d,harga)}`:`Pakai jasa: ${jn}<br>${rp(harga)} · bahan ${unitJasa(d,harga)}`,
         off:stok(d)<unitJasa(d,harga)||(own===2&&s.money<harga),fn:()=>{
-          if(stok(d)<unitJasa(d,harga))return say('Stok bahan tidak cukup untuk layanan ini, tunggu pengelola/pemilik pulang belanja bahan.');
+          if(stok(d)<unitJasa(d,harga))return say('Stok bahan tidak cukup. Pekerja/pemilik perlu refill bahan dulu (jalan ke toko).');
           if(own===1){
             if(demandPakai(d)>=demandKuota(d))return say('Pelanggan hari ini sudah habis sesuai kebutuhan warga; besok datang lagi.');
             if(s.stamina<10)return say('Stamina kurang untuk melayani.');

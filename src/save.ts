@@ -91,6 +91,10 @@ export const parseSave=(raw:unknown):Save|null=>{
   for(const k in o.usaha.u5demand)o.usaha.u5demand[k]=clamp(o.usaha.u5demand[k],0,99);
   for(const k in o.usaha.u5restock)o.usaha.u5restock[k]=clamp(o.usaha.u5restock[k],0,9999);
   for(const k in o.usaha.tokoRumah)o.usaha.tokoRumah[k]=clamp(o.usaha.tokoRumah[k],0,9999);
+  o.usaha.pekerja=rec(o.usaha.pekerja);for(const k in o.usaha.pekerja)o.usaha.pekerja[k]=clamp(o.usaha.pekerja[k],0,1);
+  o.usaha.pekerjaTugas=rec(o.usaha.pekerjaTugas,true);
+  {const pn:Record<string,string>={};if(o.usaha.pekerjaNama&&typeof o.usaha.pekerjaNama==='object')for(const k in o.usaha.pekerjaNama)if(typeof o.usaha.pekerjaNama[k]==='string')pn[k]=o.usaha.pekerjaNama[k].slice(0,40);o.usaha.pekerjaNama=pn}
+  o.usaha.pekerjaHari=Math.max(0,o.usaha.pekerjaHari);o.usaha.pekerjaGajiTotal=Math.max(0,o.usaha.pekerjaGajiTotal);
   o.usaha.ktp=clamp(o.usaha.ktp,0,3);o.usaha.kk=clamp(o.usaha.kk,0,3);o.usaha.kkAnak=clamp(o.usaha.kkAnak,0,9);
   o.usaha.npcLahir=clamp(o.usaha.npcLahir,0,20);o.usaha.npcNikah=clamp(o.usaha.npcNikah,0,20);o.usaha.wargaHari=Math.max(0,o.usaha.wargaHari);
   o.usaha.tur=clamp(o.usaha.tur,0,10);o.usaha.turMulai=clamp(o.usaha.turMulai,0,1);

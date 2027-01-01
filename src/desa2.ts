@@ -8,6 +8,7 @@ import {dialog,muatLalu} from './ui';
 import {panelKaryawan} from './karyawan';
 import {siapCd,mulaiCd,labelCd} from './cooldown';
 import {PINDAH,LOTS,sudahPindah} from './perluasan';
+import type {Nav,P} from './nav';
 const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
 // Bagian desa perluasan 5x (1.23.0): kebun teh, tambang, pantai, gunung camping,
 // puskesmas, homestay, ojek, bank desa, bengkel modif, hajatan, ronda,
@@ -23,8 +24,8 @@ const NPCD:[string,string,string,string,number,number,number][]=[
  ['Mas Rizki (pendaki)','#e86a2a','#2b2b33','Camping di gunung, api unggun dan bintang. Madu hutan juga ada.',430,2950,3300],
  ['Pak Lurah Muda (balai)','#2f5a8a','#2b2b33','Balai baru melayani KTP, misi desa, dan festival warga.',2520,640,980],
  ['Mbak Nia (guru sekolah)','#c6458a','#3a2c4a','Sekolah ada lomba dan kursus anak. Anakmu bisa ikut.',3340,1980,2320]];
-/** 10 NPC perluasan desa belum punya rumah keluarga: ditandai calon penghuni kos
- * pemain (tampil di panel kos usaha2), tidak dipaksa pindah/berhenti beraktivitas. */
+/** 10 NPC perluasan desa ngekos di Kos Sukamaju dekat Terminal (pulang jalan tiap
+ * malam) sebelum pindah ke rumah & usaha sendiri di perumahan baru. */
 export const CALON_KOS:string[]=NPCD.map(n=>n[0].replace(/\s*\(.*\)/,''));
 /** Registry bangunan desa2: jarak antar-bangunan >=70px, satu sumber gambar+tabrakan.
  * [key,x,baseY,w,h] — tabrakan menutup dinding+atap bawah, pintu selatan tetap terjangkau. */
@@ -34,7 +35,7 @@ export const DESA2_BLD:[string,number,number,number,number][]=[
  ['d2_masjid',630,800,340,330],['d2_tambang',2880,720,320,260],['d2_ronda',900,990,190,190],
  ['d2_hajatan',340,2080,360,240],['d2_pantai',3120,3120,300,220],['d2_camping',3200,420,300,230]];
 export const DESA2_SOLIDS:Rect[]=DESA2_BLD.map(([,x,y,w,h])=>({x:x-w/2+6,y:y-h*.78,w:w-12,h:h*.78-6}));
-export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
+export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav){
   const u=s.usaha,save=()=>storeSave(s),has=(k:string)=>s.inv[k]??0;
   const log=(t:string)=>{s.log=[`H${s.day} ${t}`,...s.log].slice(0,12)};
   const bayar=(n:number,why:string)=>{if(s.money<n){say('Uang kurang.');return false}s.money-=n;s.spent+=n;log(`${why} -${rp(n)}`);return true};
@@ -223,7 +224,7 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   sign(2320,760,'KEBUN TEH');sign(3120,540,'GUNUNG CAMPING');sign(3000,2960,'PANTAI');
   // animasi: ombak, api unggun, bendera, kabut teh, gerobak tambang
   const fx=sc.add.graphics().setDepth(3300);
-  interface DN{img:Phaser.GameObjects.Image;x:number;y:number;dir:number;t:number;wait:number;tx:number;i:number;lo:number;hi:number}
+  interface DN{img:Phaser.GameObjects.Image;x:number;y:number;dir:number;t:number;wait:number;tx:number;i:number;lo:number;hi:number;laneY:number;path:P[];mode:string}
   const dnpcs:DN[]=[];
   const dnKey=(i:number,d:number,f:number)=>{const k=`dn${i}${d}${f}`;
     if(!sc.textures.exists(k))tex(sc,k,96,126,c=>hero(c,d,f,NPCD[i][1],'#3a3f6a','',i%4));return k};
@@ -233,7 +234,7 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     const pindah=sudahPindah(s,i),lot=LOTS[PINDAH[i].lot];
     const laneY=pindah?lot.y+58:laneY0,lo=pindah?lot.x-150:lo0,hi=pindah?lot.x+150:hi0;
     const x=lo+((i*149)%Math.max(60,hi-lo));
-    dnpcs.push({img:sc.add.image(x,laneY,`dn${i}00`).setOrigin(.5,.91).setDepth(laneY),x,y:laneY,dir:i%2?1:2,t:Math.random()*9,wait:0,tx:x,i,lo,hi});
+    dnpcs.push({img:sc.add.image(x,laneY,`dn${i}00`).setOrigin(.5,.91).setDepth(laneY),x,y:laneY,dir:i%2?1:2,t:Math.random()*9,wait:0,tx:x,i,lo,hi,laneY,path:[],mode:''});
     void name;
   });
   // ---- panel fitur ----
@@ -413,7 +414,7 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   function talkDesa(i:number){
     const[name,,,line]=NPCD[i];
     if(s.talked[name]!==s.day){s.talked[name]=s.day;s.rel[name]=Math.min(100,(s.rel[name]??0)+5)}
-    dialog(name,`${line}<br><small>${sudahPindah(s,i)?`Aku sudah pindah ke perumahan baru dan membuka ${PINDAH[i].usaha}. Mampir ya!`:'Aku belum punya rumah tetap, lagi cari kos. Nanti aku pindah ke perumahan baru dan buka usaha sendiri.'}</small><br><small>Relasi ${s.rel[name]??0}/100</small>`,[['Sampai jumpa',()=>{}]]);
+    dialog(name,`${line}<br><small>${sudahPindah(s,i)?`Aku sudah pindah ke perumahan baru dan membuka ${PINDAH[i].usaha}. Mampir ya!`:'Aku ngekos di Kos Sukamaju dekat Terminal, pulang jalan tiap malam. Nanti aku pindah ke perumahan baru dan buka usaha sendiri.'}</small><br><small>Relasi ${s.rel[name]??0}/100</small>`,[['Sampai jumpa',()=>{}]]);
   }
   const hotspots:[number,number,string,()=>void][]=[
     [2320,700,'Kebun Teh Sukamaju',tehPanel],[2880,780,'Tambang Sukamaju',tambangPanel],
@@ -453,6 +454,25 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     }}
     for(const n of dnpcs){
       const dp=Math.hypot(n.x-s.x,n.y-s.y);
+      // 1.41: tiap NPC wajib rumah/ngekos — malam pulang jalan (pathfinding) ke
+      // kos dekat Terminal, atau ke rumah barunya bila sudah pindah; pagi kembali kerja
+      const malam=s.minutes>=1260||s.minutes<360;
+      const lot=LOTS[PINDAH[n.i].lot];
+      const rumah=sudahPindah(s,n.i)?{x:lot.x,y:lot.y+58}:{x:1460+((n.i*37)%120)-60,y:2765};
+      const mode=malam?'pulang':'kerja';
+      if(n.mode!==mode){n.mode=mode;n.wait=0;
+        const tujuan=malam?rumah:{x:(n.lo+n.hi)/2,y:n.laneY};
+        n.path=nav?nav.path([n.x,n.y],[tujuan.x,tujuan.y]):[[tujuan.x,tujuan.y]];
+        if(!n.path.length)n.path=[[tujuan.x,tujuan.y]]}
+      if(n.path.length){
+        const[tx,ty]=n.path[0],dx=tx-n.x,dy=ty-n.y,d=Math.hypot(dx,dy),sp=150*dt;
+        if(d<sp){n.x=tx;n.y=ty;n.path.shift()}else{n.x+=dx/d*sp;n.y+=dy/d*sp;
+          n.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?2:1):(dy>0?0:3);n.t+=dt*8}
+        if(dp<900)n.img.setTexture(dnKey(n.i,n.dir,1+Math.floor(n.t)%WALK)).setPosition(n.x,n.y).setDepth(n.y);
+        else n.img.setPosition(n.x,n.y);
+        continue;
+      }
+      if(malam){if(dp<760)n.img.setTexture(dnKey(n.i,0,Math.floor(t/2600+n.i)%5===4?BLINK:0)).setPosition(n.x,n.y).setDepth(n.y);continue}
       if(!u.kota&&dp<52){n.dir=Math.abs(s.x-n.x)>Math.abs(s.y-n.y)?(s.x<n.x?1:2):(s.y<n.y?3:0);
         n.img.setTexture(dnKey(n.i,n.dir,Math.floor(t/2600+n.i)%5===4?BLINK:0)).setPosition(n.x,n.y).setDepth(n.y);continue}
       if(n.wait>0){n.wait-=dt;if(dp<760)n.img.setTexture(dnKey(n.i,0,Math.floor(t/2600+n.i)%5===4?BLINK:0)).setPosition(n.x,n.y).setDepth(n.y);continue}

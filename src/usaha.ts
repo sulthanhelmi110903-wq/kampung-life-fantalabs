@@ -8,6 +8,7 @@ import {tex,dab,soft,material,facet,hero} from './art';
 import {DPR} from './hd';
 import {season} from './kalender';
 import {panelKaryawan,panelSemuaKaryawan,asistenAda,tugasAktif} from './karyawan';
+import {panelPekerja} from './pekerja';
 const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
 export const CABANG=[{n:'Cabang Pasar',x:1490,y:690,harga:800000},{n:'Cabang Terminal',x:1420,y:2880,harga:1200000},{n:'Cabang Lapangan',x:570,y:2130,harga:1000000}];
 export const TOWER={x:1820,y:2620};
@@ -168,7 +169,7 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
       `&nbsp;&nbsp;Bengkel las: ${rp(u.lasPendapatan)} · Salon: ${rp(u.salonPendapatan)} · Laundry: ${rp(u.laundryPendapatan)} (pembukuan terpisah per usaha)<br>Ruko desa: ${rp(u.rukoDesaPendapatan)} · Sumur bor: ${rp(u.sumurBorPendapatan)} · Tagihan listrik: ${rp(u.listrikTagihan)}<br>`+
       `<b>Modal usaha</b>: ${rp(modalUsaha)} (warung ${rp(modalWarung)} + cabang/karyawan/tower ${rp(u.modal)} + kos/kolam/pabrik ${rp(u.modal2)} + pemancingan ${rp(u.pmcModal)})<br>`+
       `Kota besar: gaji kantor & kerja kota ${rp(u.kotaGaji)} (penghasilan kerja) · bisnis kota ${rp(u.kotaBisnis)} · modal kota ${rp(u.kotaModal)} · biaya kota ${rp(u.kotaBiaya)} · pinjaman bank ${rp(u.pinjam)}<br>`+
-      `Gaji karyawan total: ${rp(u.gajiTotal+u.pmcGajiTotal+u.lasGaji+u.salonGaji+u.laundryGaji+u.karGajiTotal)} (warung ${rp(u.gajiTotal)} + pemancingan ${rp(u.pmcGajiTotal)} + las/salon/laundry ${rp(u.lasGaji+u.salonGaji+u.laundryGaji)} + kos/kolam/pabrik/homestay/kota ${rp(u.karGajiTotal)}) — 1 asisten pribadi, gaji menyesuaikan tugas aktif<br>`+
+      `Gaji karyawan total: ${rp(u.gajiTotal+u.pmcGajiTotal+u.lasGaji+u.salonGaji+u.laundryGaji+u.karGajiTotal)} (warung ${rp(u.gajiTotal)} + pemancingan ${rp(u.pmcGajiTotal)} + las/salon/laundry ${rp(u.lasGaji+u.salonGaji+u.laundryGaji)} + kos/kolam/pabrik/homestay/kota ${rp(u.karGajiTotal)}) — pekerja tetap tiap usaha (panel Pekerja Semua Usaha) + 1 asisten pribadi, gaji menyesuaikan<br>`+
       `<b>Laba bersih usaha</b>: ${rp(laba)}<br>`+
       `Uang tunai ${rp(s.money)} · Tabungan ${rp(s.bank)}<br>`+
       `Total pemasukan ${rp(s.earned)} · Total pengeluaran ${rp(s.spent)} · Selisih ${rp(s.earned-s.spent)}<br>`+
@@ -177,7 +178,7 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
   }
   function panel(){
     sheet('Usaha',`Cabang ${u.cabang}/3 · asisten pribadi ${asistenAda(s)?'aktif':'belum ada'} · menu ${u.menu.length}/6 · ${sinyal()}<br>Terjual cabang/online ${u.terjual} · pendapatan ${rp(u.pendapatan)}`,[],
-      [['Warung berkembang',warungPanel],['Asisten pribadi',()=>panelSemuaKaryawan(sc,s,say,redo,panel)],['Internet desa & jualan online',internetPanel],...extra,['Pembukuan keuangan',pembukuan]]);
+      [['Pekerja semua usaha',()=>panelPekerja(s,say)],['Warung berkembang',warungPanel],['Asisten pribadi',()=>panelSemuaKaryawan(sc,s,say,redo,panel)],['Internet desa & jualan online',internetPanel],...extra,['Pembukuan keuangan',pembukuan]]);
   }
   const nav=document.createElement('button');nav.className='btn';nav.textContent='Usaha';
   nav.onclick=()=>{if(!document.getElementById('dlg'))panel()};
