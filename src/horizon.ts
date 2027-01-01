@@ -38,10 +38,12 @@ export function makeHorizon(sc:Phaser.Scene,W:number,eco:boolean){
     if(key!==last){last=key;sky.setTexture('sky'+phase(h)).setAlpha(1)}
     // parallax tegak: saat kamera turun, lapisan jauh ikut turun sedikit (maks. 18 px)
     const v=sc.cameras.main.worldView,down=Math.max(0,v.y+SKY);
-    for(const l of layers)l.o.y=l.y+Math.min(18,down*l.ky);
+    // 1.29 anti-lag: langit/parallax hanya digambar bila kamera dekat utara
+    const show=v.y<160;sky.setVisible(show);
+    for(const l of layers){l.o.y=l.y+Math.min(18,down*l.ky);l.o.setVisible(show)}
     const night=phase(h)===0,t=night?((h+5)%24)/10:(h-5)/14;
-    sun.setTexture(night?'moon':'sun').setPosition(260+t*760,-70-Math.sin(Math.PI*Math.max(0,Math.min(1,t)))*140+Math.min(40,down*.16)).setVisible(!weather);
-    for(const s of stars)s.setVisible(night&&!weather);
-    for(const c of clouds){if(!eco){c.x+=dt*5;if(c.x>W+150)c.x=-150}c.setAlpha(night?.25:weather?1:.85)}
+    sun.setTexture(night?'moon':'sun').setPosition(260+t*760,-70-Math.sin(Math.PI*Math.max(0,Math.min(1,t)))*140+Math.min(40,down*.16)).setVisible(show&&!weather);
+    for(const s of stars)s.setVisible(show&&night&&!weather);
+    for(const c of clouds){if(!eco){c.x+=dt*5;if(c.x>W+150)c.x=-150}c.setAlpha(night?.25:weather?1:.85).setVisible(show)}
   };
 }

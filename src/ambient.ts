@@ -11,7 +11,7 @@ export function ambient(sc:Phaser.Scene,W:number,H:number,trees:[number,number][
   const make=(key:string,n:number)=>Array.from({length:n},(_,i)=>({o:sc.add.image(-99,-99,key).setDepth(5003),x:-99,y:-99,a:i*1.7}));
   const flies=make('fly',7),bugs=make('kunang',18),motes=make('mote',22);
   const shafts=trees.map(([x,y])=>sc.add.image(x-40,y-190,'shaft').setDepth(4970).setVisible(false));
-  const shade=Array.from({length:9},()=>sc.add.image(rnd()*W,rnd()*H,'cshadow').setScale(1.8).setDepth(4960));
+  const shade=Array.from({length:5},()=>sc.add.image(rnd()*W,rnd()*H,'cshadow').setScale(1.2).setDepth(4960));
   let t=0;
   return(dt:number,h:number,dark:number,rain:boolean,indoors:boolean)=>{
     t+=dt;const v=sc.cameras.main.worldView,out=!indoors;

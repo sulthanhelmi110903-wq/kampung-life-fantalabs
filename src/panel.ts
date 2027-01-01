@@ -7,7 +7,7 @@ export function settingsPanel(d:HTMLElement,done:()=>void){
   const tog:[string,string,()=>object][]=[
     ['Suara',c.sound?'Nyala':'Bisu',()=>({sound:!c.sound})],['Grafis',['Hemat','Sedang','Tinggi'][q],()=>({quality:(q+1)%3,eco:(q+1)%3===0})],
     ['Partikel',c.particles?'Nyala':'Mati',()=>({particles:!c.particles})],['Kamera',c.zoom<1?'Jauh':c.zoom>1?'Dekat':'Normal',()=>({zoom:c.zoom<1?1:c.zoom>1?.85:1.25})],
-    ['Mesin gambar (muat ulang)',c.gl?'WebGL':'Canvas',()=>({gl:!c.gl})],
+    ['Mesin gambar (muat ulang)',(()=>{try{return localStorage.getItem('kl.gluser')==='webgl'?'WebGL':'Canvas'}catch{return 'Canvas'}})(),()=>{try{const cur=localStorage.getItem('kl.gluser')==='webgl';localStorage.setItem('kl.gluser',cur?'canvas':'webgl')}catch{}return{gl:!c.gl}}],
     ['Penghitung FPS',c.fps?'Nyala':'Mati',()=>({fps:!c.fps})]];
   d.innerHTML=`<h3>Pengaturan</h3>${vol}`;
   d.querySelectorAll('input').forEach(i=>i.oninput=()=>{storeSettings({...loadSettings(),[i.dataset.k!]:+i.value});volumes()});

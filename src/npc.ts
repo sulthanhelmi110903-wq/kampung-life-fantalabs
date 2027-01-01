@@ -66,13 +66,16 @@ export class Folk{
   key(n:Npc,dir:number,f:number){const k=`n${n.i}_${dir}${f}`;if(!this.sc.textures.exists(k))tex(this.sc,k,96,126,c=>hero(c,dir,f,n.look[0],n.look[1],n.look[2]),DPR);return k}
   scale(n:Npc){return(n.look[2]==='anak'?.82:1)/DPR}
   /** Siapa antre di mana. Urutan bergeser tiap 8 detik sehingga yang terdepan pindah ke belakang. */
+  private lineCache:{k:string;v:Map<Npc,[string,number]>}|undefined;
   private lines(h:number,rain:boolean){
-    const out=new Map<Npc,[string,number]>();if(rain)return out;
+    const ck=`${Math.floor(h)}|${rain}|${Math.floor(this.sc.time.now/30000)}`;
+    if(this.lineCache?.k===ck)return this.lineCache.v;
+    const out=new Map<Npc,[string,number]>();if(rain){this.lineCache={k:ck,v:out};return out}
     const make=(id:string,who:Npc[])=>{const l=who.slice(0,6),t=Math.floor(this.sc.time.now/30000);l.forEach((n,i)=>out.set(n,[id,(i+l.length-t%l.length)%l.length]))};
     const free=this.list.filter(n=>!inside[n.job]&&n.name!=='Bu Sri'&&n.name!=='Pak Polisi'&&!n.name.startsWith('Pak Darto'));
     if(h>=12&&h<13){make('qw',free.filter(n=>n.i%3===1));make('qp',free.filter(n=>n.i%3===2))}
     else if(h>=7&&h<10)make('qp',free.filter(n=>n.i%4===3));
-    return out;
+    this.lineCache={k:ck,v:out};return out;
   }
   private plan(n:Npc,h:number,rain:boolean,line?:[string,number]):[string,P,RoomId?]{
     const go=(goal:string,room:RoomId):[string,P,RoomId]=>{const d=doorOf(room);return[goal,[d.x,d.y],room]};

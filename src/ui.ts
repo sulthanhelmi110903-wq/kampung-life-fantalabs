@@ -1,6 +1,6 @@
 export const faces:Record<string,string>={};
 export function dialog(who:string,text:string,choices:[string,()=>void][]){
-  close();const d=document.createElement('div');d.className='panel';d.id='dlg';
+  close();const d=document.createElement('div');d.className='panel'+(faces[who]?'':' tanpa-potret')+(who.startsWith('Pilih warga')?' pilih-warga':'');d.id='dlg';
   d.innerHTML=`${faces[who]?`<img class="portrait" alt="" src="${faces[who]}">`:''}<h3>${who}</h3><p>${text}</p>`;
   for(const[label,fn]of choices){const b=document.createElement('button');b.className='btn';b.textContent=label;b.onclick=()=>{close();fn()};d.append(b)}
   document.getElementById('ui')!.append(d);

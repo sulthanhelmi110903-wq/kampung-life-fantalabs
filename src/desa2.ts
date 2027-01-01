@@ -48,31 +48,38 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     const l=o.x-o.displayWidth*o.originX,t=o.y-o.displayHeight*o.originY;
     if(zona.some(([x,y,w,h])=>l<x+w&&l+o.displayWidth>x&&t<y+h&&t+o.displayHeight>y))o.setAlpha(0)}
   // ---- tanah & bentuk objek berlapis (texture mapping, AO alas, soft shadow) ----
-  const ground=sc.add.graphics().setDepth(-6);
-  // kebun teh berundak
-  for(let i=0;i<7;i++){ground.fillStyle(i%2?0x4f9a3a:0x3f8a30).fillEllipse(2320,300+i*58,560-i*30,64);
-    ground.fillStyle(0x2f6a26).fillEllipse(2320,318+i*58,560-i*30,26)}
-  ground.fillStyle(0xc9a86a).fillRect(2288,240,64,470);
-  const tehRows=sc.add.graphics().setDepth(2);
-  for(let i=0;i<7;i++){tehRows.fillStyle(i%2?0x55a83e:0x478f32,.92).fillEllipse(2320,300+i*58,560-i*30,52);
-    tehRows.fillStyle(0x9ccc4a,.8);for(let x=2080;x<2560;x+=36)tehRows.fillCircle(x+((i*17)%20),292+i*58,7)}
-  // gunung + lereng
-  ground.fillStyle(0x6a7a5a).fillTriangle(2920,430,3120,90,3340,430);
-  ground.fillStyle(0x7d8f6a).fillTriangle(3000,430,3120,90,3340,430);
-  ground.fillStyle(0xf4f7f2).fillTriangle(3062,190,3120,90,3184,196);
-  ground.fillStyle(0x8a6a42).fillRect(3096,300,48,150);
-  // pantai tenggara: pasir, laut, buih
-  ground.fillStyle(0xeed9a4).fillRect(2980,2960,420,340);
-  ground.fillStyle(0x2f8ac0).fillRect(3260,2960,140,340);
-  ground.fillStyle(0x6cc8f5).fillRect(3236,2960,30,340);
-  for(let i=0;i<40;i++)ground.fillStyle(0xffffff,.5).fillEllipse(3010+(i*53)%360,2990+(i*71)%290,16,5);
-  // lapangan hajatan + jalan pos ronda
-  ground.fillStyle(0xd8c8a0).fillEllipse(340,2130,430,190);
-  // butiran material area baru: teh/tambang/pantai/gunung tidak plat
-  for(let i=0;i<2600;i++){const x=2000+Math.random()*1400,y=Math.random()*900;
-    ground.fillStyle(i%3?0xffffff:0x1d3008,.07).fillEllipse(x,y,3,2)}
-  for(let i=0;i<1400;i++){const x=2900+Math.random()*520,y=2900+Math.random()*430;
-    ground.fillStyle(i%3?0xffffff:0x8a6a42,.1).fillEllipse(x,y,3,2)}
+  // 1.29 anti-lag: tanah area baru dipanggang ke tekstur canvas sekali.
+  // Sebelumnya Graphics 421 ribu perintah diputar ulang tiap frame (biang FPS 20).
+  const ell=(c:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,col:string,a=1)=>dab(c,x,y,w/2,h/2,col,a);
+  // wilayah utara: kebun teh berundak + gunung (2000..3400, 0..900)
+  tex(sc,'d2_tanah_utara',1400,900,c=>{c.translate(-2000,0);
+    for(let i=0;i<7;i++){ell(c,2320,300+i*58,560-i*30,64,i%2?'#4f9a3a':'#3f8a30');
+      ell(c,2320,318+i*58,560-i*30,26,'#2f6a26')}
+    c.fillStyle='#c9a86a';c.fillRect(2288,240,64,470);
+    poly(c,[2920,430,3120,90,3340,430],'#6a7a5a');
+    poly(c,[3000,430,3120,90,3340,430],'#7d8f6a');
+    poly(c,[3062,190,3120,90,3184,196],'#f4f7f2');
+    c.fillStyle='#8a6a42';c.fillRect(3096,300,48,150);
+    for(let i=0;i<2600;i++){const x=2000+Math.random()*1400,y=Math.random()*900;
+      ell(c,x,y,3,2,i%3?'#ffffff':'#1d3008',.07)}
+    // baris teh di atas undakan
+    for(let i=0;i<7;i++){ell(c,2320,300+i*58,560-i*30,52,i%2?'#55a83e':'#478f32',.92);
+      for(let x=2080;x<2560;x+=36)dab(c,x+((i*17)%20),292+i*58,7,7,'#9ccc4a',.8)}
+  });
+  sc.add.image(2000,0,'d2_tanah_utara').setOrigin(0).setDepth(-6);
+  // wilayah pantai tenggara (2900..3420, 2900..3400)
+  tex(sc,'d2_tanah_pantai',520,500,c=>{c.translate(-2900,-2900);
+    c.fillStyle='#eed9a4';c.fillRect(2980,2960,420,340);
+    c.fillStyle='#2f8ac0';c.fillRect(3260,2960,140,340);
+    c.fillStyle='#6cc8f5';c.fillRect(3236,2960,30,340);
+    for(let i=0;i<40;i++)ell(c,3010+(i*53)%360,2990+(i*71)%290,16,5,'#ffffff',.5);
+    for(let i=0;i<1400;i++){const x=2900+Math.random()*520,y=2900+Math.random()*430;
+      ell(c,x,y,3,2,i%3?'#ffffff':'#8a6a42',.1)}
+  });
+  sc.add.image(2900,2900,'d2_tanah_pantai').setOrigin(0).setDepth(-6);
+  // lapangan hajatan
+  tex(sc,'d2_tanah_hajatan',460,220,c=>{ell(c,230,110,430,190,'#d8c8a0')});
+  sc.add.image(110,2020,'d2_tanah_hajatan').setOrigin(0).setDepth(-6);
   const bld=(key:string,w:number,h:number,wall:string,roof:string,sign:string,signCol:string,extra?:(c:CanvasRenderingContext2D)=>void)=>{
     tex(sc,key,w,h,c=>{
       soft(c,w/2,h-4,w*.54,13);
