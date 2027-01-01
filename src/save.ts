@@ -81,13 +81,16 @@ export const parseSave=(raw:unknown):Save|null=>{
   for(const k of['waralabaPendapatan','waralabaModal','lasPendapatan','lasModal','lasGaji','salonPendapatan','salonModal','salonGaji','laundryPendapatan','laundryModal','laundryGaji'] as const)o.usaha[k]=Math.max(0,o.usaha[k]);
   o.usaha.desaBaruHari=clamp(o.usaha.desaBaruHari,0,9999);o.usaha.rukoDesa=clamp(o.usaha.rukoDesa,0,3);o.usaha.rukoDesaPenyewa=clamp(o.usaha.rukoDesaPenyewa,0,[0,2,4,6][o.usaha.rukoDesa]);o.usaha.rukoDesaFasilitas=clamp(o.usaha.rukoDesaFasilitas,0,3);o.usaha.sumurBor=clamp(o.usaha.sumurBor,0,3);o.usaha.listrik=clamp(o.usaha.listrik,0,3);
   for(const k of['rukoDesaPendapatan','rukoDesaModal','rukoDesaHari','sumurBorModal','sumurBorPendapatan','listrikModal','listrikHari','listrikTagihan'] as const)o.usaha[k]=Math.max(0,o.usaha[k]);
-  for(const k of['u5owner','u5lvl','u5stok','u5pend','u5modal','u5jual','tokoStok'] as const)o.usaha[k]=rec(o.usaha[k],true);
+  for(const k of['u5owner','u5lvl','u5stok','u5pend','u5modal','u5jual','tokoStok','u5demand','u5restock','tokoRumah'] as const)o.usaha[k]=rec(o.usaha[k],true);
   for(const k in o.usaha.u5owner)o.usaha.u5owner[k]=clamp(o.usaha.u5owner[k],0,2);
   for(const k in o.usaha.u5lvl)o.usaha.u5lvl[k]=clamp(o.usaha.u5lvl[k],0,2);
   for(const k in o.usaha.u5stok)o.usaha.u5stok[k]=clamp(o.usaha.u5stok[k],0,99);
   for(const k in o.usaha.tokoStok)o.usaha.tokoStok[k]=clamp(o.usaha.tokoStok[k],0,999);
   o.usaha.u5hari=Math.max(0,o.usaha.u5hari);o.usaha.toko=clamp(o.usaha.toko,0,3);o.usaha.tokoKar=clamp(o.usaha.tokoKar,0,1);
-  for(const k of['tokoPend','tokoModal','tokoGaji','tokoHari','tokoJual'] as const)o.usaha[k]=Math.max(0,o.usaha[k]);
+  for(const k of['tokoPend','tokoModal','tokoGaji','tokoHari','tokoJual','u5demandDay','tokoRefillDay'] as const)o.usaha[k]=Math.max(0,o.usaha[k]);
+  for(const k in o.usaha.u5demand)o.usaha.u5demand[k]=clamp(o.usaha.u5demand[k],0,99);
+  for(const k in o.usaha.u5restock)o.usaha.u5restock[k]=clamp(o.usaha.u5restock[k],0,9999);
+  for(const k in o.usaha.tokoRumah)o.usaha.tokoRumah[k]=clamp(o.usaha.tokoRumah[k],0,9999);
   o.usaha.ktp=clamp(o.usaha.ktp,0,3);o.usaha.kk=clamp(o.usaha.kk,0,3);o.usaha.kkAnak=clamp(o.usaha.kkAnak,0,9);
   o.usaha.npcLahir=clamp(o.usaha.npcLahir,0,20);o.usaha.npcNikah=clamp(o.usaha.npcNikah,0,20);o.usaha.wargaHari=Math.max(0,o.usaha.wargaHari);
   o.usaha.tur=clamp(o.usaha.tur,0,10);o.usaha.turMulai=clamp(o.usaha.turMulai,0,1);

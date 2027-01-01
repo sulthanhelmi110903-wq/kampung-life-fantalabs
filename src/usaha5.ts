@@ -36,17 +36,40 @@ export const BAHAN:Record<string,Bahan>={
 };
 export interface Def5{k:string;n:string;lot:number;harga:[number,number];warna:string;atap:string;bahan:string[];jasa:[string,number][];desc:string;pemilik:string;baju:string}
 export const USAHA5:Def5[]=[
- {k:'kelontong',n:'Toko Kelontong',lot:5,harga:[1100000,1800000],warna:'#f4e4c0',atap:'#2f8a6a',bahan:['sembako'],pemilik:'Bu Tini',baju:'#c0567a',desc:'Sembako, gas LPG, galon air, dan kebutuhan harian warga perumahan.',jasa:[['Paket sembako',45000],['Gas LPG 3kg',22000],['Galon air isi ulang',8000],['Belanja dapur lengkap',75000]]},
- {k:'bengkelmotor',n:'Bengkel Motor',lot:6,harga:[1500000,2400000],warna:'#d8e4ee',atap:'#3a4a6a',bahan:['sparepart'],pemilik:'Mas Rudi',baju:'#3a4a55',desc:'Servis motor, tambal ban, ganti oli, dan sparepart warga.',jasa:[['Servis ringan',60000],['Tambal ban',15000],['Ganti oli',55000],['Servis besar + sparepart',180000]]},
- {k:'warkop',n:'Warung Kopi',lot:7,harga:[900000,1500000],warna:'#f0dcc0',atap:'#8a5a2a',bahan:['kopi','sembako'],pemilik:'Bang Ucup',baju:'#6a4020',desc:'Kopi tubruk, gorengan hangat, mie rebus, dan wifi nongkrong.',jasa:[['Kopi + gorengan',12000],['Mie rebus telur',18000],['Es kopi susu',15000],['Paket nongkrong wifi',25000]]},
- {k:'bangunan',n:'Toko Bangunan',lot:8,harga:[1800000,2800000],warna:'#e8dcc8',atap:'#8a3a2a',bahan:['material'],pemilik:'Pak Haji Darma',baju:'#5a6a3a',desc:'Semen, cat, kayu, besi, dan bahan renovasi rumah warga.',jasa:[['Semen 1 sak',68000],['Cat tembok 5kg',95000],['Kayu balok',45000],['Paket renovasi kecil',350000]]},
- {k:'telur',n:'Peternakan Telur',lot:9,harga:[1300000,2100000],warna:'#f4ecd0',atap:'#c98a2a',bahan:['pakan'],pemilik:'Bu Lastri',baju:'#c98a3a',desc:'Ayam petelur, telur segar tiap pagi, distribusi ke warung desa.',jasa:[['Telur 1kg',28000],['Telur 1 krat',52000],['Ayam kampung hidup',65000],['Paket distribusi warung',150000]]},
- {k:'kebunbuah',n:'Kebun Buah',lot:10,harga:[1200000,2000000],warna:'#e4f0d8',atap:'#3a9a5a',bahan:['buah'],pemilik:'Pak Karjo',baju:'#4f7d46',desc:'Mangga, durian, alpukat, dan wisata petik buah sendiri.',jasa:[['Mangga 2kg',40000],['Alpukat 1kg',35000],['Durian 1 buah',85000],['Wisata petik buah',50000]]},
- {k:'jasaantar',n:'Jasa Antar',lot:11,harga:[1000000,1700000],warna:'#d8ecf4',atap:'#2a7ac0',bahan:['paket'],pemilik:'Mas Dedi',baju:'#2f6f8f',desc:'Kurir desa-kota: antar paket, belanja titipan, dan dokumen.',jasa:[['Antar paket dalam desa',15000],['Antar paket ke kota',45000],['Belanja titipan kota',60000],['Antar dokumen kilat',35000]]},
- {k:'sewaalat',n:'Sewa Alat',lot:12,harga:[1600000,2600000],warna:'#e4e0d8',atap:'#5a5f6a',bahan:['alat','material'],pemilik:'Pak Bambang',baju:'#55606a',desc:'Sewa traktor, tenda hajatan, sound system, dan alat tukang.',jasa:[['Sewa alat tukang/hari',50000],['Sewa tenda hajatan',250000],['Sewa sound system',300000],['Sewa traktor/hari',400000]]},
- {k:'pakaian',n:'Toko Pakaian',lot:13,harga:[1100000,1900000],warna:'#f4d8e4',atap:'#c6458a',bahan:['kain'],pemilik:'Mbak Dewi',baju:'#a03a6a',desc:'Baju harian, seragam sekolah, dan pakaian hajatan warga.',jasa:[['Kaos harian',45000],['Seragam sekolah',95000],['Kemeja/blouse',85000],['Setelan hajatan',180000]]},
- {k:'apotek',n:'Apotek & Jamu',lot:14,harga:[1400000,2300000],warna:'#eef4ee',atap:'#2f8a6a',bahan:['obat'],pemilik:'Mbak Rina',baju:'#2f7a6a',desc:'Obat bebas, vitamin, dan jamu racik tradisional.',jasa:[['Obat flu + vitamin',35000],['Jamu racik segar',20000],['Paket P3K rumah',75000],['Konsultasi + obat',60000]]},
+ {k:'kelontong',n:'Toko Kelontong',lot:5,harga:[1100000,1800000],warna:'#f4e4c0',atap:'#2f8a6a',bahan:['sembako'],pemilik:'Bu Tini',baju:'#c0567a',desc:'Sembako, gas LPG, galon air, dan kebutuhan harian warga perumahan.',jasa:[['Paket sembako',45000],['Gas LPG 3kg',22000],['Galon air isi ulang',8000],['Belanja dapur lengkap',75000],['Beras 5kg',65000],['Minyak + gula',42000]]},
+ {k:'bengkelmotor',n:'Bengkel Motor',lot:6,harga:[1500000,2400000],warna:'#d8e4ee',atap:'#3a4a6a',bahan:['sparepart'],pemilik:'Mas Rudi',baju:'#3a4a55',desc:'Servis motor, tambal ban, ganti oli, dan sparepart warga.',jasa:[['Servis ringan',60000],['Tambal ban',15000],['Ganti oli',55000],['Servis besar + sparepart',180000],['Ganti busi',35000],['Setel rantai & rem',30000]]},
+ {k:'warkop',n:'Warung Kopi',lot:7,harga:[900000,1500000],warna:'#f0dcc0',atap:'#8a5a2a',bahan:['kopi','sembako'],pemilik:'Bang Ucup',baju:'#6a4020',desc:'Kopi tubruk, gorengan hangat, mie rebus, dan wifi nongkrong.',jasa:[['Kopi + gorengan',12000],['Mie rebus telur',18000],['Es kopi susu',15000],['Paket nongkrong wifi',25000],['Teh + pisang goreng',10000],['Nasi kucing',8000]]},
+ {k:'bangunan',n:'Toko Bangunan',lot:8,harga:[1800000,2800000],warna:'#e8dcc8',atap:'#8a3a2a',bahan:['material'],pemilik:'Pak Haji Darma',baju:'#5a6a3a',desc:'Semen, cat, kayu, besi, dan bahan renovasi rumah warga.',jasa:[['Semen 1 sak',68000],['Cat tembok 5kg',95000],['Kayu balok',45000],['Paket renovasi kecil',350000],['Pasir 1 gerobak',120000],['Pipa + keran',75000]]},
+ {k:'telur',n:'Peternakan Telur',lot:9,harga:[1300000,2100000],warna:'#f4ecd0',atap:'#c98a2a',bahan:['pakan'],pemilik:'Bu Lastri',baju:'#c98a3a',desc:'Ayam petelur, telur segar tiap pagi, distribusi ke warung desa.',jasa:[['Telur 1kg',28000],['Telur 1 krat',52000],['Ayam kampung hidup',65000],['Paket distribusi warung',150000],['Telur 10 butir',18000],['Pakan ayam 5kg',45000]]},
+ {k:'kebunbuah',n:'Kebun Buah',lot:10,harga:[1200000,2000000],warna:'#e4f0d8',atap:'#3a9a5a',bahan:['buah'],pemilik:'Pak Karjo',baju:'#4f7d46',desc:'Mangga, durian, alpukat, dan wisata petik buah sendiri.',jasa:[['Mangga 2kg',40000],['Alpukat 1kg',35000],['Durian 1 buah',85000],['Wisata petik buah',50000],['Pisang 1 sisir',25000],['Pepaya 2kg',30000]]},
+ {k:'jasaantar',n:'Jasa Antar',lot:11,harga:[1000000,1700000],warna:'#d8ecf4',atap:'#2a7ac0',bahan:['paket'],pemilik:'Mas Dedi',baju:'#2f6f8f',desc:'Kurir desa-kota: antar paket, belanja titipan, dan dokumen.',jasa:[['Antar paket dalam desa',15000],['Antar paket ke kota',45000],['Belanja titipan kota',60000],['Antar dokumen kilat',35000],['Antar belanja pasar',20000],['Antar galon & gas',12000]]},
+ {k:'sewaalat',n:'Sewa Alat',lot:12,harga:[1600000,2600000],warna:'#e4e0d8',atap:'#5a5f6a',bahan:['alat','material'],pemilik:'Pak Bambang',baju:'#55606a',desc:'Sewa traktor, tenda hajatan, sound system, dan alat tukang.',jasa:[['Sewa alat tukang/hari',50000],['Sewa tenda hajatan',250000],['Sewa sound system',300000],['Sewa traktor/hari',400000],['Sewa gerobak',35000],['Sewa kursi 50',100000]]},
+ {k:'pakaian',n:'Toko Pakaian',lot:13,harga:[1100000,1900000],warna:'#f4d8e4',atap:'#c6458a',bahan:['kain'],pemilik:'Mbak Dewi',baju:'#a03a6a',desc:'Baju harian, seragam sekolah, dan pakaian hajatan warga.',jasa:[['Kaos harian',45000],['Seragam sekolah',95000],['Kemeja/blouse',85000],['Setelan hajatan',180000],['Jilbab',55000],['Celana panjang',110000]]},
+ {k:'apotek',n:'Apotek & Jamu',lot:14,harga:[1400000,2300000],warna:'#eef4ee',atap:'#2f8a6a',bahan:['obat'],pemilik:'Mbak Rina',baju:'#2f7a6a',desc:'Obat bebas, vitamin, dan jamu racik tradisional.',jasa:[['Obat flu + vitamin',35000],['Jamu racik segar',20000],['Paket P3K rumah',75000],['Konsultasi + obat',60000],['Vitamin keluarga',45000],['Minyak kayu putih + perban',30000]]},
 ];
+
+// Katalog produk spesifik Toko Serba Ada: 10 kategori x 10 = 100 jenis produk.
+// NPC membeli produk yang sesuai kebutuhan usahanya / rumah tangganya, bukan
+// kategori acak. Stok tetap dihitung per kategori (paket bahan), produk yang
+// dibeli tercatat di label aktor, log, dan toast.
+export const PRODUK:Record<string,string[]>={
+ sembako:['Beras','Minyak goreng','Gula pasir','Tepung terigu','Telur ayam','Mie instan','Gas LPG 3kg','Galon air','Susu UHT','Bumbu dapur'],
+ sparepart:['Oli motor','Busi','Kampas rem','Ban dalam','Rantai motor','Aki motor','Lampu motor','Filter udara','Shockbreaker','Kabel gas'],
+ kopi:['Biji kopi','Kopi bubuk','Gula aren','Susu kental manis','Tepung gorengan','Minyak goreng','Pisang raja','Singkong','Mie rebus','Telur ayam'],
+ material:['Semen','Pasir','Batu bata','Cat tembok','Kayu balok','Besi beton','Paku','Seng atap','Keramik','Pipa PVC'],
+ pakan:['Pakan ayam petelur','Jagung giling','Dedak halus','Vitamin ayam','Vaksin ayam','Grit kalsium','Sekam alas','Tempat minum ayam','Obat ayam','Bibit ayam'],
+ buah:['Bibit mangga','Bibit alpukat','Bibit durian','Pupuk organik','Pupuk NPK','Pestisida nabati','Polybag','Keranjang buah','Tali rafia','Bibit pepaya'],
+ paket:['Kardus paket','Lakban','Bubble wrap','Plastik paket','Label pengiriman','Bensin antar','Ban kurir','Oli kurir','Tas kurir','Meterai'],
+ alat:['Mata bor','Batu gerinda','Kabel sound','Lampu tenda','Terpal','Tali tambang','Oli traktor','Ban traktor','Kunci pas','Suku cadang genset'],
+ kain:['Kain katun','Kain batik','Seragam SD','Celana panjang','Kemeja','Jilbab','Benang jahit','Kancing','Resleting','Hanger'],
+ obat:['Obat flu','Vitamin C','Minyak kayu putih','Jamu kunyit asam','Jahe merah','Madu','Perban','Antiseptik','Masker','Termometer'],
+};
+export const TOTAL_PRODUK=Object.values(PRODUK).reduce((a,v)=>a+v.length,0);
+// Permintaan pelanggan per hari per usaha (kebutuhan asli warga desa, bukan
+// spawn tanpa batas): total ~41 pelanggan/hari bila 10 usaha buka, tersebar
+// 07.00-19.30. Kuota naik terbatas oleh level (x1,3) dan reputasi (maks +20%)
+// lalu berhenti — tidak tumbuh tanpa batas, ekonomi jangka panjang seimbang.
+export const DEMAND_HARI:Record<string,number>={kelontong:7,bengkelmotor:3,warkop:8,bangunan:2,telur:5,kebunbuah:4,jasaantar:4,sewaalat:2,pakaian:3,apotek:4};
 export const TOKO={x:2860,y:2665}; // depan lahan pemain, samping warung (2495,2665)
 export const TOKO_HARGA=[2500000,3500000,5000000];
 export const TOKO_KAP=[0,40,80,140];
@@ -70,14 +93,52 @@ export function makeUsaha5(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav)
   const papan=(x:number,y:number,t:string,bg='#5b381c')=>sc.add.text(x,y,t,{fontFamily:'Verdana',fontSize:'13px',color:'#ffedb8',backgroundColor:bg,padding:{x:6,y:3},align:'center'}).setOrigin(.5).setDepth(y+40);
   // harga Toko Serba Ada menyesuaikan: stok menipis naik, melimpah turun,
   // permintaan harian per kategori berubah tiap hari
+  const hash01=(seed:string)=>{let h=2166136261;for(const ch of seed){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return((h>>>0)%10000)/10000};
+  // Harga toko dibatasi agar tidak inflasi jangka panjang: margin dasar 22%
+  // di atas grosir kota, kelangkaan maks +12%, permintaan harian -2%..+4%,
+  // total tidak pernah lebih dari 1,4x harga grosir.
   const hargaToko=(cat:string)=>{
     const st=u.tokoStok[cat]??0,kap=TOKO_KAP[u.toko]||40;
-    const langka=st<=5?1.3:st<kap*.3?1.15:st>kap*.85?.92:1;
-    let h=0;for(const ch of cat)h=(h*31+ch.charCodeAt(0))%997;
-    const minta=.95+((s.day*37+h)%21)/100; // 0.95..1.15
-    return Math.max(500,Math.round(BAHAN[cat].grosir*1.45*langka*minta/500)*500);
+    const langka=st<=5?1.12:st<kap*.3?1.06:st>kap*.85?.96:1;
+    const minta=.98+hash01(cat+'-'+s.day)*.06;
+    const harga=BAHAN[cat].grosir*Math.min(1.4,1.22*langka*minta);
+    return Math.max(500,Math.round(harga/500)*500);
   };
   const totalStokToko=()=>Object.keys(BAHAN).reduce((a,c)=>a+(u.tokoStok[c]??0),0);
+  // ---- ekonomi permintaan nyata (anti-inflasi) ----
+  const demandKuota=(d:Def5)=>{
+    const dasar=DEMAND_HARI[d.k]??4;
+    const level=lvl(d)>=2?1.3:1;
+    const reputasi=1+Math.min(100,Math.max(0,s.p5.rep))/500; // maks +20%
+    const variasi=.85+hash01(d.k+'-demand-'+s.day)*.3; // 0,85..1,15 per hari
+    return Math.max(1,Math.round(dasar*level*reputasi*variasi));
+  };
+  const demandReset=()=>{if(u.u5demandDay!==s.day){u.u5demandDay=s.day;u.u5demand={};save()}};
+  const demandPakai=(d:Def5)=>{demandReset();return u.u5demand[d.k]??0};
+  // bahan terpakai per layanan sebanding nilai pekerjaan: layanan besar
+  // memakai bahan lebih banyak, jadi laba tidak meledak dari 1 unit bahan.
+  const unitJasa=(d:Def5,harga:number)=>Math.max(1,Math.min(8,Math.round(harga/(BAHAN[d.bahan[0]].grosir*2.6))));
+  const pilihJasa=(d:Def5)=>{
+    const cocok=d.jasa.filter(([,harga])=>stok(d)>=unitJasa(d,harga));
+    if(!cocok.length)return undefined;
+    const bobot=(harga:number)=>harga<=15000?34:harga<=30000?26:harga<=60000?20:harga<=100000?12:harga<=200000?6:2;
+    let r=Math.random()*cocok.reduce((a,[,harga])=>a+bobot(harga),0);
+    for(const j of cocok){r-=bobot(j[1]);if(r<=0)return j}
+    return cocok[0];
+  };
+  // target stok usaha = kebutuhan ~3 hari, titik pesan ulang = kebutuhan ~1 hari
+  const stokTargetUsaha=(d:Def5)=>Math.min(40,Math.max(16,demandKuota(d)*4+(lvl(d)>=2?6:0)));
+  const titikPesanUlang=(d:Def5)=>Math.max(6,Math.ceil(demandKuota(d)*1.6));
+  // produk spesifik yang dibeli usaha: 2-4 jenis sesuai kategorinya, bergilir harian
+  const produkUsaha=(d:Def5,cat:string,qty:number)=>{
+    const daftar=PRODUK[cat]??[BAHAN[cat].n];
+    const mulai=Math.floor(hash01(d.k+'-'+cat+'-'+s.day)*daftar.length);
+    const jenis=Math.min(daftar.length,Math.max(2,Math.min(4,Math.ceil(qty/4))));
+    return Array.from({length:jenis},(_,i)=>daftar[(mulai+i)%daftar.length]);
+  };
+  // kebutuhan bahan per kategori per hari dari semua usaha yang buka (untuk refill toko)
+  const kebutuhanKategori=(cat:string)=>USAHA5.filter(d=>owner(d)&&d.bahan[0]===cat)
+    .reduce((a,d)=>a+demandKuota(d)*2.2,0);
   // ---- visual bangunan 10 usaha: berlapis, etalase, papan nama, jalur jalan
   const jalan=sc.add.graphics().setDepth(2);
   for(const d of USAHA5){
@@ -208,37 +269,50 @@ export function makeUsaha5(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav)
     if(owner(d)===1){s.money+=n;s.earned+=n;log(`${why} +${rp(n)}`)}
   };
   const jualKePelanggan=(d:Def5)=>{
-    if(stok(d)<=0)return;
-    const[jn,harga]=d.jasa[Math.floor(Math.random()*d.jasa.length)];
-    u.u5stok[d.k]=stok(d)-1;
-    earn5(d,Math.round(harga*(lvl(d)>=2?1.15:1)),`${d.n}: ${jn}`);
-    if(owner(d)===1&&Math.hypot(s.x-pos5(d).x,s.y-pos5(d).y)<700)say(`Pelanggan ${d.n.toLowerCase()} (${jn}): +${rp(Math.round(harga*(lvl(d)>=2?1.15:1)))}.`);
+    const jasa=pilihJasa(d);if(!jasa)return; // stok tidak cukup untuk layanan apa pun: tidak ada transaksi
+    const[jn,harga]=jasa;
+    u.u5stok[d.k]=stok(d)-unitJasa(d,harga);
+    const bayar=Math.round(harga*(lvl(d)>=2?1.15:1));
+    earn5(d,bayar,`${d.n}: ${jn}`);
+    if(owner(d)===1&&Math.hypot(s.x-pos5(d).x,s.y-pos5(d).y)<700)say(`Pelanggan ${d.n.toLowerCase()} (${jn}): +${rp(bayar)}.`);
   };
   // pemilik/pengelola tiap usaha: patroli depan usaha, jalan beli bahan saat stok menipis
   const pemilik=new Map<string,Aktor>();
+  const gagalRestock=new Map<string,number>(); // menit game terakhir gagal belanja (stok toko/uang kosong)
   for(const d of USAHA5){
     if(!owner(d))continue;
     const dp=depan5(d);
     const a=buatAktor(owner(d)===1?`Pengelola ${d.n}`:d.pemilik,dp.x,dp.y,d.baju,USAHA5.indexOf(d)%4,235);
     pemilik.set(d.k,a);
-    let cek=0;
     a.patroli=()=>{
       const jam=s.minutes/60;
       if(jam<6||jam>=21)return[{x:dp.x,y:dp.y,label:'istirahat di usaha',kerja:6}];
-      if(stok(d)<8&&(cek++%2===0))return tripBahan(d,a);
+      const sudahHariIni=(u.u5restock[d.k]??0)===s.day;
+      const darurat=stok(d)<=0&&(s.day*1440+s.minutes-(gagalRestock.get(d.k)??-9999))>=180;
+      // jadwal berangkat belanja bergiliran 06.30-11.00 per usaha dan maks
+      // 2 pemilik belanja bersamaan, agar pembeli tidak menumpuk di toko
+      const slotBelanja=390+hash01(d.k+'-belanja-'+s.day)*270;
+      const sedangBelanja=aktor.filter(x=>x!==a&&x.fase!=='diam'&&x.label.text.includes('jalan beli')).length;
+      if(stok(d)<=titikPesanUlang(d)&&(!sudahHariIni||darurat)&&(darurat||s.minutes>=slotBelanja)&&sedangBelanja<2){
+        u.u5restock[d.k]=s.day;save();return tripBahan(d,a);
+      }
       const titik=[[0,0],[-90,26],[90,26],[-50,52],[50,52],[0,80]];
       const[ox,oy]=titik[Math.floor(Math.random()*titik.length)];
       return[{x:dp.x+ox,y:dp.y+oy,label:`melayani & merawat ${d.n.toLowerCase()}`,kerja:3+Math.random()*3}];
     };
   }
   function tripBahan(d:Def5,a:Aktor):Tahap[]{
-    const pack=12,cat=d.bahan[0];
+    const cat=d.bahan[0];
+    // jumlah belanja sesuai kebutuhan asli: isi sampai target stok ~3 hari,
+    // bukan paket tetap berulang-ulang
+    const pack=Math.max(1,Math.min(24,stokTargetUsaha(d)-stok(d)));
+    const produk=produkUsaha(d,cat,pack);
     const keToko=u.toko>0;
     const tujuan=keToko?depanToko():{x:1665,y:545};
     const namaTujuan=keToko?'Toko Serba Ada':'Toko Tani';
     let terbeli=0;
     return[
-      {x:tujuan.x,y:tujuan.y,label:`jalan beli bahan ${BAHAN[cat].n.toLowerCase()} ke ${namaTujuan}`,kerja:3.5,aksi:()=>{
+      {x:tujuan.x,y:tujuan.y,label:`jalan beli ${produk.join(', ')} ke ${namaTujuan}`,kerja:3.5,aksi:()=>{
         if(keToko){
           const ada=u.tokoStok[cat]??0;terbeli=Math.min(pack,ada);
           if(terbeli>0){const bayar=terbeli*hargaToko(cat);
@@ -249,8 +323,8 @@ export function makeUsaha5(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav)
               s.money+=bayar;s.earned+=bayar;log(`Bahan ${d.n} dari Toko Serba Ada ${rp(bayar)} (masuk toko)`);
             }else{ // NPC bayar ke toko pemain: pemasukan nyata
               s.money+=bayar;s.earned+=bayar;u.u5modal[d.k]=(u.u5modal[d.k]??0)+bayar;
-              log(`${d.pemilik} belanja bahan di Toko Serba Ada +${rp(bayar)}`);
-              if(Math.hypot(s.x-TOKO.x,s.y-TOKO.y)<800)say(`${d.pemilik} belanja ${BAHAN[cat].n} x${terbeli} di Toko Serba Ada: +${rp(bayar)}.`);
+              log(`${d.pemilik} belanja ${produk.join(', ')} di Toko Serba Ada +${rp(bayar)}`);
+              if(Math.hypot(s.x-TOKO.x,s.y-TOKO.y)<800)say(`${d.pemilik} belanja ${produk.join(', ')} x${terbeli} di Toko Serba Ada: +${rp(bayar)}.`);
             }
           }
         }else{
@@ -260,8 +334,9 @@ export function makeUsaha5(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav)
           u.u5modal[d.k]=(u.u5modal[d.k]??0)+bayar;
         }
       }},
-      {x:depan5(d).x,y:depan5(d).y,label:`antar bahan pulang ke ${d.n}`,kerja:2.5,aksi:()=>{
+      {x:depan5(d).x,y:depan5(d).y,label:`antar ${produk[0]} dll pulang ke ${d.n}`,kerja:2.5,aksi:()=>{
         if(terbeli>0)u.u5stok[d.k]=Math.min(60,stok(d)+terbeli);
+        else gagalRestock.set(d.k,s.day*1440+s.minutes);
       }},
     ];
   }
@@ -269,12 +344,15 @@ export function makeUsaha5(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav)
   let karToko:Aktor|undefined;
   if(u.toko&&u.tokoKar){
     karToko=buatAktor('Karyawan Toko Serba Ada',depanToko().x-70,depanToko().y,'#2a6a8a',1,225);
-    let putaran=0;
     karToko.patroli=()=>{
       const jam=s.minutes/60;
       if(jam<6||jam>=21)return[{x:TOKO.x-70,y:TOKO.y+62,label:'istirahat di toko',kerja:6}];
-      const kurang=Object.keys(BAHAN).filter(c=>(u.tokoStok[c]??0)<10);
-      if(kurang.length>=3&&putaran++%2===0)return tripRefillKota();
+      // refill kota hanya bila stok benar-benar menipis terhadap kebutuhan
+      // usaha yang buka, dan paling sering 2 hari sekali (ongkos bus nyata)
+      const kritis=Object.keys(BAHAN).some(c=>kebutuhanKategori(c)>0&&(u.tokoStok[c]??0)<=Math.max(3,kebutuhanKategori(c)*.7));
+      const totalKapasitas=Object.keys(BAHAN).length*(TOKO_KAP[u.toko]||40);
+      const menipis=kritis||totalStokToko()<totalKapasitas*.3;
+      if(menipis&&s.day-(u.tokoRefillDay||0)>=2){u.tokoRefillDay=s.day;save();return tripRefillKota()}
       const titik:[number,number,string][]=[
         [TOKO.x-150,TOKO.y+62,'refill rak etalase'],[TOKO.x+150,TOKO.y+62,'cek gudang & stok'],
         [TOKO.x,TOKO.y+96,'menyapa pembeli di parkir'],[TOKO.x-70,TOKO.y+62,'kasir & pembukuan toko'],
@@ -286,7 +364,11 @@ export function makeUsaha5(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav)
   function tripRefillKota():Tahap[]{
     const kap=TOKO_KAP[u.toko]||40;
     let biaya=0;const isi:Record<string,number>={};
-    for(const c of Object.keys(BAHAN)){const perlu=Math.max(0,Math.floor(kap*.7)-(u.tokoStok[c]??0));
+    // target refill per kategori = kebutuhan usaha ~4 hari (min 12, maks kapasitas),
+    // kategori tanpa usaha yang memakai tidak ditimbun berlebihan
+    for(const c of Object.keys(BAHAN)){
+      const target=Math.min(kap,Math.max(12,Math.ceil(kebutuhanKategori(c)*4)));
+      const perlu=Math.max(0,target-(u.tokoStok[c]??0));
       if(perlu>0){isi[c]=perlu;biaya+=perlu*BAHAN[c].grosir}}
     biaya+=50000; // ongkos bus + angkut
     return[
@@ -301,40 +383,86 @@ export function makeUsaha5(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav)
       }},
     ];
   }
-  // pelanggan NPC berjalan sungguhan datang belanja / memakai jasa
-  const NAMA_PELANGGAN=['Bu Aminah','Pak Joko','Mbak Sari','Mas Andi','Bu Ratna','Pak Tarman','Mbak Lilis','Mas Rudi','Bu Juminten','Pak Bambang','Mbak Wulan','Mas Galih'];
+  // Pelanggan NPC berjalan sungguhan, tetapi hanya sesuai kebutuhan asli:
+  // 1) pelanggan usaha dibatasi kuota permintaan harian tiap usaha dan datang
+  //    pada slot jam yang tersebar 07.00-19.30 (permintaan yang terlewat
+  //    karena pemain tidur/lompat waktu hangus, tidak menumpuk jadi ledakan);
+  // 2) pembeli rumah tangga ke Toko Serba Ada hanya 14 KK bergiliran tiap
+  //    4-7 hari sesuai kebutuhan dapur/kesehatan/pakaian/kendaraan mereka,
+  //    maks 4 keluarga/hari, belanja 1-2 produk spesifik, dan hanya bila stok
+  //    kategori di atas cadangan kebutuhan usaha.
+  const KELUARGA:{nama:string;cat:string;kebutuhan:string;siklus:number}[]=[
+    {nama:'Bu Aminah',cat:'sembako',kebutuhan:'kebutuhan dapur',siklus:4},
+    {nama:'Pak Joko',cat:'sparepart',kebutuhan:'perawatan motor',siklus:7},
+    {nama:'Mbak Sari',cat:'obat',kebutuhan:'obat & vitamin keluarga',siklus:6},
+    {nama:'Mas Andi',cat:'paket',kebutuhan:'kirim paket',siklus:5},
+    {nama:'Bu Ratna',cat:'sembako',kebutuhan:'kebutuhan dapur',siklus:5},
+    {nama:'Pak Tarman',cat:'material',kebutuhan:'perbaikan rumah',siklus:7},
+    {nama:'Mbak Lilis',cat:'kain',kebutuhan:'pakaian keluarga',siklus:6},
+    {nama:'Mas Rudi',cat:'kopi',kebutuhan:'kopi & gorengan rumah',siklus:4},
+    {nama:'Bu Juminten',cat:'sembako',kebutuhan:'kebutuhan dapur',siklus:4},
+    {nama:'Pak Bambang',cat:'alat',kebutuhan:'alat kerja',siklus:7},
+    {nama:'Mbak Wulan',cat:'obat',kebutuhan:'jamu & kesehatan',siklus:5},
+    {nama:'Mas Galih',cat:'buah',kebutuhan:'bibit & pupuk kebun',siklus:6},
+    {nama:'Bu Lastri',cat:'pakan',kebutuhan:'pakan ayam rumah',siklus:5},
+    {nama:'Pak Karjo',cat:'sembako',kebutuhan:'kebutuhan dapur',siklus:6},
+  ];
   const BAJU=['#c4674a','#5d7a3f','#7b4f9e','#3d67a8','#d9a13b','#2f7a6a','#b5574a','#4a6fa5'];
-  let spawnT=2,spawnI=0;
-  function spawnPelanggan(){
-    const jam=s.minutes/60;if(jam<7||jam>=20)return;
-    const pelanggan=aktor.filter(a=>a.nama.startsWith('Pelanggan')).length;
-    if(pelanggan>=12)return;
-    // tujuan: usaha yang buka & ada stok, atau Toko Serba Ada
-    const tujuan:{x:number;y:number;label:string;aksi:()=>void;asal:{x:number;y:number}}[]=[];
-    for(const d of USAHA5)if(owner(d)&&stok(d)>0){
-      const l=pos5(d);
-      tujuan.push({x:l.x+(Math.random()*120-60),y:l.y+72,label:`belanja di ${d.n}`,aksi:()=>jualKePelanggan(d),
-        asal:{x:l.x+(Math.random()<.5?-420:420),y:l.y+300}});
+  let spawnI=0,spawnTerakhir=-9999;
+  function jadwalPelanggan(){
+    demandReset();
+    const menit=s.minutes;if(menit<420||menit>=1200)return;
+    if(s.day*1440+menit-spawnTerakhir<12)return; // jeda min 12 menit game antar pelanggan
+    if(aktor.filter(a=>a.nama.startsWith('Pelanggan')).length>=8)return;
+    // pelanggan usaha sesuai kuota & slot jamnya
+    for(const d of USAHA5){
+      if(!owner(d)||stok(d)<=0)continue;
+      const kuota=demandKuota(d),pakai=demandPakai(d);
+      if(pakai>=kuota)continue;
+      const slot=420+(pakai+hash01(d.k+'-slot-'+s.day+'-'+pakai))*(750/kuota);
+      if(menit<slot||menit-slot>120)continue; // belum waktunya / permintaan hangus
+      u.u5demand[d.k]=pakai+1;save();
+      spawnTerakhir=s.day*1440+menit;spawnI++;
+      const l=pos5(d),asal={x:l.x+(hash01(d.k+s.day+pakai)<.5?-420:420),y:l.y+300};
+      const nama=KELUARGA[(spawnI+pakai)%KELUARGA.length].nama;
+      const a=buatAktor('Pelanggan '+nama,asal.x,asal.y,BAJU[spawnI%BAJU.length],spawnI%4,185);
+      antre(a,[
+        {x:l.x+(Math.random()*120-60),y:l.y+72,label:`jalan belanja di ${d.n}`,kerja:3,aksi:()=>jualKePelanggan(d)},
+        {x:asal.x,y:asal.y,label:'jalan pulang',kerja:.1,aksi:()=>{a.mati=true}},
+      ]);
+      return;
     }
-    if(u.toko&&totalStokToko()>0){
-      tujuan.push({x:TOKO.x+(Math.random()*200-100),y:TOKO.y+92,label:'belanja di Toko Serba Ada',aksi:()=>{
-        const cats=Object.keys(BAHAN).filter(c=>(u.tokoStok[c]??0)>0);
-        if(!cats.length)return;
-        const cat=cats[Math.floor(Math.random()*cats.length)],n=1+Math.floor(Math.random()*3);
-        const ambil=Math.min(n,u.tokoStok[cat]);u.tokoStok[cat]-=ambil;
-        const bayar=ambil*hargaToko(cat);u.tokoPend+=bayar;u.tokoJual++;
-        s.money+=bayar;s.earned+=bayar;log(`Pembeli Toko Serba Ada (${BAHAN[cat].n} x${ambil}) +${rp(bayar)}`);
-        if(Math.hypot(s.x-TOKO.x,s.y-TOKO.y)<800)say(`Pembeli di Toko Serba Ada: ${BAHAN[cat].n} x${ambil} +${rp(bayar)}.`);
-      },asal:{x:TOKO.x-520,y:2950}});
+    // pembeli rumah tangga ke Toko Serba Ada sesuai siklus kebutuhan keluarga
+    if(!u.toko)return;
+    const rumahHariIni=u.u5demand['_rumah']??0;
+    if(rumahHariIni>=4)return;
+    for(let i=0;i<KELUARGA.length;i++){
+      const k=KELUARGA[i];
+      if(s.day-(u.tokoRumah[k.nama]??-99)<k.siklus)continue;
+      const slot=480+((i*53)%540);
+      if(menit<slot||menit-slot>180)continue;
+      const cadangan=Math.max(8,Math.ceil(kebutuhanKategori(k.cat)*1.5));
+      if((u.tokoStok[k.cat]??0)<=cadangan)continue; // dahulukan stok untuk usaha
+      const daftar=PRODUK[k.cat];
+      const produk=daftar[Math.floor(hash01(k.nama+'-'+s.day)*daftar.length)];
+      const qty=k.cat==='sembako'&&hash01(k.nama+'qty'+s.day)<.4?2:1;
+      u.tokoRumah[k.nama]=s.day;u.u5demand['_rumah']=rumahHariIni+1;save();
+      spawnTerakhir=s.day*1440+menit;spawnI++;
+      const asal={x:TOKO.x-520,y:2950};
+      const a=buatAktor('Pelanggan '+k.nama,asal.x,asal.y,BAJU[spawnI%BAJU.length],spawnI%4,185);
+      antre(a,[
+        {x:TOKO.x+(Math.random()*200-100),y:TOKO.y+92,label:`jalan belanja ${k.kebutuhan}: ${produk} di Toko Serba Ada`,kerja:3,aksi:()=>{
+          const ambil=Math.min(qty,u.tokoStok[k.cat]??0);if(ambil<=0)return;
+          u.tokoStok[k.cat]-=ambil;
+          const bayar=ambil*hargaToko(k.cat);u.tokoPend+=bayar;u.tokoJual++;
+          s.money+=bayar;s.earned+=bayar;
+          log(`Pembeli Toko Serba Ada (${k.nama}: ${produk} x${ambil}) +${rp(bayar)}`);
+          if(Math.hypot(s.x-TOKO.x,s.y-TOKO.y)<800)say(`${k.nama} belanja ${produk} x${ambil} di Toko Serba Ada: +${rp(bayar)}.`);
+        }},
+        {x:asal.x,y:asal.y,label:'jalan pulang bawa belanjaan',kerja:.1,aksi:()=>{a.mati=true}},
+      ]);
+      return;
     }
-    if(!tujuan.length)return;
-    const t=tujuan[Math.floor(Math.random()*tujuan.length)];
-    const nama=NAMA_PELANGGAN[spawnI%NAMA_PELANGGAN.length];spawnI++;
-    const a=buatAktor('Pelanggan '+nama,t.asal.x,t.asal.y,BAJU[spawnI%BAJU.length],spawnI%4,185);
-    antre(a,[
-      {x:t.x,y:t.y,label:`jalan ${t.label}`,kerja:3,aksi:t.aksi},
-      {x:t.asal.x,y:t.asal.y,label:'jalan pulang',kerja:.1,aksi:()=>{a.mati=true}},
-    ]);
   }
   // ---- panel ----
   function panelToko(){
@@ -348,13 +476,14 @@ export function makeUsaha5(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav)
         log(`Bangun Toko Serba Ada -${rp(TOKO_HARGA[0])}`);s.p5.rep+=8;say('Toko Serba Ada berdiri! Usaha-usaha akan belanja bahan ke sini.');redo()}}],
       [['Kembali',panel]]);
     const kap=TOKO_KAP[u.toko];
-    const daftar=Object.entries(BAHAN).map(([c,b])=>`${b.n}: stok <b>${u.tokoStok[c]??0}/${kap}</b> · jual ${rp(hargaToko(c))}/unit · grosir kota ${rp(b.grosir)}`).join('<br>');
+    const daftar=Object.entries(BAHAN).map(([c,b])=>`${b.n}: stok <b>${u.tokoStok[c]??0}/${kap}</b> · jual ${rp(hargaToko(c))}/unit · grosir kota ${rp(b.grosir)}<br><small>${PRODUK[c].join(' · ')}</small>`).join('<br>');
     const laba=u.tokoPend-u.tokoModal-u.tokoGaji;
     const refillBiaya=(target:number)=>Object.keys(BAHAN).reduce((a,c)=>a+Math.max(0,target-(u.tokoStok[c]??0))*BAHAN[c].grosir,0)+50000;
     sheet('Toko Serba Ada',
       `Ruko Lv${u.toko} · karyawan khusus toko: ${u.tokoKar?`ada (gaji ${rp(GAJI_TOKO)}/hari, melayani pembeli + refill rak + refill kota)`:'belum direkrut'}<br>`+
       `<b>Pembukuan toko</b> — pendapatan ${rp(u.tokoPend)} · modal ${rp(u.tokoModal)} · gaji total ${rp(u.tokoGaji)} · <b>laba ${rp(laba)}</b> · transaksi ${u.tokoJual}<br>${daftar}<br>`+
-      `<small>Harga jual menyesuaikan: stok menipis harga naik, melimpah turun, permintaan harian berubah. Refill grosir murah dibeli di kota.</small>`,
+      `<b>${TOTAL_PRODUK} jenis produk</b> dalam 10 kategori kebutuhan usaha & rumah tangga.<br>`+
+      `<small>Pembeli datang sesuai kebutuhan asli, bukan terus-menerus: pemilik usaha belanja bahan hanya saat stok usahanya menyentuh titik pesan ulang (jumlah mengisi target ~3 hari), keluarga warga belanja bergiliran tiap 4-7 hari maks 4 keluarga/hari. Harga jual menyesuaikan terbatas (maks 1,4x grosir kota) agar ekonomi seimbang jangka panjang. Refill grosir murah dibeli di kota.</small>`,
       [],
       [...(!u.tokoKar?[[`Rekrut karyawan khusus toko ${rp(150000)} (gaji ${rp(GAJI_TOKO)}/hari)`,()=>{
           if(s.money<150000)return say('Uang kurang.');
@@ -372,7 +501,7 @@ export function makeUsaha5(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav)
          ['Refill bahan: beli grosir di kota (naik bus dari Terminal, lalu buka panel ini di kota)',()=>say('Pergi ke kota dulu: bus dari Terminal desa, lalu Usaha → Usaha baru & Toko Serba Ada → Toko Serba Ada untuk beli grosir refill.')],
         ] as [string,()=>void][]),
        ...(u.tokoKar?[[`Suruh karyawan refill ke kota sekarang`,()=>{
-          if(karToko&&karToko.fase==='diam'){antre(karToko,tripRefillKota());say('Karyawan toko jalan ke Terminal, naik bus refill bahan ke kota.')}
+          if(karToko&&karToko.fase==='diam'){u.tokoRefillDay=s.day;antre(karToko,tripRefillKota());say('Karyawan toko jalan ke Terminal, naik bus refill bahan ke kota.')}
           else say('Karyawan toko sedang bekerja; ia refill sendiri saat stok menipis.');panelToko()}] as [string,()=>void]]:[]),
        ['Kembali',panel]]);
     function refillKota(target:number){
@@ -399,20 +528,23 @@ export function makeUsaha5(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav)
        ['Kembali',panel]]);
     const pend=u.u5pend[d.k]??0,modal=u.u5modal[d.k]??0;
     sheet(d.n,
-      `Pemilik: <b>${own===1?'kamu':d.pemilik+' (warga)'}</b> · level ${lvl(d)}/2 · stok bahan <b>${stok(d)}</b> (${d.bahan.map(c=>BAHAN[c].n).join(' + ')}) · terjual ${u.u5jual[d.k]??0}x<br>`+
+      `Pemilik: <b>${own===1?'kamu':d.pemilik+' (warga)'}</b> · level ${lvl(d)}/2 · stok bahan <b>${stok(d)}/${stokTargetUsaha(d)}</b> (${d.bahan.map(c=>BAHAN[c].n).join(' + ')}) · terjual ${u.u5jual[d.k]??0}x<br>`+
+      `Pelanggan hari ini: <b>${demandPakai(d)}/${demandKuota(d)}</b> (sesuai kebutuhan warga, tersebar 07.00-19.30) · belanja bahan lagi saat stok ≤ ${titikPesanUlang(d)}<br>`+
       `<b>Pembukuan</b> — pendapatan ${rp(pend)} · modal+bahan ${rp(modal)} · <b>laba ${rp(pend-modal)}</b><br>`+
       `<small>${own===1?'Pengelola usaha jalan beli bahan ke '+(u.toko?'Toko Serba Ada':'Toko Tani')+' saat stok menipis; pelanggan NPC jalan datang, transaksi saat mereka sampai. Kamu juga bisa melayani manual (stamina -10, +1 jam, bahan -1).'
         :d.pemilik+' berjalan sendiri beli bahan ke '+(u.toko?'Toko Serba Ada punyamu — kamu dapat pemasukan tiap ia belanja':'Toko Tani')+', melayani pelanggan yang jalan datang. Kamu bisa memakai jasanya di sini.'}</small>`,
-      d.jasa.map(([jn,harga])=>({label:own===1?`Layani: ${jn}<br>${rp(harga)}`:`Pakai jasa: ${jn}<br>${rp(harga)}`,
-        off:stok(d)<=0||(own===2&&s.money<harga),fn:()=>{
-          if(stok(d)<=0)return say('Stok bahan habis, tunggu pengelola/pemilik pulang belanja bahan.');
+      d.jasa.map(([jn,harga])=>({label:own===1?`Layani: ${jn}<br>${rp(harga)} · bahan ${unitJasa(d,harga)}`:`Pakai jasa: ${jn}<br>${rp(harga)} · bahan ${unitJasa(d,harga)}`,
+        off:stok(d)<unitJasa(d,harga)||(own===2&&s.money<harga),fn:()=>{
+          if(stok(d)<unitJasa(d,harga))return say('Stok bahan tidak cukup untuk layanan ini, tunggu pengelola/pemilik pulang belanja bahan.');
           if(own===1){
+            if(demandPakai(d)>=demandKuota(d))return say('Pelanggan hari ini sudah habis sesuai kebutuhan warga; besok datang lagi.');
             if(s.stamina<10)return say('Stamina kurang untuk melayani.');
-            s.stamina-=10;advance(60);u.u5stok[d.k]=stok(d)-1;
+            s.stamina-=10;advance(60);u.u5stok[d.k]=stok(d)-unitJasa(d,harga);
+            u.u5demand[d.k]=demandPakai(d)+1;
             earn5(d,harga,`${d.n}: ${jn}`);s.xp+=8;save();say(`${jn} selesai: +${rp(harga)}.`);panelUsaha(d);
           }else{
             if(s.money<harga)return say('Uang kurang.');
-            s.money-=harga;s.spent+=harga;u.u5stok[d.k]=stok(d)-1;
+            s.money-=harga;s.spent+=harga;u.u5stok[d.k]=stok(d)-unitJasa(d,harga);advance(30);
             u.u5pend[d.k]=(u.u5pend[d.k]??0)+harga;u.u5jual[d.k]=(u.u5jual[d.k]??0)+1;
             s.food=Math.min(100,s.food+12);s.xp+=10;log(`${jn} di ${d.n} -${rp(harga)}`);save();
             say(`${jn} di ${d.n} ${d.pemilik} selesai. Terima kasih!`);panelUsaha(d);
@@ -427,7 +559,7 @@ export function makeUsaha5(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav)
     sheet('Usaha baru & Toko Serba Ada',
       `<b>Toko Serba Ada</b>: ${u.toko?`ruko Lv${u.toko} depan lahan samping warung · stok ${totalStokToko()} · karyawan khusus ${u.tokoKar?'ada':'belum'} · laba ${rp(u.tokoPend-u.tokoModal-u.tokoGaji)}`:'belum dibangun — ruko besar segala kebutuhan usaha di depan lahanmu'}<br>`+
       USAHA5.map(d=>`${d.n}: ${owner(d)?`${owner(d)===1?'milikmu':d.pemilik} Lv${lvl(d)} · stok bahan ${stok(d)} · laba ${rp((u.u5pend[d.k]??0)-(u.u5modal[d.k]??0))}`:'lahan kosong — bangun sendiri / undang warga'}`).join('<br>')+
-      `<br><small>Pelanggan & pemilik berjalan sungguhan: datang belanja, beli bahan ke Toko Serba Ada, antar pulang. Bukan notif tiba-tiba.</small>`,[],
+      `<br><small>Pelanggan & pemilik berjalan sungguhan sesuai kebutuhan asli: pelanggan dibatasi permintaan harian tiap usaha, pemilik belanja bahan hanya saat stok menipis. Bukan notif tiba-tiba, bukan pembeli tanpa henti.</small>`,[],
       [['Toko Serba Ada',panelToko],...USAHA5.map(d=>[d.n,()=>panelUsaha(d)] as [string,()=>void])]);
   }
   // ---- tick: aktor, pelanggan, gaji toko, NPC buka usaha bertahap ----
@@ -435,7 +567,7 @@ export function makeUsaha5(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav)
   function tick(dt:number){
     for(const a of aktor)tickAktor(a,dt);
     for(let i=aktor.length-1;i>=0;i--)if(aktor[i].mati){aktor[i].img.destroy();aktor[i].label.destroy();aktor.splice(i,1)}
-    if((spawnT-=dt)<=0){spawnT=5+Math.random()*5;spawnPelanggan()}
+    jadwalPelanggan();
     if((clock+=dt)<1)return;clock=0;
     // gaji karyawan khusus toko tiap pagi
     if(u.tokoKar){
