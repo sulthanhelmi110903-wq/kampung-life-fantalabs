@@ -18,18 +18,18 @@ export function drawWell(s:Save){ // kemarau: sumur terbatas 3 kali per hari
   h.wells++;s.water=Math.min(100,s.water+40);return `Air sumur menipis: sisa timba ${3-h.wells}.`;
 }
 export function makeHidup(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,me:Phaser.GameObjects.Image,lamps:Phaser.GameObjects.Image[],crow:()=>void){
-  const h=s.hidup,g=sc.add.graphics().setDepth(4978),flood=sc.add.graphics().setDepth(1).setData('nocull',1);
+  const h=s.hidup,g=sc.add.graphics().setDepth(4978),flood=sc.add.graphics().setDepth(1);
   for(let y=0;y<3600;y+=30)if((y<810||y>960)&&(y<2860||y>3010))flood.fillStyle(0x9a6b35,.88).fillRect(riverX(y+15)-145,y,290,31);
   flood.setVisible(false);
-  const foam=sc.add.graphics().setDepth(1).setData('nocull',1),alarm=document.createElement('div');alarm.id='banjir';alarm.textContent='AWAS BANJIR! Jauhi tepi sungai';alarm.hidden=true;document.getElementById('ui')!.append(alarm);sc.events.once('shutdown',()=>alarm.remove());
+  const foam=sc.add.graphics().setDepth(1),alarm=document.createElement('div');alarm.id='banjir';alarm.textContent='AWAS BANJIR! Jauhi tepi sungai';alarm.hidden=true;document.getElementById('ui')!.append(alarm);sc.events.once('shutdown',()=>alarm.remove());
   const dry=(y:number)=>(y>=800&&y<=970)||(y>=2850&&y<=3020);
   function drawFlood(){
     const v=sc.cameras.main.worldView,t=sc.time.now/1000;foam.clear();
     for(let y=Math.floor(v.y/24)*24;y<v.bottom+24;y+=24){if(dry(y))continue;const x=riverX(y),o=Math.sin(t*3+y/40)*8;
-      foam.fillStyle(0xf3e6c4,.95);for(const d of[-145,145])foam.fillEllipse(x+d+o*Math.sign(d),y,22,14);
+      foam.fillStyle(0xf3e6c4,.95);for(const d of[-145,145])foam.fillEllipse(x+d+o*Math.sign(d),y,22,14,10);
       foam.lineStyle(3,0xe0c48a,.8);const f=(y*7+t*130)%220-110;foam.lineBetween(x+f,y,x+f+8,y+20)}
     for(let y=Math.floor((v.y-t*90)/170)*170+t*90;y<v.bottom+40;y+=170){if(dry(y))continue;const n=Math.round((y-t*90)/170),x=riverX(y)+((n*67)%160+160)%160-80;
-      foam.fillStyle(0x4a2c14,1).fillRoundedRect(x,y,14,52,6);foam.fillStyle(0x4f8a2a,1).fillEllipse(x+16,y+14,18,9)}
+      foam.fillStyle(0x4a2c14,1).fillRoundedRect(x,y,14,52,6);foam.fillStyle(0x4f8a2a,1).fillEllipse(x+16,y+14,18,9,10)}
   }
   for(const k of['kucing','anjing'])if(!sc.textures.exists('pet'+k))tex(sc,'pet'+k,34,28,c=>{const a=k==='kucing'?'#d98a3d':'#8a5a35';
     dab(c,15,19,11,7,a);dab(c,25,12,7,6,a);dab(c,22,6,2.5,k==='kucing'?4:5,a);dab(c,29,6,2.5,4,a);dab(c,27,11,1.3,1.3,'#1b120a');dab(c,5,13,2.5,6,a);for(const x of[9,21])dab(c,x,25,2.5,3,a)},DPR);

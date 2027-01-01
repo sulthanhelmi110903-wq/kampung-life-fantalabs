@@ -144,16 +144,18 @@ export function makeUsaha5(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav)
   const kebutuhanKategori=(cat:string)=>USAHA5.filter(d=>owner(d)&&d.bahan[0]===cat)
     .reduce((a,d)=>a+demandKuota(d)*2.2,0);
   // ---- visual bangunan 11 usaha: berlapis, etalase, papan nama, jalur jalan
-  const jalan=sc.add.graphics().setDepth(2);
+  // 1.40 anti-lag: jalur jalan per lot (bukan satu Graphics se-desa) agar
+  // culling menyembunyikan jalur lot jauh; dulu 11 lot + toko diputar ulang
+  // perintah gambarnya tiap frame di mana pun pemain berada.
   for(const d of USAHA5){
-    const l=pos5(d);
+    const l=pos5(d),jalan=sc.add.graphics().setDepth(2);
     // jalur jalan rapi: paving depan + cabang ke jalan grid selatan lot
     jalan.fillStyle(0xb08a54).fillRect(l.x-170,l.y+18,340,44);
     jalan.fillStyle(0xc49a58).fillRect(l.x-34,l.y+62,68,238);
     jalan.fillStyle(0xdcb878).fillRect(l.x-20,l.y+62,40,238);
     jalan.fillStyle(0x8d8779);
     for(let y=l.y+76;y<l.y+296;y+=36){jalan.fillCircle(l.x-42,y,6);jalan.fillCircle(l.x+42,y+18,6)}
-    for(let x=l.x-150;x<l.x+160;x+=38)jalan.fillEllipse(x,l.y+40,26,12);
+    for(let x=l.x-150;x<l.x+160;x+=38)jalan.fillEllipse(x,l.y+40,26,12,10);
     tex(sc,'u5-'+d.k,340,260,c=>{
       soft(c,170,246,152,13);
       c.fillStyle=d.warna;c.fillRect(34,104,272,132);material(c,34,104,272,132,'bata');facet(c,34,104,272,132);
@@ -182,20 +184,24 @@ export function makeUsaha5(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav)
       if(u.listrik){c.fillStyle='#ffd34d';c.beginPath();c.arc(170,128,7,0,7);c.fill();dab(c,170,128,20,12,'#ffd34d',.28)}
     },DPR);
     if(owner(d))sc.add.image(l.x,l.y,'u5-'+d.k).setOrigin(.5,.97).setDepth(l.y).setScale(1/DPR);
-    else{const g0=sc.add.graphics().setDepth(l.y-4);g0.fillStyle(0x12200a,.2).fillEllipse(l.x+8,l.y+4,150,16);
-      g0.fillStyle(0x9a7a44).fillEllipse(l.x,l.y-8,240,70);g0.fillStyle(0x6a4526);
+    else{const g0=sc.add.graphics().setDepth(l.y-4);g0.fillStyle(0x12200a,.2).fillEllipse(l.x+8,l.y+4,150,16,10);
+      g0.fillStyle(0x9a7a44).fillEllipse(l.x,l.y-8,240,70,10);g0.fillStyle(0x6a4526);
       for(const dx of[-110,110])g0.fillRect(l.x+dx-3,l.y-62,6,62);
       g0.fillStyle(0xc6452e).fillTriangle(l.x-107,l.y-62,l.x-74,l.y-51,l.x-107,l.y-40)}
     papan(l.x,l.y+88,owner(d)?`${d.n} · ${owner(d)===1?s.name.replace(/[<&]/g,''):d.pemilik} · Lv${lvl(d)}`:`LAHAN ${d.n.toUpperCase()} · kamu / warga bisa buka`);
   }
   // ---- TOKO SERBA ADA: ruko besar 2 lantai di depan lahan, samping warung
   {
-    jalan.fillStyle(0xb08a54).fillRect(TOKO.x-250,TOKO.y+22,500,48); // paving parkir depan
-    jalan.fillStyle(0xc49a58).fillRect(TOKO.x-38,TOKO.y+70,76,2950-(TOKO.y+70));
-    jalan.fillStyle(0xdcb878).fillRect(TOKO.x-22,TOKO.y+70,44,2950-(TOKO.y+70));
-    jalan.fillStyle(0x8d8779);
-    for(let y=TOKO.y+86;y<2940;y+=36){jalan.fillCircle(TOKO.x-46,y,6);jalan.fillCircle(TOKO.x+46,y+18,6)}
-    for(let x=TOKO.x-230;x<TOKO.x+240;x+=42)jalan.fillEllipse(x,TOKO.y+46,28,13);
+    // paving depan + jalur ke jalan utama dipecah per segmen 320px (culling)
+    const paving=sc.add.graphics().setDepth(2);
+    paving.fillStyle(0xb08a54).fillRect(TOKO.x-250,TOKO.y+22,500,48);
+    paving.fillStyle(0x8d8779);
+    for(let x=TOKO.x-230;x<TOKO.x+240;x+=42)paving.fillEllipse(x,TOKO.y+46,28,13,10);
+    for(let y0=TOKO.y+70;y0<2950;y0+=320){const jalan=sc.add.graphics().setDepth(2),y1=Math.min(2950,y0+320);
+      jalan.fillStyle(0xc49a58).fillRect(TOKO.x-38,y0,76,y1-y0);
+      jalan.fillStyle(0xdcb878).fillRect(TOKO.x-22,y0,44,y1-y0);
+      jalan.fillStyle(0x8d8779);
+      for(let y=y0+16;y<y1-10;y+=36){jalan.fillCircle(TOKO.x-46,y,6);jalan.fillCircle(TOKO.x+46,y+18,6)}}
     tex(sc,'toko-serba-'+u.toko,560,400,c=>{
       soft(c,280,386,258,16);
       // badan ruko 2 lantai
@@ -228,8 +234,8 @@ export function makeUsaha5(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav)
       if(u.toko>=2){c.fillStyle='#ffd34d';c.font='bold 15px Verdana';c.fillText(`★ RUKO LEVEL ${u.toko} ★`,280,52)}
     },DPR);
     if(u.toko)sc.add.image(TOKO.x,TOKO.y,'toko-serba-'+u.toko).setOrigin(.5,.97).setDepth(TOKO.y).setScale(1/DPR);
-    else{const g0=sc.add.graphics().setDepth(TOKO.y-4);g0.fillStyle(0x12200a,.2).fillEllipse(TOKO.x+8,TOKO.y+4,220,20);
-      g0.fillStyle(0x9a7a44).fillEllipse(TOKO.x,TOKO.y-8,420,90);g0.fillStyle(0x6a4526);
+    else{const g0=sc.add.graphics().setDepth(TOKO.y-4);g0.fillStyle(0x12200a,.2).fillEllipse(TOKO.x+8,TOKO.y+4,220,20,10);
+      g0.fillStyle(0x9a7a44).fillEllipse(TOKO.x,TOKO.y-8,420,90,10);g0.fillStyle(0x6a4526);
       for(const dx of[-200,200])g0.fillRect(TOKO.x+dx-3,TOKO.y-70,6,70);
       g0.fillStyle(0xc6452e).fillTriangle(TOKO.x-197,TOKO.y-70,TOKO.x-158,TOKO.y-58,TOKO.x-197,TOKO.y-46)}
     papan(TOKO.x,TOKO.y+96,u.toko?`TOKO SERBA ADA ${s.name.replace(/[<&]/g,'')} · ruko Lv${u.toko} · stok ${totalStokToko()}`:'LAHAN TOKO SERBA ADA · depan lahan, samping warung');
@@ -237,41 +243,46 @@ export function makeUsaha5(sc:Phaser.Scene,s:Save,say:(t:string)=>void,nav?:Nav)
   // ================= aktor berjalan sungguhan =================
   interface Tahap{x:number;y:number;label:string;kerja:number;aksi?:()=>void;sembunyi?:boolean}
   interface Aktor{img:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;x:number;y:number;baju:string;hair:number;nama:string;
-    tahap:Tahap[];path:P[];fase:'jalan'|'kerja'|'diam';kerjaT:number;diamT:number;speed:number;patroli?:()=>Tahap[];mati?:boolean}
+    tahap:Tahap[];path:P[];fase:'jalan'|'kerja'|'diam';kerjaT:number;diamT:number;speed:number;patroli?:()=>Tahap[];mati?:boolean;labelKini?:string;sembunyi?:boolean}
   const aktor:Aktor[]=[];
   const keyA=(a:Aktor,dir:number,f:number)=>{const k=`u5a_${a.baju}_${a.hair}_${dir}${f}`;
     if(!sc.textures.exists(k))tex(sc,k,96,126,c=>hero(c,dir,f,a.baju,'#3a3f6a','',a.hair),DPR);return k};
   function buatAktor(nama:string,x:number,y:number,baju:string,hair:number,speed=190):Aktor{
     const a:Aktor={img:undefined as never,label:undefined as never,x,y,baju,hair,nama,tahap:[],path:[],fase:'diam',kerjaT:0,diamT:1,speed};
-    a.img=sc.add.image(x,y,keyA(a,0,0)).setOrigin(.5,.91).setScale(1/DPR).setDepth(y).setData('nocull',1);
-    a.label=sc.add.text(x,y-118,nama,{fontFamily:'Verdana',fontSize:'11px',color:'#ffedb8',backgroundColor:'#2f4a3a',padding:{x:5,y:2}}).setOrigin(.5).setDepth(y+40).setData('nocull',1);
+    a.img=sc.add.image(x,y,keyA(a,0,0)).setOrigin(.5,.91).setScale(1/DPR).setDepth(y);
+    a.label=sc.add.text(x,y-118,nama,{fontFamily:'Verdana',fontSize:'11px',color:'#ffedb8',backgroundColor:'#2f4a3a',padding:{x:5,y:2}}).setOrigin(.5).setDepth(y+40);a.labelKini=nama;
     aktor.push(a);return a;
   }
   function antre(a:Aktor,tahap:Tahap[]){a.tahap.push(...tahap);if(a.fase==='diam')mulaiTahap(a)}
   function mulaiTahap(a:Aktor){
-    const th=a.tahap[0];if(!th){a.fase='diam';a.diamT=2+Math.random()*3;a.label.setText(a.nama);return}
+    const th=a.tahap[0];if(!th){a.fase='diam';a.diamT=2+Math.random()*3;a.labelKini=a.nama;return}
     a.fase='jalan';a.path=nav?nav.path([a.x,a.y],[th.x,th.y]):[[th.x,th.y]];
-    a.label.setText(`${a.nama} · ${th.label}`);
+    a.labelKini=`${a.nama} · ${th.label}`;
   }
   function tickAktor(a:Aktor,dt:number){
+    if(!a.img.scene||!a.label.scene)return; // objek scene lama setelah restart (1.40)
     let dir=0,f=0;
     if(a.fase==='jalan'){
       const th=a.tahap[0];
       while(a.path.length&&Math.hypot(a.path[0][0]-a.x,a.path[0][1]-a.y)<=5)a.path.shift();
-      if(!a.path.length){a.fase='kerja';a.kerjaT=th.kerja;
-        a.img.setVisible(!th.sembunyi);a.label.setVisible(!th.sembunyi);
-        a.label.setText(`${a.nama} · ${th.label}`)}
+      if(!a.path.length){a.fase='kerja';a.kerjaT=th.kerja;a.sembunyi=!!th.sembunyi;
+        a.labelKini=`${a.nama} · ${th.label}`}
       else{const[tx,ty]=a.path[0],dx=tx-a.x,dy=ty-a.y,dist=Math.hypot(dx,dy),step=Math.min(dist,a.speed*dt);
         a.x+=dx/dist*step;a.y+=dy/dist*step;
         dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);f=1+2*(Math.floor(sc.time.now/170)%4)}
     }else if(a.fase==='kerja'){
       f=Math.floor(sc.time.now/900)%3===2?BLINK:WORK+(Math.floor(sc.time.now/450)%2);
       if((a.kerjaT-=dt)<=0){const th=a.tahap.shift()!;th.aksi?.();save();
-        a.img.setVisible(true);a.label.setVisible(true);mulaiTahap(a)}
+        a.sembunyi=false;mulaiTahap(a)}
     }else{ // diam: patroli titik kecil / tugas berikutnya
       f=Math.floor(sc.time.now/2600+a.x)%5===4?BLINK:0;
       if((a.diamT-=dt)<=0){const t=a.patroli?.();if(t?.length)antre(a,t);else a.diamT=3}
     }
+    // 1.40 anti-lag: aktor jauh dari pemain tidak digambar/diupdate teksturnya
+    const seen=!a.sembunyi&&Math.abs(a.x-s.x)<760&&Math.abs(a.y-s.y)<560;
+    a.img.setVisible(seen);a.label.setVisible(seen);
+    if(!seen)return;
+    if(a.labelKini&&a.label.text!==a.labelKini)a.label.setText(a.labelKini);
     const key=keyA(a,dir,f);
     if(a.img.texture.key!==key)a.img.setTexture(key);
     a.img.setPosition(a.x,a.y).setDepth(a.y);

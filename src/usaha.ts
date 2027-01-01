@@ -58,8 +58,8 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
   const g=sc.add.graphics().setDepth(TOWER.y);
   const drawTower=()=>{
     g.clear();const{x,y}=TOWER,h=120+u.tower*55;
-    if(!u.tower){g.fillStyle(0x12200a,.25).fillEllipse(x+10,y+4,96,16);g.fillStyle(0x8d8779).fillEllipse(x,y-4,92,26);g.fillStyle(0x6a4526).fillRect(x-3,y-42,6,40);g.fillStyle(0xc6452e).fillTriangle(x+3,y-42,x+30,y-34,x+3,y-26);return}
-    g.fillStyle(0x12200a,.25).fillEllipse(x+14,y+4,90,16);
+    if(!u.tower){g.fillStyle(0x12200a,.25).fillEllipse(x+10,y+4,96,16,10);g.fillStyle(0x8d8779).fillEllipse(x,y-4,92,26,10);g.fillStyle(0x6a4526).fillRect(x-3,y-42,6,40);g.fillStyle(0xc6452e).fillTriangle(x+3,y-42,x+30,y-34,x+3,y-26);return}
+    g.fillStyle(0x12200a,.25).fillEllipse(x+14,y+4,90,16,10);
     g.fillStyle(0x8d8779).fillRect(x-34,y-12,68,12);
     g.lineStyle(5,0x5a6068);
     g.lineBetween(x-26,y-10,x-7,y-h);g.lineBetween(x+26,y-10,x+7,y-h);
@@ -67,8 +67,8 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
     for(let i=0;i<6;i++){const t=i/6,t2=(i+1)/6;g.lineBetween(x-26+19*t,y-10-(h-10)*t,x+26-19*t2,y-10-(h-10)*t2);g.lineBetween(x+26-19*t,y-10-(h-10)*t,x-26+19*t2,y-10-(h-10)*t2)}
     g.fillStyle(0xd8dee6).fillRect(x-16,y-h-26,32,30);
     g.lineStyle(2,0x5a6068).strokeRect(x-16,y-h-26,32,30);
-    if(u.tower>=2){g.fillStyle(0xc8d2dc).fillEllipse(x+30,y-h-8,34,22);g.lineStyle(3,0x5a6068).lineBetween(x+14,y-h-8,x+30,y-h-8)}
-    if(u.tower>=3){g.fillStyle(0xe8eef4).fillEllipse(x-32,y-h-16,30,19)}
+    if(u.tower>=2){g.fillStyle(0xc8d2dc).fillEllipse(x+30,y-h-8,34,22,10);g.lineStyle(3,0x5a6068).lineBetween(x+14,y-h-8,x+30,y-h-8)}
+    if(u.tower>=3){g.fillStyle(0xe8eef4).fillEllipse(x-32,y-h-16,30,19,10)}
     g.lineStyle(3,0x5a6068).lineBetween(x,y-h-26,x,y-h-52);
   };
   drawTower();

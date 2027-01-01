@@ -58,7 +58,7 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
   // sayap rumah: dapur (cerobong+asap, jendela hangat, kayu bakar) / kamar (tirai+bunga)
   const annex=(cx:number,kind:'dapur'|'kamar')=>{
     const g=sc.add.graphics().setDepth(2248),bot=2258,top=2198;
-    g.fillStyle(0x000000,.22);g.fillEllipse(cx,bot+3,98,14);
+    g.fillStyle(0x000000,.22);g.fillEllipse(cx,bot+3,98,14,10);
     rect(g,cx-39,top,78,bot-top,col(WALL[q.wall]));
     if(q.house===1)for(let x=cx-30;x<cx+36;x+=11)seg(g,x,top+3,x,bot-4,0x4a2c14,1.5,.35);
     else for(let y=top+12;y<bot-6;y+=12)seg(g,cx-36,y,cx+36,y,0x8a6238,1.5,.3);
@@ -67,7 +67,7 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
     if(kind==='dapur'){
       rect(g,cx-32,2138,15,34,0xa8543a);rect(g,cx-35,2132,21,8,0x7a3a28);
       for(const y of[2148,2158,2168])seg(g,cx-32,y,cx-17,y,0x5f2c1e,1.5,.6);
-      g.fillStyle(0xf4f1e8,.55);g.fillEllipse(cx-22,2122,20,11);g.fillEllipse(cx-14,2108,26,13);g.fillEllipse(cx-4,2092,32,15);
+      g.fillStyle(0xf4f1e8,.55);g.fillEllipse(cx-22,2122,20,11,10);g.fillEllipse(cx-14,2108,26,13,10);g.fillEllipse(cx-4,2092,32,15,10);
       rect(g,cx-31,2210,27,28,0x5b3b22);rect(g,cx-28,2213,21,22,0xffc46b);
       seg(g,cx-17,2213,cx-17,2235,0x5b3b22,3);seg(g,cx-28,2224,cx-7,2224,0x5b3b22,3);
       rect(g,cx+9,2212,22,bot-2212,0x8b5d33);seg(g,cx+20,2214,cx+20,bot-3,0x5b3b22,2);
@@ -108,7 +108,7 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
     y0.fillStyle(kind==='ayam'?0xb08a52:0x9a7444,1);y0.fillRoundedRect(cx-60,cy-40,120,80,14);
     y0.lineStyle(3,0x6a4a26,1);y0.strokeRoundedRect(cx-60,cy-40,120,80,14);
     for(let i=0;i<26;i++){const x=cx-52+(i*37)%104,y=cy-30+(i*23)%62;
-      y0.fillStyle(i%3?0x8a6a3a:0xd8b96a,.5);y0.fillEllipse(x,y,15,5)}
+      y0.fillStyle(i%3?0x8a6a3a:0xd8b96a,.5);y0.fillEllipse(x,y,15,5,10)}
     // pagar belakang + samping (di belakang hewan/pemain di dalam)
     const post=(g:G,x:number,y:number,h=22)=>{rect(g,x-3,y-h,7,h,0x5d3d1e);rect(g,x-3,y-h,7,5,0x8a5a30)};
     for(const yy of[cy-34,cy-24])seg(y0,cx-58,yy,cx+58,yy,0x8a5a30,4);
@@ -132,12 +132,12 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
     }else{
       rect(g,cx-50,cy-20,100,48,0x3a2817);
       for(let x=cx-48;x<cx+48;x+=12)seg(g,x,cy-18,x,cy+26,0x6a4a26,2,.5);
-      g.fillStyle(0xd8b96a,1);g.fillEllipse(cx-8,cy+22,64,13);g.fillEllipse(cx+24,cy+18,36,10);
+      g.fillStyle(0xd8b96a,1);g.fillEllipse(cx-8,cy+22,64,13,10);g.fillEllipse(cx+24,cy+18,36,10,10);
       for(const x of[cx-54,cx+47])rect(g,x,cy-18,8,48,0x5d3d1e);
       rect(g,cx-56,cy-23,112,7,0x6a4526);
       roof(g,cx,cy-46,cy-20,38,62,0x8a6f35);
       poly(g,[[cx-52,cy+26],[cx-14,cy+26],[cx-18,cy+37],[cx-48,cy+37]],0x6a4526);
-      g.fillStyle(0x5fb4d0,1);g.fillEllipse(cx-33,cy+27,32,6);
+      g.fillStyle(0x5fb4d0,1);g.fillEllipse(cx-33,cy+27,32,6,10);
       g.fillStyle(0xe0c26a,1);g.fillCircle(cx+38,cy+27,13);
       g.lineStyle(2,0xa8842e,1);g.strokeCircle(cx+38,cy+27,9);g.strokeCircle(cx+38,cy+27,5);
     }
@@ -150,25 +150,29 @@ export function makeP5(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void,res
     text(cx,cy+40,kind==='ayam'?'Kandang ayam':'Kandang sapi');
   };
   const who=s.name.replace(/[<&]/g,'');
-  if(q.land){const r=lotRect(q.land),g=sc.add.graphics().setDepth(1);
-    // tanah yang sudah dibersihkan, lebih terang dari rumput liar di luar lahan
+  if(q.land){const r=lotRect(q.land),gg=()=>sc.add.graphics().setDepth(1);
+    // 1.40 anti-lag: tanah/jalan/patok lahan dipecah per bagian agar culling
+    // menyembunyikan bagian jauh (dulu satu Graphics diputar ulang tiap frame)
+    const g=gg();
     g.fillStyle(0x8fae3e,.55).fillRoundedRect(r.x,r.y,r.w,r.h,18);
-    g.fillStyle(0xa8c452,.35);for(let i=0;i<160;i++)g.fillEllipse(r.x+20+(i*173)%(r.w-40),r.y+20+(i*211)%(r.h-40),26,9);
+    const quad=[gg(),gg(),gg(),gg()];quad.forEach(q2=>q2.fillStyle(0xa8c452,.35));
+    for(let i=0;i<96;i++){const ex=r.x+20+(i*173)%(r.w-40),ey=r.y+20+(i*211)%(r.h-40);
+      quad[(ex<r.x+r.w/2?0:1)+(ey<r.y+r.h/2?0:2)].fillEllipse(ex,ey,30,10,8)}
     // jalan tanah di dalam lahan: gerbang selatan ke jalan utama, jalan mendatar, cabang ke rumah/kandang dan ke timur
-    const road=(x:number,y:number,w:number,h:number)=>{g.fillStyle(0x8d7a36,1).fillRoundedRect(x-4,y-4,w+8,h+8,14);g.fillStyle(0xb9823f,1).fillRoundedRect(x,y,w,h,12);g.fillStyle(0xcf9a52,1).fillRoundedRect(x+7,y+7,Math.max(4,w-14),Math.max(4,h-14),9);
-      g.fillStyle(0xe8bd75,.8);for(let d=14;d<(w>h?w:h)-8;d+=34)g.fillEllipse(w>h?x+d:x+w/2+((d*7)%17)-8,w>h?y+h/2+((d*11)%15)-7:y+d,7,4)};
+    const road=(x:number,y:number,w:number,h:number)=>{const g=gg();g.fillStyle(0x8d7a36,1).fillRoundedRect(x-4,y-4,w+8,h+8,14);g.fillStyle(0xb9823f,1).fillRoundedRect(x,y,w,h,12);g.fillStyle(0xcf9a52,1).fillRoundedRect(x+7,y+7,Math.max(4,w-14),Math.max(4,h-14),9);
+      g.fillStyle(0xe8bd75,.8);for(let d=14;d<(w>h?w:h)-8;d+=34)g.fillEllipse(w>h?x+d:x+w/2+((d*7)%17)-8,w>h?y+h/2+((d*11)%15)-7:y+d,7,4,10)};
     road(2356,2520,48,2950-2520); // gerbang selatan menyambung jalan utama
     road(r.x+16,2496,r.w-32,48); // jalan mendatar melintasi lahan
     road(2436,2080,48,2520-2080); // cabang utara ke rumah dan kandang
     if(q.land>=2)road(r.x+r.w-134,2496,48,r.y+r.h-2496); // cabang timur hasil pelebaran
     // patok batas lahan; pagar kayu penuh bila sudah dibangun, celah di gerbang selatan
     const pagar=q.b.includes('pagar');
-    const post=(x:number,y:number)=>{g.fillStyle(0x5b3b22,1).fillRoundedRect(x-4,y-16,8,20,3);g.fillStyle(0x8a5a30,1).fillRoundedRect(x-4,y-16,8,6,3)};
+    const g2=gg();const post=(x:number,y:number)=>{g2.fillStyle(0x5b3b22,1).fillRect(x-4,y-16,8,20);g2.fillStyle(0x8a5a30,1).fillRect(x-4,y-16,8,6)}; // rect biasa: roundedRect mahal diputar ulang (1.40)
     for(let x=r.x;x<=r.x+r.w;x+=80){post(x,r.y+8);if(x<2330||x>2430)post(x,r.y+r.h-4)}
     for(let y=r.y+80;y<r.y+r.h;y+=80){post(r.x+4,y);post(r.x+r.w-4,y)}
-    if(pagar){g.lineStyle(5,0x8a5a30,1);
-      g.lineBetween(r.x,r.y,r.x+r.w,r.y);g.lineBetween(r.x,r.y,r.x,r.y+r.h);g.lineBetween(r.x+r.w,r.y,r.x+r.w,r.y+r.h);
-      g.lineBetween(r.x,r.y+r.h,2352,r.y+r.h);g.lineBetween(2408,r.y+r.h,r.x+r.w,r.y+r.h)}}
+    if(pagar){g2.lineStyle(5,0x8a5a30,1);
+      g2.lineBetween(r.x,r.y,r.x+r.w,r.y);g2.lineBetween(r.x,r.y,r.x,r.y+r.h);g2.lineBetween(r.x+r.w,r.y,r.x+r.w,r.y+r.h);
+      g2.lineBetween(r.x,r.y+r.h,2352,r.y+r.h);g2.lineBetween(2408,r.y+r.h,r.x+r.w,r.y+r.h)}}
   if(!q.land)text(2380,2110,'TANAH DIJUAL\n'+rp(500000));else text(2380,2095,`Tanah milik ${who} · tingkat ${q.land}`);
   if(q.house){tex(sc,'myhouse',330,276,c=>house(c,WALL[q.wall],ROOF[q.roof],'RUMAH '+who.toUpperCase()));sc.add.image(2290,2240,'myhouse').setOrigin(.5,.94).setScale(.7+q.house*.12).setDepth(2240);
     if(q.up.includes('dapur'))annex(2174,'dapur');

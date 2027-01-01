@@ -83,7 +83,7 @@ const BAGIAN:Bagian[]=[
 {id:'simpan',judul:'Simpan, Pengaturan & Bantuan',ikon:'⚙',items:[
 ['Simpanan','Game tersimpan otomatis di perangkat ini. Jangan hapus data situs/aplikasi agar simpanan tidak hilang. Update versi baru instal timpa, data tetap utuh.'],
 ['Ekspor / impor data','Pengaturan → Ekspor Data menyimpan berkas JSON cadangan; Impor Data memulihkannya (menimpa simpanan sekarang setelah konfirmasi). Gunakan sebelum ganti HP.'],
-['Pengaturan','Suara, musik, suasana, efek, grafis Hemat/Sedang/Tinggi, mesin gambar Canvas/WebGL, penghitung FPS. Canvas disarankan untuk HP kentang. Bila lag, turunkan grafis ke Hemat.'],
+['Pengaturan','Suara, musik, suasana, efek, grafis Hemat/Sedang/Tinggi, mesin gambar Canvas/WebGL, penghitung FPS. Canvas disarankan untuk HP kentang. Mode hemat otomatis menyala sendiri bila FPS turun. Bila masih lag, turunkan grafis ke Hemat.'],
 ['Offline','Setelah sekali dibuka, game bisa dimainkan offline. Mabar online tetap butuh internet.'],
 ['Bila ada masalah','Tutup tab lama lalu buka lagi untuk versi web terbaru. Bila panel menutupi layar, tekan Tutup/Kembali. Bila tombol tidak bereaksi, dekati lagi objeknya lalu tekan Aksi.'],
 ]},

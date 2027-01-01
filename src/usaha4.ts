@@ -31,10 +31,9 @@ export function makeUsaha4(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   const earn=(d:Def,n:number,why:string)=>{s.money+=n;s.earned+=n;u[`${d.k}Pendapatan` as const]+=n;log(`${why} +${rp(n)}`)};
   const papan=(x:number,y:number,t:string)=>sc.add.text(x,y,t,{fontFamily:'Verdana',fontSize:'13px',color:'#ffedb8',backgroundColor:'#5b381c',padding:{x:6,y:3},align:'center'}).setOrigin(.5).setDepth(y+40);
   // jalur jalan tiap bangunan ke jalan utama (y2950): tanah padat + tepi batu + pijakan
-  const jalan=sc.add.graphics().setDepth(2);
-  for(const d of USAHA4){
+  for(const d of USAHA4){const jalan=sc.add.graphics().setDepth(2); // per bangunan: culling 1.40
     jalan.fillStyle(0xb08a54).fillRect(d.x-34,2990,68,d.y-2990);
-    jalan.fillStyle(0x9a7a44);for(let y=3010;y<d.y-10;y+=44)jalan.fillEllipse(d.x,y,52,20);
+    jalan.fillStyle(0x9a7a44);for(let y=3010;y<d.y-10;y+=44)jalan.fillEllipse(d.x,y,52,20,10);
     jalan.fillStyle(0x8d8779);for(let y=3000;y<d.y;y+=36){jalan.fillCircle(d.x-40,y,6);jalan.fillCircle(d.x+40,y+18,6)}
   }
   // ---- visual bangunan berlapis per usaha ----
@@ -70,8 +69,8 @@ export function makeUsaha4(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
       if(u[d.k]>=2){c.fillStyle='#f0c430';c.font='bold 13px Verdana';c.textAlign='center';c.fillText('★ LEVEL 2 ★',140,60)}
     });
     if(u[d.k])sc.add.image(d.x,d.y,'u4-'+d.k).setOrigin(.5,.95).setDepth(d.y);
-    else{const g0=sc.add.graphics().setDepth(d.y-4);g0.fillStyle(0x12200a,.2).fillEllipse(d.x+8,d.y+4,150,16);
-      g0.fillStyle(0x9a7a44).fillEllipse(d.x,d.y-8,220,64);g0.fillStyle(0x6a4526);
+    else{const g0=sc.add.graphics().setDepth(d.y-4);g0.fillStyle(0x12200a,.2).fillEllipse(d.x+8,d.y+4,150,16,10);
+      g0.fillStyle(0x9a7a44).fillEllipse(d.x,d.y-8,220,64,10);g0.fillStyle(0x6a4526);
       for(const dx of[-100,100])g0.fillRect(d.x+dx-3,d.y-58,6,58);
       g0.fillStyle(0xc6452e).fillTriangle(d.x-97,d.y-58,d.x-66,d.y-48,d.x-97,d.y-38)}
     papan(d.x,d.y+26,u[d.k]?`${d.n} ${s.name.replace(/[<&]/g,'')} · level ${u[d.k]}`:`LAHAN ${d.n.toUpperCase()} · tepi jalan utama`);

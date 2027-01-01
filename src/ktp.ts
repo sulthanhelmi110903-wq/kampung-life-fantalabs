@@ -83,8 +83,8 @@ export function makeKtp(sc:Phaser.Scene,s:Save,say:(t:string)=>void,folk:Folk,na
     const a:Anak={img:undefined as never,label:undefined as never,x:hx+40,y:hy+30,nama,baju,hair:i%4,rumah,path:[],goal:'',wait:0};
     const k=`anaknpc_${baju}_${a.hair}_00`;
     if(!sc.textures.exists(k))tex(sc,k,96,126,c=>hero(c,0,0,baju,'#3a3f6a','',a.hair),DPR);
-    a.img=sc.add.image(a.x,a.y,k).setOrigin(.5,.91).setScale(.68/DPR).setDepth(a.y).setData('nocull',1);
-    a.label=sc.add.text(a.x,a.y-86,nama,{fontFamily:'Verdana',fontSize:'10px',color:'#ffedb8',backgroundColor:'#5a4a2a',padding:{x:4,y:1}}).setOrigin(.5).setDepth(a.y+40).setData('nocull',1);
+    a.img=sc.add.image(a.x,a.y,k).setOrigin(.5,.91).setScale(.68/DPR).setDepth(a.y);
+    a.label=sc.add.text(a.x,a.y-86,nama,{fontFamily:'Verdana',fontSize:'10px',color:'#ffedb8',backgroundColor:'#5a4a2a',padding:{x:4,y:1}}).setOrigin(.5).setDepth(a.y+40);
     return a;
   });
   const keyAnak=(a:Anak,dir:number,f:number)=>{const k=`anaknpc_${a.baju}_${a.hair}_${dir}${f}`;
@@ -100,7 +100,7 @@ export function makeKtp(sc:Phaser.Scene,s:Save,say:(t:string)=>void,folk:Folk,na
   let clock=0;
   function tick(dt:number){
     const h=s.minutes/60,p=getPlayer();
-    for(const a of anakList){
+    for(const a of anakList){if(!a.img.scene||!a.label.scene)continue;
       const[goal,to,label]=tujuanAnak(a,h);
       if(a.goal!==goal){a.goal=goal;
         const jauh=Math.hypot(a.x-p.x,a.y-p.y)>1100;

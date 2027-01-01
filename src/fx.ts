@@ -41,7 +41,7 @@ export function makeFx(sc:Phaser.Scene,s:Save,cfg:Settings,statics:Phaser.GameOb
   flag.forEach(o=>o.setDepth(2226));
   sc.add.rectangle(330,455,150,2,0x4d3a2a).setDepth(455);
   const cloth=[0x2f6f8f,0xd9a13b,0xb8433a,0xf4f1e8].map((c,i)=>sc.add.rectangle(275+i*36,456,24,30,c).setOrigin(.5,0).setDepth(456));
-  let cryT=4,boom=0,bunting=false,day=s.day,money=s.money,level=lvl(s.xp),frames=0,acc=0;
+  let cryT=4,boom=0,bunting=false,day=s.day,money=s.money,level=lvl(s.xp),frames=0,acc=0,swayT=0;
   const ui=document.getElementById('ui')!;
   const banner=(t:string,cls:string)=>{const d=document.createElement('div');d.className=cls;d.textContent=t;ui.append(d);setTimeout(()=>d.remove(),2200)};
   const meter=document.createElement('div');meter.id='fps';if(cfg.fps)ui.append(meter);
@@ -65,7 +65,7 @@ export function makeFx(sc:Phaser.Scene,s:Save,cfg:Settings,statics:Phaser.GameOb
   }
   function update(dt:number){
     const now=sc.time.now,v=sc.cameras.main.worldView;
-    for(const o of plants)if(o.visible)o.angle=Math.sin(now/900+o.x)*1.4;
+    if((swayT-=dt)<0){swayT=1/15;for(const o of plants)if(o.visible)o.angle=Math.sin(now/900+o.x)*1.4} // goyang 15Hz cukup (1.40)
     flag[1].scaleX=.9+Math.sin(now/180)*.1;flag[2].scaleX=.9+Math.sin(now/180-1)*.1;
     cloth.forEach((c,i)=>c.angle=Math.sin(now/500+i)*7);
     riverLevel(Math.max(0,1-Math.abs(s.x-riverX(s.y))/450));

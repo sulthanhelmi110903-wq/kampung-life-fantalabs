@@ -145,9 +145,9 @@ export function makeKaryawan(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getPlay
   let antrian:Job[]=[],jobKini:Job|undefined,tahapKini=0,jalur:P[]=[],fase:'jalan'|'kerja'|'patroli'='patroli',kerjaT=0;
   let laporanAntrian:string[]=[],selesaiAntrian:(()=>void)|undefined;
   let asistenPos={x:rumahPos().x,y:rumahPos().y},asistenLabelKini='',patroliTujuan={x:asistenPos.x,y:asistenPos.y},patroliJeda=0,patroliKunci='';
-  const asistenImg=u.asisten?sc.add.image(asistenPos.x,asistenPos.y,asistenKey(0,0)).setOrigin(.5,.91).setScale(1/DPR).setDepth(asistenPos.y).setData('nocull',1):undefined;
-  const asistenLabel=u.asisten?sc.add.text(asistenPos.x,asistenPos.y-118,'Asisten',{fontFamily:'Verdana',fontSize:'11px',color:'#ffedb8',backgroundColor:'#2a5a4a',padding:{x:5,y:2}}).setOrigin(.5).setDepth(asistenPos.y+40).setData('nocull',1):undefined;
-  const setLabel=(txt:string)=>{if(txt!==asistenLabelKini){asistenLabelKini=txt;asistenLabel?.setText(txt)}};
+  const asistenImg=u.asisten?sc.add.image(asistenPos.x,asistenPos.y,asistenKey(0,0)).setOrigin(.5,.91).setScale(1/DPR).setDepth(asistenPos.y):undefined;
+  const asistenLabel=u.asisten?sc.add.text(asistenPos.x,asistenPos.y-118,'Asisten',{fontFamily:'Verdana',fontSize:'11px',color:'#ffedb8',backgroundColor:'#2a5a4a',padding:{x:5,y:2}}).setOrigin(.5).setDepth(asistenPos.y+40):undefined;
+  const setLabel=(txt:string)=>{asistenLabelKini=txt}; // teks diterapkan saat terlihat (1.40)
   const buatJalur=(x:number,y:number)=>{jalur=nav?nav.path([asistenPos.x,asistenPos.y],[x,y]):[[x,y]]};
   function mulaiTahap(){const th=jobKini!.tahap[tahapKini];fase='jalan';buatJalur(th.x,th.y);
     setLabel(`Asisten · jalan ke ${th.nama} — ${th.label}`)}
@@ -389,7 +389,8 @@ export function makeKaryawan(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getPlay
   }
   let clock=0;
   function tick(dt:number){
-    if(asistenImg&&asistenLabel){
+    // 1.40: setelah restart scene objek lama sudah hancur; jangan sentuh lagi
+    if(asistenImg&&asistenLabel&&asistenImg.scene&&asistenLabel.scene){
       const room=getPlayer().room;
       // ikuti jalur pathfinding seperti NPC warga
       const jalan=(speed:number):[number,number]|undefined=>{
@@ -439,10 +440,13 @@ export function makeKaryawan(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getPlay
             const[ox,oy]=titik[Math.floor(sc.time.now/4000)%titik.length];
             buatJalur(tujuan.x+ox,tujuan.y+oy)}}
       }
-      const key=asistenKey(dir,f);
-      if(asistenImg.texture.key!==key)asistenImg.setTexture(key);
-      asistenImg.setPosition(asistenPos.x,asistenPos.y).setDepth(asistenPos.y).setVisible(!room);
-      asistenLabel.setPosition(asistenPos.x,asistenPos.y-118).setDepth(asistenPos.y+40).setVisible(!room);
+      const pl=getPlayer(),seen=!room&&Math.abs(asistenPos.x-pl.x)<760&&Math.abs(asistenPos.y-pl.y)<560;
+      asistenImg.setVisible(seen);asistenLabel.setVisible(seen);
+      if(seen){if(asistenLabel.text!==asistenLabelKini)asistenLabel.setText(asistenLabelKini);
+        const key=asistenKey(dir,f);
+        if(asistenImg.texture.key!==key)asistenImg.setTexture(key);
+        asistenImg.setPosition(asistenPos.x,asistenPos.y).setDepth(asistenPos.y);
+        asistenLabel.setPosition(asistenPos.x,asistenPos.y-118).setDepth(asistenPos.y+40)}
     }
     if((clock+=dt)<1)return;clock=0;
     cekKebutuhan();

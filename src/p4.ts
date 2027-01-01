@@ -80,7 +80,7 @@ export function makeP4(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void){
     g.fillStyle(0x9a7444,1);g.fillRoundedRect(x0,y0,260,120,18);
     g.lineStyle(4,0x6a4a26,1);g.strokeRoundedRect(x0,y0,260,120,18);
     for(let i=0;i<42;i++){const x=x0+16+(i*53)%228,y=y0+14+(i*37)%92;
-      g.fillStyle(i%3?0x7d5c30:0xd8b96a,.55);g.fillEllipse(x,y,22,7)}
+      g.fillStyle(i%3?0x7d5c30:0xd8b96a,.55);g.fillEllipse(x,y,22,7,10)}
     for(let i=0;i<30;i++){const x=x0+20+(i*67)%220,y=y0+18+(i*41)%84;
       g.lineStyle(2,0xe8cf7a,.7);g.lineBetween(x,y,x+9,y-3)}
     const post=(gr:Phaser.GameObjects.Graphics,x:number,y:number)=>{
@@ -96,7 +96,7 @@ export function makeP4(sc:Phaser.Scene,s:Save,folk:Folk,say:(t:string)=>void){
     // palung air + bal jerami, depth alasnya sendiri
     const tr=sc.add.graphics().setDepth(y0+112);
     tr.fillStyle(0x6a4526,1);tr.fillPoints([{x:x0+14,y:y0+94},{x:x0+66,y:y0+94},{x:x0+60,y:y0+110},{x:x0+20,y:y0+110}],true);
-    tr.fillStyle(0x5fb4d0,1);tr.fillEllipse(x0+40,y0+95,44,8);
+    tr.fillStyle(0x5fb4d0,1);tr.fillEllipse(x0+40,y0+95,44,8,10);
     const hay=sc.add.graphics().setDepth(y0+34);
     hay.fillStyle(0xe0c26a,1);hay.fillCircle(x0+228,y0+24,15);
     hay.lineStyle(2,0xa8842e,1);hay.strokeCircle(x0+228,y0+24,10);hay.strokeCircle(x0+228,y0+24,5);

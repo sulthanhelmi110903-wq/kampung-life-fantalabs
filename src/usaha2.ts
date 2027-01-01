@@ -52,14 +52,14 @@ export function makeUsaha2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   const g=sc.add.graphics().setDepth(KOLAM.y-60);
   const drawKolam=()=>{
     g.clear();const{x,y}=KOLAM,w=170+u.kolam*40,h=100+u.kolam*22;
-    if(!u.kolam){g.fillStyle(0x12200a,.2).fillEllipse(x+8,y+34,150,16);g.fillStyle(0x9a7a44).fillEllipse(x,y,190,104);g.fillStyle(0x7d9a3a).fillEllipse(x,y-4,168,88);
+    if(!u.kolam){g.fillStyle(0x12200a,.2).fillEllipse(x+8,y+34,150,16,10);g.fillStyle(0x9a7a44).fillEllipse(x,y,190,104,10);g.fillStyle(0x7d9a3a).fillEllipse(x,y-4,168,88,10);
       g.fillStyle(0x6a4526);for(const dx of[-92,92])g.fillRect(x+dx-3,y-30,6,44);return}
-    g.fillStyle(0x12200a,.25).fillEllipse(x+10,y+h/2+8,w*.62,20);
-    g.fillStyle(0x8a6a3a).fillEllipse(x,y,w+26,h+22);
-    g.fillStyle(0x2e7a9a).fillEllipse(x,y,w,h);
-    g.fillStyle(0x4fa8c8,.7).fillEllipse(x-w*.18,y-h*.18,w*.55,h*.5);
+    g.fillStyle(0x12200a,.25).fillEllipse(x+10,y+h/2+8,w*.62,20,10);
+    g.fillStyle(0x8a6a3a).fillEllipse(x,y,w+26,h+22,10);
+    g.fillStyle(0x2e7a9a).fillEllipse(x,y,w,h,10);
+    g.fillStyle(0x4fa8c8,.7).fillEllipse(x-w*.18,y-h*.18,w*.55,h*.5,10);
     g.lineStyle(2,0xffffff,.35);
-    for(let i=0;i<4;i++)g.strokeEllipse(x,y,w*(.35+i*.18),h*(.35+i*.18));
+    for(let i=0;i<4;i++)g.strokeEllipse(x,y,w*(.35+i*.18),h*(.35+i*.18),10);
     // tiang + jaring tepi
     g.fillStyle(0x6a4526);
     for(const dx of[-w/2-6,w/2+6]){g.fillRect(x+dx-3,y-h/2-26,6,40);g.fillRect(x+dx-3,y+h/2-14,6,40)}

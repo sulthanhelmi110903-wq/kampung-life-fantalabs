@@ -438,14 +438,14 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     if((fxT-=dt)<=0){fxT=1/15;fx.clear();if(fxOn){
     // ombak pantai bergerak
     for(let i=0;i<16;i++){const y=2990+i*20+Math.sin(t/500+i)*6;
-      fx.fillStyle(0xffffff,.65).fillEllipse(3246+Math.sin(t/700+i*1.7)*10,y,44,7)}
+      fx.fillStyle(0xffffff,.65).fillEllipse(3246+Math.sin(t/700+i*1.7)*10,y,44,7,10)}
     // api unggun camping berkedip + asap
     const fl=1+Math.sin(t/90)*.18;
     fx.fillStyle(0xe86a2a,.9).fillTriangle(3198,444,3210,444-34*fl,3222,444);
     fx.fillStyle(0xffc53a,.95).fillTriangle(3203,444,3210,444-22*fl,3217,444);
     fx.fillStyle(0xffffff,.35).fillCircle(3210+Math.sin(t/600)*8,394-((t/30)%40),7);
     // kabut kebun teh melayang
-    for(let i=0;i<6;i++)fx.fillStyle(0xffffff,.16).fillEllipse(2120+((t/60+i*130)%420),300+i*62,150,26);
+    for(let i=0;i<6;i++)fx.fillStyle(0xffffff,.16).fillEllipse(2120+((t/60+i*130)%420),300+i*62,150,26,10);
     // bendera hajatan + lampu tambang berkedip
     for(let i=0;i<7;i++){const x=220+i*46,w=Math.sin(t/180+i)*5;
       fx.fillStyle([0xe8b63a,0x3ac05a,0xd84a7a][i%3]).fillTriangle(x-20,2100,x+6,2100,x-7,2124+w)}

@@ -119,10 +119,11 @@ export function makeDesa3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
       c.strokeStyle='#3a3f44';c.lineWidth=4;c.beginPath();c.moveTo(35,52);c.quadraticCurveTo(58,62,58,84);c.stroke();
       c.fillStyle='#ffd34d';c.beginPath();c.arc(58,90,8,0,7);c.fill();dab(c,58,90,22,13,'#ffd34d',.3);
     },DPR);
-    const kabel=sc.add.graphics().setDepth(3);
-    kabel.lineStyle(3,0x2a2e33,.85);
-    for(const y of JALAN_Y){kabel.beginPath();for(let x=357;x<=3522;x+=300){const yy=y-150+Math.sin(x/300)*10;x===357?kabel.moveTo(x,yy):kabel.lineTo(x,yy)}kabel.strokePath()}
-    for(const x of JALAN_X){kabel.beginPath();for(let y=3950;y<=7030;y+=300){const xx=x-58+Math.sin(y/300)*8;y===3950?kabel.moveTo(xx,y):kabel.lineTo(xx,y)}kabel.strokePath()}
+    // kabel dipecah per segmen agar culling bekerja (1.40 anti-lag)
+    for(const y of JALAN_Y)for(let x0=357;x0<3522;x0+=600){const kabel=sc.add.graphics().setDepth(3);kabel.lineStyle(3,0x2a2e33,.85);kabel.beginPath();
+      for(let x=x0;x<=Math.min(3522,x0+600);x+=300){const yy=y-150+Math.sin(x/300)*10;x===x0?kabel.moveTo(x,yy):kabel.lineTo(x,yy)}kabel.strokePath()}
+    for(const x of JALAN_X)for(let y0=3950;y0<7030;y0+=600){const kabel=sc.add.graphics().setDepth(3);kabel.lineStyle(3,0x2a2e33,.85);kabel.beginPath();
+      for(let y=y0;y<=Math.min(7030,y0+600);y+=300){const xx=x-58+Math.sin(y/300)*8;y===y0?kabel.moveTo(xx,y):kabel.lineTo(xx,y)}kabel.strokePath()}
     for(const y of JALAN_Y)for(const x of JALAN_X)
       sc.add.image(x-58,y,'tianglistrik').setOrigin(.5,.97).setDepth(y).setScale(1/DPR);
   }else papan(GARDU.x,GARDU.y,'Rencana gardu listrik desa','#2f5a8a');

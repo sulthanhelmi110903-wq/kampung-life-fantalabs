@@ -36,7 +36,7 @@ export function makeUsaha3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
     c.strokeStyle='#3a2a16';c.lineWidth=3;for(let i=0;i<4;i++){c.beginPath();c.moveTo(224+i*7,210);c.lineTo(240+i*7,128);c.stroke()}
   });
   if(u.pmc)sc.add.image(PMC.x,PMC.y,'pmc-loket').setOrigin(.5,.95).setDepth(PMC.y);
-  else{const g0=sc.add.graphics().setDepth(PMC.y-4);g0.fillStyle(0x12200a,.2).fillEllipse(PMC.x+8,PMC.y+6,170,18);g0.fillStyle(0x9a7a44).fillEllipse(PMC.x,PMC.y-8,220,64);g0.fillStyle(0x6a4526);for(const dx of[-100,100])g0.fillRect(PMC.x+dx-3,PMC.y-58,6,58);g0.fillStyle(0xc6452e).fillTriangle(PMC.x-97,PMC.y-58,PMC.x-66,PMC.y-48,PMC.x-97,PMC.y-38)}
+  else{const g0=sc.add.graphics().setDepth(PMC.y-4);g0.fillStyle(0x12200a,.2).fillEllipse(PMC.x+8,PMC.y+6,170,18,10);g0.fillStyle(0x9a7a44).fillEllipse(PMC.x,PMC.y-8,220,64,10);g0.fillStyle(0x6a4526);for(const dx of[-100,100])g0.fillRect(PMC.x+dx-3,PMC.y-58,6,58);g0.fillStyle(0xc6452e).fillTriangle(PMC.x-97,PMC.y-58,PMC.x-66,PMC.y-48,PMC.x-97,PMC.y-38)}
   papan(PMC.x,PMC.y+30,u.pmc?`Pemancingan ${s.name.replace(/[<&]/g,'')} · tiket ${rp(tiket())} · stok ${u.pmcStok} ekor`:'LAHAN PEMANCINGAN · tepi danau');
   if(u.pmcSaung){tex(sc,'pmc-saung',190,150,c=>{soft(c,95,140,84,9);c.fillStyle='#6a4526';c.fillRect(24,74,7,62);c.fillRect(159,74,7,62);c.fillStyle='#8a6a2e';c.beginPath();c.moveTo(6,80);c.lineTo(95,26);c.lineTo(184,80);c.closePath();c.fill();c.fillStyle='#a8843a';c.beginPath();c.moveTo(6,80);c.lineTo(95,26);c.lineTo(184,80);c.lineTo(164,80);c.lineTo(95,42);c.lineTo(26,80);c.closePath();c.fill();c.fillStyle='#96683a';c.fillRect(34,112,122,10);c.fillStyle='#7a4e28';c.fillRect(42,122,8,16);c.fillRect(140,122,8,16)});
     sc.add.image(2730,1900,'pmc-saung').setOrigin(.5,.95).setDepth(1900);sc.add.image(3270,1900,'pmc-saung').setOrigin(.5,.95).setDepth(1900)}
@@ -51,7 +51,7 @@ export function makeUsaha3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   WARNA.forEach((col,i)=>tex(sc,'pmc-tamu'+i,96,126,c=>heroSit(c,col,'#3a3f6a',i%4),DPR));
   tex(sc,'pmc-jaga',96,126,c=>hero(c,0,0,'#1f6a8a','#3a3f6a','',1),DPR);
   const tamu:Phaser.GameObjects.Image[]=[],jaga:Phaser.GameObjects.Image[]=[];
-  SPOT.forEach(([x,y],i)=>tamu.push(sc.add.image(x,y,'pmc-tamu'+i).setOrigin(.5,.91).setScale(1/DPR).setDepth(y).setData('nocull',1).setVisible(false)));
+  SPOT.forEach(([x,y],i)=>tamu.push(sc.add.image(x,y,'pmc-tamu'+i).setOrigin(.5,.91).setScale(1/DPR).setDepth(y).setVisible(false)));
   for(let i=0;i<u.pmcKaryawan;i++)jaga.push(sc.add.image(PMC.x-120+i*90,PMC.y+64,'pmc-jaga').setOrigin(.5,.91).setScale(1/DPR).setDepth(PMC.y+66));
   const garis=sc.add.graphics().setDepth(1900);
   const aktifTamu=()=>{const h=s.minutes/60;if(!u.pmc||u.pmcStok<=0||h<6||h>=20)return 0;
@@ -101,7 +101,7 @@ export function makeUsaha3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   function tick(dt:number){
     const n=aktifTamu(),v=sc.cameras.main.worldView,near=Math.abs(PMC.x-v.centerX)<v.width+200&&Math.abs(PMC.y-v.centerY)<v.height+200;
     garis.clear();
-    tamu.forEach((im,i)=>{const[x,y,arah]=SPOT[i];im.setVisible(i<n);if(i>=n||!near)return;
+    tamu.forEach((im,i)=>{const[x,y,arah]=SPOT[i];im.setVisible(i<n&&near);if(i>=n||!near)return;
       const goyang=Math.sin(sc.time.now/500+i*1.9)*2;im.setY(y+goyang*.4);
       const ujungX=x+arah*46,ujungY=y-44+goyang,airX=x+arah*86,airY=y-14+Math.sin(sc.time.now/700+i)*2;
       garis.lineStyle(3,0x3a2a16).lineBetween(x+arah*10,y-34,ujungX,ujungY);

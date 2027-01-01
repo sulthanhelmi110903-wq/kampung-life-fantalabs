@@ -512,7 +512,7 @@ const knKey=(i:number,d:number,f:number)=>{const k=`kn${i}${d}${f}`;
     fountain.clear();
     for(let i=0;i<26;i++){const a=i/26*6.28,r=18+((sc.time.now/14+i*37)%70);
       fountain.fillStyle(0xbfe8f5,.75).fillCircle(6950+Math.cos(a)*r,1730+Math.sin(a)*r*.45-((sc.time.now/9+i*53)%46),2.6)}
-    fountain.fillStyle(0x8a9aa4).fillEllipse(6950,1736,120,30);
+    fountain.fillStyle(0x8a9aa4).fillEllipse(6950,1736,120,30,10);
     // hujan kota sore musim hujan: garis hujan + genangan memantulkan lampu (planar fallback)
     rainG.clear();
     if(u.kota&&hujanKota()){
@@ -521,7 +521,7 @@ const knKey=(i:number,d:number,f:number)=>{const k=`kn${i}${d}${f}`;
       for(let i=0;i<90;i++){const rx=ox-460+((i*97+sc.time.now/3)%920),ry=oy-280+((i*61+sc.time.now/1.4)%560);
         rainG.lineBetween(rx,ry,rx-5,ry+16)}
       rainG.fillStyle(0x6cc8f5,.16);
-      for(let i=0;i<14;i++)rainG.fillEllipse(ox-420+(i*173)%840,oy-200+(i*131)%420,70,13);
+      for(let i=0;i<14;i++)rainG.fillEllipse(ox-420+(i*173)%840,oy-200+(i*131)%420,70,13,10);
     }
     }
     for(const n of knpcs){
