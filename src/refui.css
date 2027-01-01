@@ -188,3 +188,20 @@
 
 /* 1.45: Tas/Hidup/Harian sejajar sama ukuran, tanpa geser */
 #rgrid{align-items:stretch;justify-items:stretch}
+/* 1.46: ikon baru Tabler Icons (MIT) — berkas tersalin di src/assets/tabler/, hanya yang dipakai */
+#rgrid #hidup::before{background-image:url('./assets/tabler/bed.svg')}
+#rgrid #menu::before{background-image:url('./assets/tabler/layout-grid.svg')}
+#rgrid #evb::before{background-image:url('./assets/tabler/calendar-event.svg')}
+#rgrid #desa::before{background-image:url('./assets/tabler/home-2.svg')}
+#rgrid #mabar::before{background-image:url('./assets/tabler/users.svg')}
+#rgrid #petb::before{background-image:url('./assets/tabler/paw.svg')}
+#rgrid #ctx::before{background-image:url('./assets/tabler/map-pin.svg')}
+#rgrid #bag::before{background-image:url('./assets/tabler/shopping-bag.svg')}
+#rgrid #act::before{background-image:url('./assets/tabler/hand-click.svg')}
+#rgrid #run::before{background-image:url('./assets/tabler/run.svg')}
+#rgrid #horn::before{background-image:url('./assets/tabler/volume.svg')}
+#p4nav .btn:nth-child(1)::before{background-image:url('./assets/tabler/notebook.svg')}
+#p4nav .btn:nth-child(2)::before{background-image:url('./assets/tabler/heart-handshake.svg')}
+#p4nav .btn:nth-child(3)::before{background-image:url('./assets/tabler/key.svg')}
+#p4nav .btn:nth-child(4)::before{background-image:url('./assets/tabler/compass.svg')}
+#p4nav .btn:nth-child(5)::before{background-image:url('./assets/tabler/building-store.svg')}

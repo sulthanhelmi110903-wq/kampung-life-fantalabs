@@ -5,6 +5,7 @@ import {unlock} from './audio';
 import {settingsPanel} from './panel';
 import {muatLalu} from './ui';
 import {informasiHtml,pasangInformasi} from './informasi';
+import {ico} from './icons';
 const landscape=()=>{if(!matchMedia('(pointer:coarse)').matches)return;void document.documentElement.requestFullscreen?.().then(()=>(screen.orientation as unknown as {lock?:(o:string)=>Promise<void>}).lock?.('landscape')).catch(()=>{})};
 export class Menu extends Phaser.Scene{
   constructor(){super('menu')}
@@ -12,7 +13,7 @@ export class Menu extends Phaser.Scene{
   private show(html:string){const ui=document.getElementById('ui')!;ui.innerHTML=`<div class="panel">${html}</div>`;return <T extends HTMLElement>(id:string)=>ui.querySelector<T>('#'+id)!}
   private main(){
     const saved=loadSave();
-    const q=this.show(`<div class="logo"><h1>KAMPUNG LIFE</h1><small>Simulasi Kehidupan Desa Indonesia</small></div><p class="menu-versi">Desa Sukamaju, versi ${__VERSI__}</p><button class="btn${saved?'':' utama'}" id="n">Permainan Baru</button><button class="btn${saved?' utama':''}" id="c" ${saved?'':'disabled'}>Lanjutkan</button><button class="btn" id="i">Informasi</button><button class="btn" id="s">Pengaturan</button>`);
+    const q=this.show(`<div class="logo"><h1>KAMPUNG LIFE</h1><small>Simulasi Kehidupan Desa Indonesia</small></div><p class="menu-versi">Desa Sukamaju, versi ${__VERSI__}</p><button class="btn${saved?'':' utama'}" id="n">${ico('play',20)} Permainan Baru</button><button class="btn${saved?' utama':''}" id="c" ${saved?'':'disabled'}>${ico('play',20)} Lanjutkan</button><button class="btn" id="i">${ico('info',20)} Informasi</button><button class="btn" id="s">${ico('gear',20)} Pengaturan</button>`);
     q('n').onclick=()=>{if(!saved)return this.creator(false);const c=this.show('<h2>Permainan Baru?</h2><p>Simpanan lama akan ditimpa dan tidak bisa kembali.</p><button class="btn bahaya" id="ya">Ya, timpa simpanan</button><button class="btn tenang" id="tidak">Batal</button>');c('ya').onclick=()=>this.creator(true);c('tidak').onclick=()=>this.main()};
     q('c').onclick=()=>{unlock();landscape();const sv=loadSave()!;muatLalu('Memuat desa…',()=>this.scene.start('game',sv))};
     q('s').onclick=()=>this.settings();
