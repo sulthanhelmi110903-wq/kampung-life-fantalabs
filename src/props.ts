@@ -1,9 +1,11 @@
-import {dab,brush,rnd,ik,lit,soft} from './art';
+import {dab,brush,rnd,ik,lit,soft,poly} from './art';
 type C=CanvasRenderingContext2D;
 const box=(c:C,x:number,y:number,w:number,h:number,col:string,r=4)=>{c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()};
 const line=(c:C,p:number[],col:string,w:number)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.stroke()};
 export function masjid(c:C){
   dab(c,110,190,105,16,'#000',.25);brush(c,30,100,160,88,'#e9e1c8',['#fff','#b9ab86'],70);
+  poly(c,[166,100,190,112,190,188,166,188],'#1a0e2e33');c.fillStyle='#fff3d633';c.fillRect(30,100,3,88);
+  c.fillStyle='#140c0640';c.fillRect(30,168,160,20);
   brush(c,12,50,28,138,'#e9e1c8',['#fff','#b9ab86'],20);dab(c,26,48,18,20,'#2f7a55');
   c.fillStyle='#2f7a55';c.beginPath();c.ellipse(115,102,62,66,0,Math.PI,0);c.fill();dab(c,95,65,14,25,'#9fd4a8',.5);
   line(c,[115,38,115,18],'#d9b445',4);c.strokeStyle='#f2cd55';c.lineWidth=4;c.beginPath();c.arc(115,11,8,.6,5.2);c.stroke();dab(c,95,70,10,30,'#d8f2d8',.35);
@@ -19,7 +21,7 @@ export function bamboo(c:C){
   for(let i=0;i<9;i++){const x=20+i*7,t=10+rnd()*40;line(c,[x,150,x+(rnd()-.5)*20,t],i%2?'#8fa53e':'#6d8a2f',5);
     for(let j=0;j<7;j++)dab(c,x+(rnd()-.5)*30,t+rnd()*50,11,3,'#5f9136')}
 }
-export function lamp(c:C){line(c,[20,96,20,18],'#3d3226',6);box(c,10,6,20,18,'#f4cf72');box(c,7,2,26,6,'#3d3226')}
+export function lamp(c:C){dab(c,20,15,17,15,'#ffd27a',.3);line(c,[20,96,20,18],'#3d3226',6);box(c,10,6,20,18,'#f4cf72');box(c,13,9,6,12,'#fff2c0');box(c,7,2,26,6,'#3d3226')}
 export function bench(c:C){dab(c,40,36,36,6,'#000',.25);line(c,[10,36,10,22],'#5b3b22',5);line(c,[70,36,70,22],'#5b3b22',5);box(c,4,18,72,9,'#a8743f');box(c,4,4,72,7,'#8f6035')}
 export function fence(c:C){for(let x=6;x<200;x+=24)box(c,x,4,7,34,'#8a6137',3);for(const y of[12,26])box(c,0,y,200,5,'#a8743f',2)}
 export function vehicle(c:C,kind:string){

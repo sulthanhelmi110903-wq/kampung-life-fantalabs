@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import {tex,dab} from './art';
 import {DPR} from './hd';
-import {riverX,H,clearZones} from './world';
+import {riverX,W,H,clearZones} from './world';
 import {paddies,wet} from './water';
 
 type C=CanvasRenderingContext2D;
@@ -52,11 +52,11 @@ export function makeD4(sc:Phaser.Scene,statics:Img[],medium:boolean){
     .map(o=>({x:o.x,y:o.y,w:Math.min(230,o.displayWidth*.72)}));
   // depan: rimbun daun menggantung; bergeser lebih cepat daripada tanah ke segala arah
   const canopy:{x:number;y:number;o:Img}[]=[];
-  for(let gy=200,row=0;gy<H;gy+=430,row++)for(let gx=row%2*300;gx<3400;gx+=600){
+  for(let gy=200,row=0;gy<H;gy+=430,row++)for(let gx=row%2*300;gx<W;gx+=600){
     const x=gx+(r()-.5)*220,y=gy+(r()-.5)*160;
     canopy.push({x,y,o:sc.add.image(x,y,'d4leaf'+(canopy.length&1)).setDepth(4968).setScale((1.1+r()*.5)/DPR).setFlipX(r()<.5).setVisible(false)});
   }
-  const birds=Array.from({length:5},(_,i)=>({x:r()*3400,y:r()*H,o:sc.add.image(0,0,'d4bird').setDepth(4969).setScale((.9+i%3*.2)/DPR)}));
+  const birds=Array.from({length:5},(_,i)=>({x:r()*W,y:r()*H,o:sc.add.image(0,0,'d4bird').setDepth(4969).setScale((.9+i%3*.2)/DPR)}));
   // WebGL lebih mahal untuk lapisan tembus pandang besar: berkas lebih sedikit dan ramping
   const gl=sc.game.renderer.type===Phaser.WEBGL,rw=gl?.5:.62;
   const rays=Array.from({length:gl?2:medium?3:5},()=>sc.add.image(0,0,'d4ray').setOrigin(.5,0).setDepth(4972).setVisible(false));

@@ -18,7 +18,7 @@ export function dress(c:C,W:number,H:number,riverX:(y:number)=>number,keep:[numb
     else if(k<8){for(let j=0;j<3;j++){const a=x+j*7-7,b=y+r()*5;dab(c,a+1,b+5,5,2,'#1c3208',.3);dab(c,a,b+2,1.8,4,'#f2e6cc');dab(c,a,b-2,5,3.4,j%2?'#c0442c':'#d8a25a');dab(c,a-1.5,b-3,1.2,1,'#fff4e0')}}
     else{dab(c,x+2,y+4,16,6,'#1c3208',.2);for(let j=0;j<14;j++){const a=x+(r()-.5)*28,b=y+(r()-.5)*13;for(let p=0;p<3;p++)dab(c,a+Math.cos(p*2.09)*3,b+Math.sin(p*2.09)*2.4,3,2.4,j%2?'#4f8f2c':'#86bd42')}}
   };
-  for(let n=0,i=0;i<9000&&n<1500;i++){const x=r()*W,y=r()*H;if(!free(x,y)||roadGap(x,y)<16)continue;item(x,y,Math.floor(r()*10));n++}
+  for(let n=0,i=0;i<11000&&n<1850;i++){const x=r()*W,y=r()*H;if(!free(x,y)||roadGap(x,y)<16)continue;item(x,y,Math.floor(r()*10));n++}
   // tepi jalan: batu dan bunga berderet tidak rata
   for(const[a,b,d,e,w]of roads){const L=Math.hypot(d-a,e-b),ux=(d-a)/L,uy=(e-b)/L;
     for(let q=10;q<L;q+=34)for(const side of[-1,1]){if(r()<.4)continue;const x=a+ux*q-uy*side*(w/2+16+r()*10),y=b+uy*q+ux*side*(w/2+16+r()*10);

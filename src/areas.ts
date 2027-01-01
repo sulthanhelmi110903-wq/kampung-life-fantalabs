@@ -13,4 +13,8 @@ export function paintAreas(c:C,riverX:(y:number)=>number){
   const plank=(x:number,y:number,w:number,h:number)=>{brush(c,x,y,w,h,'#a57440',['#cf9c5c','#6a4524'],80);c.fillStyle='#4b2f19';for(let i=y;i<y+h;i+=18)c.fillRect(x,i,w,2.5)};
   plank(2960,1060,80,300);plank(2900,1360,200,70);
   const bx=riverX(2950);plank(bx-145,2880,290,140);for(const y of[2872,3016]){c.fillStyle='#6d4526';c.fillRect(bx-150,y,300,12)}
+  // jembatan papan Kampung Baru di atas sungai (jalan y3660): papan, rel, tiang, bayangan air
+  const cx=riverX(3660);c.fillStyle='#00000033';c.fillRect(cx-138,3618,286,112);plank(cx-145,3600,290,120);
+  for(const y of[3592,3716]){c.fillStyle='#6d4526';c.fillRect(cx-150,y,300,12);c.fillStyle='#e0ad6c';c.fillRect(cx-150,y,300,4);
+    for(let x=cx-145;x<cx+150;x+=58){c.fillStyle='#4b2f19';c.fillRect(x,y-14,9,28)}}
 }

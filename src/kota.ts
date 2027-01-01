@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import {sheet} from './p3';
 import {items} from './items';
 import {Save,storeSave} from './save';
-import {tex,dab,soft,hero,WALK,BLINK} from './art';
+import {tex,dab,soft,hero,WALK,BLINK,facet} from './art';
 import {dialog} from './ui';
 import {rainy} from './kalender';
 import type {Rect} from './world';
@@ -117,7 +117,10 @@ export function makeKota(sc:Phaser.Scene,s:Save,say:(t:string)=>void,travel:(keK
         c.fillStyle='#ffffff88';c.beginPath();c.moveTo(x+4,y+32);c.lineTo(x+16,y);c.lineTo(x+24,y);c.lineTo(x+12,y+32);c.fill();
         c.strokeStyle='#2f3a44';c.lineWidth=2;c.strokeRect(x,y,30,32);c.beginPath();c.moveTo(x+15,y);c.lineTo(x+15,y+32);c.stroke();
         if((x+y)%3===0){c.fillStyle='#c8ccd0';c.fillRect(x+4,y+34,22,9);c.strokeStyle='#8d9298';c.strokeRect(x+4,y+34,22,9)}}
+      facet(c,8,34,w-16,h-40); // sisi gelap + AO alas: gedung tidak plat
+      c.strokeStyle='#2f3a4455';c.lineWidth=1.4;for(let y=58;y<h-64;y+=44){c.beginPath();c.moveTo(8,y-6);c.lineTo(w-8,y-6);c.stroke()} // garis lantai
       c.fillStyle=signCol;c.beginPath();c.roundRect(w/2-Math.min(150,w/2-6),0,Math.min(300,w-12),34,8);c.fill();
+      c.fillStyle='#ffffff33';c.fillRect(w/2-Math.min(150,w/2-6),0,Math.min(300,w-12),3);
       c.fillStyle='#fff7e0';c.font='bold 19px Verdana';c.textAlign='center';c.fillText(sign,w/2,23,Math.min(290,w-20));
       c.fillStyle=signCol;c.beginPath();c.moveTo(w/2-56,h-64);c.lineTo(w/2+56,h-64);c.lineTo(w/2+44,h-46);c.lineTo(w/2-44,h-46);c.closePath();c.fill();
       c.fillStyle='#2f3a44';c.fillRect(w/2-34,h-58,68,52);

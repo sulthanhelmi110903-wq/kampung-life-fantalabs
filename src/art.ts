@@ -21,6 +21,17 @@ export function grad(c:C,y0:number,y1:number,a:string,b:string){const g=c.create
 export function poly(c:C,p:number[],fill:string|CanvasGradient){c.fillStyle=fill;c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()}
 /** Bayangan lembut berlapis (tiruan PCF), selalu condong ke kanan bawah. */
 export const soft=(c:C,x:number,y:number,rx:number,ry:number)=>{for(const k of[1.45,1.2,.95,.65])dab(c,x+rx*.14,y+ry*.1,rx*k,ry*k,'#12200a',.1)};
+/** Faset kedalaman bangunan datar (skil fantagame: texture/normal semu + AO + soft shadow,
+ * dipanggang ke tekstur, nol biaya per frame): sisi kanan lebih gelap miring, tepi sudut
+ * menangkap highlight, alas menggelap (AO kontak tanah), atas terang kena cahaya kunci. */
+export function facet(c:C,x:number,y:number,w:number,h:number){
+  const sw=Math.max(14,w*.13);
+  poly(c,[x+w-sw,y,x+w,y+sw*.55,x+w,y+h,x+w-sw,y+h],'#1a0e2e2e');
+  poly(c,[x+w-sw,y,x+w-sw+3,y,x+w-sw+3,y+h,x+w-sw,y+h],'#fff3d633');
+  c.fillStyle=grad(c,y+h-26,y+h,'#140c0600','#140c064d');c.fillRect(x,y+h-26,w,26);
+  c.fillStyle=grad(c,y,y+22,'#fff2d02e','#fff2d000');c.fillRect(x,y,w,22);
+  c.fillStyle='#ffffff26';c.fillRect(x,y,3,h);
+}
 export function house(c:C,wall:string,roof:string,sign=''){
   const warung=sign.startsWith('WARUNG'),k=warung?1.75:1.5;
   c.save();c.scale(k,k);
@@ -28,18 +39,37 @@ export function house(c:C,wall:string,roof:string,sign=''){
   const plank=!sign&&roof!=='#8d4a2e';
   brush(c,28,80,164,86,wall,['#fff3d6','#8a6238'],110);
   if(plank)for(let x=28;x<192;x+=11){c.fillStyle='#4a2c1455';c.fillRect(x,80,1.5,86);c.fillStyle='#fff3';c.fillRect(x+2,80,1,86)}
+  else{for(let y=92;y<164;y+=12){c.fillStyle='#5a3a1c22';c.fillRect(28,y,164,1.4);for(let x=28+((y/12)%2)*14;x<192;x+=28)c.fillRect(x,y-12,1.4,12)} // nat bata/plester
+    c.strokeStyle='#4a2c1433';c.lineWidth=1;for(const cx of[52,168]){c.beginPath();c.moveTo(cx,96);c.lineTo(cx+4,112);c.lineTo(cx+1,126);c.stroke()}} // retak halus
+  // dinding sisi kanan (faset 3D): lebih gelap, jendela kecil, papan miring mengikuti perspektif
+  poly(c,[192,80,209,95,209,166,192,166],wall);poly(c,[192,80,209,95,209,166,192,166],'#1a0e2e40');
+  c.strokeStyle='#2a160a55';c.lineWidth=1.2;for(let i=0;i<4;i++){c.beginPath();c.moveTo(192,96+i*18);c.lineTo(209,108+i*18);c.stroke()}
+  c.fillStyle='#5b3b22';c.fillRect(196,116,10,16);c.fillStyle=grad(c,118,130,'#bfe3ee','#3f6f86');c.fillRect(197.5,118,7,12);
+  c.fillStyle='#fff3d633';c.fillRect(28,80,3,86); // tepi kiri kena cahaya kunci
   for(let x=28;x<190;x+=18){c.fillStyle=x%36?'#8f8878':'#aaa391';c.beginPath();c.roundRect(x,155,17,10,4);c.fill();c.fillStyle='#fff3';c.fillRect(x+3,156,10,2)}
-  c.fillStyle=grad(c,88,130,'#2a160a99','#2a160a00');c.fillRect(28,88,164,42);
-  c.fillStyle='#6a4526';c.fillRect(90,108,40,58);c.fillStyle='#8b5d33';c.fillRect(94,112,15,52);c.fillRect(111,112,15,52);dab(c,108,140,2,2,'#e6c26a');
+  c.fillStyle=grad(c,88,132,'#2a160ab3','#2a160a00');c.fillRect(28,88,181,44); // AO bawah lisplang
+  c.fillStyle=grad(c,140,166,'#140c0600','#140c0640');c.fillRect(28,140,181,26); // AO kontak tanah
+  c.fillStyle='#4a2f17';c.fillRect(87,105,46,61);c.fillStyle='#6a4526';c.fillRect(90,108,40,58);c.fillStyle='#8b5d33';c.fillRect(94,112,15,52);c.fillRect(111,112,15,52);
+  c.strokeStyle='#3a200c66';c.lineWidth=1;for(const x of[98,104,116,122]){c.beginPath();c.moveTo(x,114);c.lineTo(x,162);c.stroke()}
+  dab(c,108,140,2,2,'#e6c26a');dab(c,107.4,139.4,.8,.8,'#fff2c0');
+  c.fillStyle='#8f8878';c.beginPath();c.roundRect(86,166,48,7,3);c.fill();c.fillStyle='#b9b2a4';c.fillRect(90,166,40,2.4); // anak tangga batu
+  dab(c,140,112,9,9,'#ffd27a',.35);c.fillStyle='#3a2a18';c.fillRect(137,102,6,4);dab(c,140,111,3.4,4.4,'#ffdf8a'); // lampu teras
   for(const x of[40,146]){c.fillStyle='#5b3b22';c.fillRect(x-3,105,40,36);c.fillStyle=grad(c,108,138,'#bfe3ee','#3f6f86');c.fillRect(x,108,34,30);
-    poly(c,[x+4,138,x+16,108,x+23,108,x+11,138],'#fff5');c.fillStyle='#5b3b22';c.fillRect(x+16,108,3,30);c.fillRect(x,122,34,3);c.fillRect(x-5,141,44,4)}
+    poly(c,[x+4,138,x+16,108,x+23,108,x+11,138],'#fff5');c.fillStyle='#5b3b22';c.fillRect(x+16,108,3,30);c.fillRect(x,122,34,3);c.fillRect(x-5,141,44,4);
+    c.fillStyle=x<100?'#c6452e99':'#2a7a8a99';c.fillRect(x,108,8,30);c.fillRect(x+26,108,8,30);c.fillRect(x,108,34,5); // gorden
+    c.fillStyle='#140c0633';c.fillRect(x-5,145,44,4); // bayangan ambang jendela
+    if(x<100){c.fillStyle='#7a4e28';c.fillRect(x-2,145,38,7);for(let i=0;i<6;i++){dab(c,x+3+i*6.4,143,3.4,2.6,'#3f7a2e');dab(c,x+3+i*6.4,140.6,2,1.8,['#e86a9a','#ffd23f','#ff7a45'][i%3])}}}
   c.fillStyle=grad(c,162,176,'#b98a55','#6f4a2a');c.fillRect(18,163,184,11);for(let x=18;x<202;x+=20){c.fillStyle='#0003';c.fillRect(x,163,1.5,11)}
   for(const x of[24,190]){c.fillStyle='#6a4526';c.fillRect(x,90,6,74)}
   c.save();c.beginPath();c.moveTo(1,94);c.lineTo(52,16);c.lineTo(168,16);c.lineTo(219,94);c.closePath();c.clip();
   c.fillStyle=roof;c.fillRect(0,0,220,100);
   for(let r=0,y=16;y<98;y+=9,r++)for(let x=-6+(r%2)*6;x<226;x+=12){dab(c,x,y+3,6,8,'#3a1208',.55);dab(c,x,y,5.6,8,roof);dab(c,x-1.5,y-1,1.8,5,'#ffc79a',.45)}
-  c.fillStyle=grad(c,16,94,'#fff2d022','#2a0a0455');c.fillRect(0,0,220,100);c.restore();
-  c.fillStyle='#8f3a24';c.beginPath();c.roundRect(48,11,124,10,5);c.fill();c.fillStyle='#5a2716';c.fillRect(1,93,218,5);
+  c.fillStyle=grad(c,16,94,'#fff2d022','#2a0a0455');c.fillRect(0,0,220,100);
+  poly(c,[128,16,168,16,219,94,158,94],'#14082a30'); // lereng kanan menjauhi cahaya
+  poly(c,[52,16,96,16,66,94,1,94],'#fff2d01f'); // lereng kiri kena cahaya kunci
+  c.restore();
+  c.fillStyle='#8f3a24';c.beginPath();c.roundRect(48,11,124,10,5);c.fill();c.fillStyle='#ffc79a88';c.fillRect(52,12,116,2.4);
+  c.fillStyle='#5a2716';c.fillRect(1,93,218,5);c.fillStyle='#140c064d';c.fillRect(1,98,218,4); // bayangan lisplang
   if(sign.startsWith('WARUNG')){for(let i=0;i<12;i++){const x=20+i*15;poly(c,[x+4,99,x+15,99,x+15,116,x-1,116],i%2?'#fbf6e4':'#2f8a4a');dab(c,x+7,116,8,4,i%2?'#fbf6e4':'#2f8a4a')}
     c.fillStyle='#7a4e28';c.fillRect(30,142,58,24);for(let i=0;i<21;i++){c.fillStyle=['#e8b63a','#4f9a4a','#d4503c','#5aa7c9'][i%4];c.fillRect(34+(i%7)*7.5,123+Math.floor(i/7)*8,6,7);c.fillStyle='#fff7';c.fillRect(35+(i%7)*7.5,123+Math.floor(i/7)*8,1.5,6)}
     c.fillStyle='#5b3b22';for(const y of[130,138])c.fillRect(32,y,54,1.5);c.fillStyle='#b07a42';c.fillRect(134,148,56,7);for(const x of[138,183])c.fillRect(x,155,4,16);for(let i=0;i<6;i++){dab(c,140+i*9,144,4,5,['#e2553d','#f2c037','#7ab33e'][i%3]);dab(c,139+i*9,142,1.3,1.5,'#fff')}}

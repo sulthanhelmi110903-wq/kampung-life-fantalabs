@@ -8,17 +8,21 @@ export interface MabarPlayer{id:string;name:string;x:number;y:number;dir:number;
 interface Chat{id:string;from:string;name:string;text:string;at:number}
 interface NpcSnap{name:string;x:number;y:number;room:string}
 interface RoomData{players?:Record<string,MabarPlayer>;chats?:Record<string,Chat>;npc?:{host:string;at:number;list:NpcSnap[]};event?:{id:string;kind:string;label:string;x:number;y:number;at:number;from:string}}
-interface Cfg{databaseURL:string;apiKey?:string}
+interface Cfg{databaseURL:string;apiKey?:string;projectId?:string}
 type Mode='off'|'demo'|'firebase';
 const esc=(s:string)=>s.replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]!));
 const cleanCode=(s:string)=>s.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
 const newCode=()=>Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
-export const firebaseConfig=():Cfg|null=>{
+// Config publik bawaan (bukan rahasia): akses dijaga rules Realtime Database, bukan apiKey.
+const DEFAULT_FIREBASE:Cfg={databaseURL:'https://kampung-life-default-rtdb.asia-southeast1.firebasedatabase.app',apiKey:'AIzaSyCmXSAtABT60Ar22Y5k7i6_H0nVe0V52f4',projectId:'kampung-life'};
+const overrideConfig=():Cfg|null=>{
   const w=(window as unknown as {KAMPUNG_FIREBASE?:Cfg}).KAMPUNG_FIREBASE;
-  if(w?.databaseURL)return w;
+  if(w?.databaseURL?.startsWith('https://'))return w;
   try{const c=JSON.parse(localStorage.getItem('kl.firebase')||'null') as Cfg|null;return c?.databaseURL?.startsWith('https://')?c:null}catch{return null}
 };
+export const firebaseConfig=():Cfg=>overrideConfig()??DEFAULT_FIREBASE;
+const usingDefaultConfig=()=>!overrideConfig();
 
 export function makeMabar(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getNpc:()=>NpcSnap[],applyNpc:(list:NpcSnap[])=>void){
   const id=uid();let mode:Mode='off',code='',host=false,lastSend=0,lastNpc=0,lastState='',seq=0;
@@ -29,7 +33,11 @@ export function makeMabar(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getNpc:()=
   const cfg=()=>firebaseConfig();
   const base=()=>cfg()!.databaseURL.replace(/\/$/,'');
   const url=(p:string)=>`${base()}/kampungLife/rooms/${code}/${p}.json${cfg()?.apiKey?`?key=${encodeURIComponent(cfg()!.apiKey!)}`:''}`;
-  const req=async(p:string,method:string,body?:unknown)=>{const r=await fetch(url(p),{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error('Firebase '+r.status);return r};
+  const req=async(p:string,method:string,body?:unknown)=>{const r=await fetch(url(p),{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+    if(!r.ok){const bodyText=await r.text().catch(()=>'');
+      if(r.status===401||r.status===403||/permission denied/i.test(bodyText))throw new Error('Firebase menolak akses (Permission denied): rules Realtime Database belum mengizinkan baca/tulis kampungLife/rooms. Pasang rules persis di docs/MABAR-FIREBASE.md lewat Firebase Console > Realtime Database > Rules, lalu coba lagi.');
+      throw new Error('Firebase '+r.status+(bodyText?': '+bodyText.slice(0,120):''))}
+    return r};
   const me=():MabarPlayer=>({id,name:s.name,x:Math.round(s.x),y:Math.round(s.y),dir:0,frame:0,shirt:s.shirt,pants:s.pants,hair:s.hair,area:s.usaha.kota?'kota':'desa',house:s.p5.house,land:s.p5.land,roof:s.p5.roof,wall:s.p5.wall,emote:'',emoteAt:0,joined:joinedAt,seen:Date.now()});
   let joinedAt=Date.now(),myEmote='',myEmoteAt=0;
   const state=(dir:number,frame:number)=>({...me(),dir,frame,emote:myEmote,emoteAt:myEmoteAt});
@@ -57,7 +65,7 @@ export function makeMabar(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getNpc:()=
     const c:Chat={id:uid(),from:id,name:s.name,text:text.slice(0,120),at:Date.now()};
     chats=[...chats,c].slice(-30);renderChat();
     if(mode==='demo')bc?.postMessage({t:'chat',c});
-    else if(mode==='firebase')await req('chats/'+c.id,'PUT',c).catch(()=>say('Chat gagal terkirim. Periksa aturan Firebase.'));
+    else if(mode==='firebase')await req('chats/'+c.id,'PUT',c).catch(e=>say('Chat gagal terkirim. '+(e instanceof Error?e.message:'Periksa aturan Firebase.')));
   }
   async function sendEvent(kind:string,label:string,x:number,y:number){
     const e={id:uid(),kind,label,x,y,at:Date.now(),from:s.name};event=e;showEvent();
@@ -80,7 +88,6 @@ export function makeMabar(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getNpc:()=
     say(`Mode demo lokal aktif, kode ${c}. Buka tab/perangkat browser yang sama untuk pemain kedua, atau nyalakan pemain demo. Ini bukan online Firebase.`);
   }
   async function connectFirebase(c:string,create:boolean){
-    if(!cfg()){panel();say('Firebase belum dikonfigurasi. Isi databaseURL dulu, atau pakai demo lokal.');return}
     disconnect(false);mode='firebase';code=c;joinedAt=Date.now();players=new Map([[id,me()]]);
     try{
       if(create)await req('meta','PUT',{created:Date.now(),by:s.name,version:1});
@@ -88,9 +95,9 @@ export function makeMabar(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getNpc:()=
       es=new EventSource(url('').replace('/.json','/.json'));
       const on=(ev:MessageEvent)=>{try{const d=JSON.parse(ev.data);merge(d.path||'/',d.data)}catch{}};
       es.addEventListener('put',on as EventListener);es.addEventListener('patch',on as EventListener);
-      es.onerror=()=>say('Koneksi Firebase terputus atau aturan database menolak. Data lokal tetap aman.');
+      es.onerror=()=>say('Koneksi Firebase terputus atau rules menolak baca kampungLife/rooms (Permission denied). Pasang rules di docs/MABAR-FIREBASE.md lewat Firebase Console > Realtime Database > Rules. Data lokal tetap aman.');
       say(`Mabar Firebase aktif. Kode room ${c}, bagikan ke teman.`);
-    }catch{mode='off';say('Gagal masuk Firebase. Periksa databaseURL dan aturan Realtime Database.')}
+    }catch(e){mode='off';say('Gagal masuk Firebase. '+(e instanceof Error&&/Permission denied|Firebase \d/.test(e.message)?e.message:'Periksa koneksi, databaseURL, dan aturan Realtime Database.'))}
   }
   function disconnect(notify=true){
     if(mode==='demo')bc?.postMessage({t:'leave',id});
@@ -145,7 +152,7 @@ export function makeMabar(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getNpc:()=
     if(list)list.innerHTML=[...players.values()].sort((a,b)=>a.joined-b.joined).map(p=>`<span class="mabar-chip">${esc(p.name)}${p.id===id?' (kamu)':''}</span>`).join('')||'<span>Belum ada pemain.</span>';
   }
   function panel(){
-    const c=cfg();
+    const c=cfg(),bawaan=usingDefaultConfig();
     dialog('Mabar Kampung Life',`<div class="mabar-box">
       <p id="mabar-status"></p><div id="mabar-players" class="mabar-players"></div>
       <label>Kode room<input id="mabar-code" maxlength="6" value="${esc(code||newCode())}" autocomplete="off"></label>
@@ -166,10 +173,10 @@ export function makeMabar(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getNpc:()=
         <button class="btn" data-act="kota">Jalan ke kota</button>
       </div>
       <details><summary>Konfigurasi Firebase gratis</summary>
-      <p>${c?'Firebase sudah terkonfigurasi di perangkat ini.':'Firebase belum ada. Buat project gratis, aktifkan Realtime Database, lalu tempel config JSON di bawah. Tanpa ini mode online tidak akan dipalsukan.'}</p>
-      <label>Config JSON<textarea id="mabar-cfg" rows="4" placeholder='{"databaseURL":"https://NAMA-default-rtdb.firebaseio.com","apiKey":"..."}'>${c?esc(JSON.stringify(c)):''}</textarea></label>
-      <button class="btn" id="mabar-savecfg">Simpan config</button>
-      <p><small>Aturan Realtime Database untuk room kode: izinkan baca/tulis hanya jalur kampungLife/rooms. Contoh lengkap ada di docs/MABAR-FIREBASE.md. Jangan pakai aturan terbuka untuk data pribadi.</small></p></details>
+      <p>${bawaan?'Config bawaan aktif: project kampung-life sudah terintegrasi, langsung buat atau gabung room tanpa menempel config. Tempel JSON di bawah hanya bila ingin override ke project Firebase lain.':'Config override aktif dari perangkat ini (window/localStorage), menggantikan config bawaan kampung-life. Kosongkan kotak di bawah lalu simpan untuk kembali ke config bawaan.'}</p>
+      <label>Config JSON override<textarea id="mabar-cfg" rows="4" placeholder='{"databaseURL":"https://NAMA-default-rtdb.firebaseio.com","apiKey":"..."}'>${bawaan?'':esc(JSON.stringify(c))}</textarea></label>
+      <button class="btn" id="mabar-savecfg">Simpan config override</button>
+      <p><small>Mabar online butuh rules Realtime Database yang mengizinkan baca/tulis hanya jalur kampungLife/rooms. Jika muncul Permission denied, rules itu belum dipasang: contoh persisnya ada di docs/MABAR-FIREBASE.md. Jangan pakai aturan terbuka untuk data pribadi.</small></p></details>
       </div>`,[['Tutup',()=>{}],...(mode!=='off'?[['Keluar room',()=>disconnect()] as [string,()=>void]]:[])]);
     const q=<T extends HTMLElement>(x:string)=>document.querySelector<T>('#'+x)!;
     const codeVal=()=>cleanCode(q<HTMLInputElement>('mabar-code').value)||newCode();
@@ -182,7 +189,9 @@ export function makeMabar(sc:Phaser.Scene,s:Save,say:(t:string)=>void,getNpc:()=
     document.querySelectorAll<HTMLElement>('[data-act]').forEach(b=>b.onclick=()=>{if(mode==='off')return say('Masuk room dulu untuk aktivitas bareng.');
       const a=b.dataset.act;const spot=a==='mancing'?['Mancing bareng di dermaga',3000,1400]:a==='api'?['Api unggun di gunung',3100,360]:a==='kota'?['Kumpul di terminal, jalan ke kota',1060,2690]:['Kumpul di balai desa',920,2140];
       void sendEvent(a!,spot[0] as string,spot[1] as number,spot[2] as number);close()});
-    q('mabar-savecfg').onclick=()=>{try{const v=JSON.parse(q<HTMLTextAreaElement>('mabar-cfg').value);if(!String(v.databaseURL||'').startsWith('https://'))throw 0;localStorage.setItem('kl.firebase',JSON.stringify(v));say('Config Firebase tersimpan di perangkat ini. Sekarang buat atau gabung room.');panel()}catch{say('Config tidak valid. Wajib JSON dengan databaseURL https.')}};
+    q('mabar-savecfg').onclick=()=>{const raw=q<HTMLTextAreaElement>('mabar-cfg').value.trim();
+      if(!raw){localStorage.removeItem('kl.firebase');say('Override dihapus. Config bawaan kampung-life aktif lagi, langsung buat atau gabung room.');panel();return}
+      try{const v=JSON.parse(raw);if(!String(v.databaseURL||'').startsWith('https://'))throw 0;localStorage.setItem('kl.firebase',JSON.stringify(v));say('Config override tersimpan di perangkat ini, menggantikan config bawaan. Sekarang buat atau gabung room.');panel()}catch{say('Config tidak valid. Wajib JSON dengan databaseURL https, atau kosongkan untuk config bawaan.')}};
     renderChat();
   }
   function tick(dt:number,dir:number,frame:number){

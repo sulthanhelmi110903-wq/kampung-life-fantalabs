@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import {sheet} from './p3';
 import {items} from './items';
 import {Save,storeSave} from './save';
-import {tex,dab,soft,hero,WALK,BLINK} from './art';
+import {tex,dab,soft,hero,WALK,BLINK,facet} from './art';
 import {dialog} from './ui';
 const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
 // Bagian desa perluasan 5x (1.23.0): kebun teh, tambang, pantai, gunung camping,
@@ -19,6 +19,9 @@ const NPCD:[string,string,string,string,number,number,number][]=[
  ['Mas Rizki (pendaki)','#e86a2a','#2b2b33','Camping di gunung, api unggun dan bintang. Madu hutan juga ada.',430,2950,3300],
  ['Pak Lurah Muda (balai)','#2f5a8a','#2b2b33','Balai baru melayani KTP, misi desa, dan festival warga.',2420,800,1080],
  ['Mbak Nia (guru sekolah)','#c6458a','#3a2c4a','Sekolah ada lomba dan kursus anak. Anakmu bisa ikut.',2880,180,460]];
+/** 10 NPC perluasan desa belum punya rumah keluarga: ditandai calon penghuni kos
+ * pemain (tampil di panel kos usaha2), tidak dipaksa pindah/berhenti beraktivitas. */
+export const CALON_KOS:string[]=NPCD.map(n=>n[0].replace(/\s*\(.*\)/,''));
 export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   const u=s.usaha,save=()=>storeSave(s),has=(k:string)=>s.inv[k]??0;
   const log=(t:string)=>{s.log=[`H${s.day} ${t}`,...s.log].slice(0,12)};
@@ -32,7 +35,7 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   const ambil=(k:string,n=1)=>{s.inv[k]=has(k)-n;if(s.inv[k]<=0)delete s.inv[k]};
   // sembunyikan pohon/semak yang menimpa zona baru agar tidak kehalang
   const zona:[number,number,number,number][]=[[2050,180,560,520],[2680,120,700,760],[3000,2920,400,380],[380,850,320,180],[480,2320,320,220],[940,2300,300,220]];
-  for(const o of sc.children.list)if(o instanceof Phaser.GameObjects.Image&&/^(tree|bush|palm|bamboo|pisang)$/.test(o.texture.key)){
+  for(const o of sc.children.list)if(o instanceof Phaser.GameObjects.Image&&o.x<3420&&/^(tree|bush|palm|bamboo|pisang)$/.test(o.texture.key)){
     const l=o.x-o.displayWidth*o.originX,t=o.y-o.displayHeight*o.originY;
     if(zona.some(([x,y,w,h])=>l<x+w&&l+o.displayWidth>x&&t<y+h&&t+o.displayHeight>y))o.setAlpha(0)}
   // ---- tanah & bentuk objek berlapis (texture mapping, AO alas, soft shadow) ----
@@ -68,6 +71,7 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
       c.fillStyle='#6a4526';c.fillRect(w/2-20,h*.58,40,h*.36);
       c.fillStyle='#8b5d33';c.fillRect(w/2-16,h*.58+3,14,h*.36-6);c.fillRect(w/2+2,h*.58+3,14,h*.36-6);
       dab(c,w/2+10,h*.76,2.5,2.5,'#e6c26a');
+      facet(c,14,h*.42,w-28,h*.52); // sisi gelap + AO alas sebelum atap menimpa atasnya
       // atap genteng berlapis + bubungan
       c.fillStyle=roof;c.beginPath();c.moveTo(0,h*.46);c.lineTo(w*.22,h*.14);c.lineTo(w*.78,h*.14);c.lineTo(w,h*.46);c.lineTo(w-14,h*.5);c.lineTo(14,h*.5);c.closePath();c.fill();
       c.strokeStyle='#00000033';c.lineWidth=2;
@@ -369,7 +373,7 @@ export function makeDesa2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   function talkDesa(i:number){
     const[name,,,line]=NPCD[i];
     if(s.talked[name]!==s.day){s.talked[name]=s.day;s.rel[name]=Math.min(100,(s.rel[name]??0)+5)}
-    dialog(name,`${line}<br><small>Relasi ${s.rel[name]??0}/100</small>`,[['Sampai jumpa',()=>{}]]);
+    dialog(name,`${line}<br><small>Aku belum punya rumah tetap, lagi cari kos. Kalau kosmu ada kamar kosong, aku berminat.</small><br><small>Relasi ${s.rel[name]??0}/100</small>`,[['Sampai jumpa',()=>{}]]);
   }
   const hotspots:[number,number,string,()=>void][]=[
     [2320,700,'Kebun Teh Sukamaju',tehPanel],[2920,760,'Tambang Sukamaju',tambangPanel],

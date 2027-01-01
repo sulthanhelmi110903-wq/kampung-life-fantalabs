@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import {sheet} from './p3';
 import {items} from './items';
 import {Save,storeSave} from './save';
-import {tex,dab,soft} from './art';
+import {tex,dab,soft,facet} from './art';
+import {CALON_KOS} from './desa2';
 const rp=(n:number)=>'Rp'+Math.round(n).toLocaleString('id-ID');
 export const KOS={x:1560,y:2680},KOLAM={x:1680,y:1620},PABRIK={x:1500,y:1080};
 const KOS_HARGA=[1500000,2000000,3000000],KOS_KAMAR=[0,4,8,12],SEWA=25000;
@@ -30,6 +31,7 @@ export function makeUsaha2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
       c.fillStyle='#5b381c';c.fillRect(x+12,y,3,36);c.fillRect(x,y+16,28,3);
       if(isi){c.fillStyle='#7a4a2a';c.beginPath();c.arc(x+14,y+24,6,0,7);c.fill()}}
     c.fillStyle='#6a4526';c.fillRect(132,196,36,36);c.fillStyle='#f0c430';c.beginPath();c.arc(160,214,3,0,7);c.fill();
+    facet(c,35,80,230,152); // sisi gelap + AO alas kos
     c.fillStyle='#4d2f17';c.beginPath();c.roundRect(88,52,124,30,5);c.fill();c.fillStyle='#f6e3b0';c.fillRect(92,56,116,22);
     c.fillStyle='#3d220d';c.font='bold 15px Verdana';c.textAlign='center';c.fillText('KOS-KOSAN',150,72,112);
     if(u.kosAc)for(let i=0;i<4;i++){c.fillStyle='#d8dee6';c.fillRect(56+i*54,140,26,12);c.fillStyle='#8a94a0';c.fillRect(58+i*54,143,22,2);c.fillRect(58+i*54,147,22,2)}
@@ -122,9 +124,9 @@ export function makeUsaha2(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   }
   // ---- panel kos ----
   function kosPanel(){
-    if(!u.kos)return sheet('Sewa kos','Bangun kos dekat terminal. Penghuni datang bertahap dan membayar sewa tiap pagi.',[{label:`Bangun kos 4 kamar<br>${rp(KOS_HARGA[0])}`,off:s.money<KOS_HARGA[0],fn:()=>{if(spend(KOS_HARGA[0],'Bangun kos')){u.kos=1;s.p5.rep+=5;redo()}}}],[['Kembali',panel]]);
+    if(!u.kos)return sheet('Sewa kos',`Bangun kos dekat terminal. Penghuni datang bertahap dan membayar sewa tiap pagi.<br>Calon penghuni yang berminat (${CALON_KOS.length} warga belum punya rumah tetap): ${CALON_KOS.join(', ')}. Mereka tidak dipaksa pindah, kamar terisi bertahap bila kosong.`,[{label:`Bangun kos 4 kamar<br>${rp(KOS_HARGA[0])}`,off:s.money<KOS_HARGA[0],fn:()=>{if(spend(KOS_HARGA[0],'Bangun kos')){u.kos=1;s.p5.rep+=5;redo()}}}],[['Kembali',panel]]);
     const kamar=KOS_KAMAR[u.kos];
-    sheet('Sewa kos',`Level ${u.kos} · penghuni ${u.penghuni}/${kamar} kamar · sewa ${rp(sewaPer())}/penghuni/hari dibayar tiap pagi${u.kosAc?' · AC':''}${u.kosWifi?' · WiFi':''}<br>Perkiraan pemasukan ${rp(u.penghuni*sewaPer())}/hari. Fasilitas menaikkan sewa dan penghuni lebih betah. Penghuni baru datang sendiri bila ada kamar kosong.`,[],
+    sheet('Sewa kos',`Level ${u.kos} · penghuni ${u.penghuni}/${kamar} kamar · sewa ${rp(sewaPer())}/penghuni/hari dibayar tiap pagi${u.kosAc?' · AC':''}${u.kosWifi?' · WiFi':''}<br>Perkiraan pemasukan ${rp(u.penghuni*sewaPer())}/hari. Fasilitas menaikkan sewa dan penghuni lebih betah. Penghuni baru datang sendiri bila ada kamar kosong.<br>Calon penghuni berminat: ${CALON_KOS.join(', ')}.`,[],
       [...(u.kos<3?[[`Tambah kamar jadi ${KOS_KAMAR[u.kos+1]} ${rp(KOS_HARGA[u.kos])}`,()=>{if(spend(KOS_HARGA[u.kos],'Tambah kamar kos')){u.kos++;s.p5.rep+=4;redo()}}] as [string,()=>void]]:[]),
        ...(u.penghuni<kamar?[[`Promosi kos ${rp(50000)} (penghuni cepat datang)`,()=>{if(s.money<50000)return say('Uang kurang.');s.money-=50000;s.spent+=50000;const masuk=Math.min(2,kamar-u.penghuni);u.penghuni+=masuk;log(`Promosi kos -${rp(50000)}`);save();segarKos();say(masuk>1?'Dua penghuni baru masuk kos.':'Satu penghuni baru masuk kos.');kosPanel()}] as [string,()=>void]]:[]),
        ...(!u.kosAc?[[`Pasang AC semua kamar ${rp(600000)} (sewa +${rp(10000)})`,()=>{if(spend(600000,'AC kos')){u.kosAc=1;s.p5.rep+=3;redo()}}] as [string,()=>void]]:[]),

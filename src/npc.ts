@@ -56,8 +56,11 @@ const queues:Record<string,[number,number]>={qw:[1345,465],qp:[1270,805]};
 export const idleFrame=(now:number,i:number)=>(now+i*730)%3800<150?BLINK:0;
 export class Folk{
   fest=false;
+  // Keluarga per rumah (indeks npcHouses di places.ts), tepat 3 orang/rumah x 14 rumah = 42 NPC.
+  // Urutan sama dengan data di atas; NPC pulang ke rumah keluarganya malam/hujan (plan 'h').
   list:Npc[]=data.map(([name,w,hat,shirt,pants,line],i)=>{const work:P=[places[w][0]+(i%5-2)*34,places[w][1]+(i%3)*22];
-    return{job:w,name,line,i,work,home:`warga${i%8}` as RoomId,x:work[0],y:work[1],goal:'',path:[],wait:0,look:[shirt,pants,hat]}});
+    const homeOf=[2,5,6,11,1,3,1,1,3,3,5,5,7,7,11,7,11,6,13,6,0,0,8,8,9,9,10,10,10,0,4,4,4,2,12,12,13,2,12,8,9,13];
+    return{job:w,name,line,i,work,home:`warga${homeOf[i]}` as RoomId,x:work[0],y:work[1],goal:'',path:[],wait:0,look:[shirt,pants,hat]}});
   constructor(private sc:Phaser.Scene,private nav:Nav){}
   face(n:Npc){const c=document.createElement('canvas');c.width=c.height=72;const full=document.createElement('canvas');full.width=96;full.height=126;hero(full.getContext('2d')!,0,0,n.look[0],n.look[1],n.look[2]);c.getContext('2d')!.drawImage(full,12,0,72,72,0,0,72,72);return c.toDataURL()}
   key(n:Npc,dir:number,f:number){const k=`n${n.i}_${dir}${f}`;if(!this.sc.textures.exists(k))tex(this.sc,k,96,126,c=>hero(c,dir,f,n.look[0],n.look[1],n.look[2]),DPR);return k}

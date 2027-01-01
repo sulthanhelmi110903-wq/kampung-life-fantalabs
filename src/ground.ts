@@ -1,13 +1,13 @@
 import {dab,brush,rnd,poly,grad} from './art';
 type C=CanvasRenderingContext2D;
 type Seg=[number,number,number,number,number];
-export const roads:Seg[]=[[0,900,1800,900,132],[1800,900,3400,900,100],[1470,900,1470,2950,88],[560,1990,560,2950,96],[0,2950,3400,2950,140],[3000,900,3000,1070,90],[560,200,560,1990,104],[1470,300,1470,860,100],[250,550,1150,550,82],[0,1945,1780,1945,112]];
+export const roads:Seg[]=[[0,900,1800,900,132],[1800,900,3800,900,100],[1470,900,1470,2950,88],[560,1990,560,2950,96],[0,2950,3800,2950,140],[3000,900,3000,1070,90],[560,200,560,1990,104],[1470,300,1470,860,100],[250,550,1150,550,82],[0,1945,1780,1945,112],[0,3660,3800,3660,96],[415,2950,415,3660,80],[1405,2950,1405,3660,80],[3580,900,3580,3660,84]]; // jalan Kampung Baru + penghubung + jalan timur tepi danau/pantai
 export function paintGround(c:C,W:number,H:number,riverX:(y:number)=>number,keep:[number,number,number,number][]){
   c.lineCap=c.lineJoin='round';
-  brush(c,0,0,W,H,'#7fa335',['#a9c146','#5c8a2c','#c9c653','#6f9a32'],15000);
+  brush(c,0,0,W,H,'#7fa335',['#a9c146','#5c8a2c','#c9c653','#6f9a32'],18500);
   for(let i=0;i<420;i++){const x=rnd()*W,y=rnd()*H,g=c.createRadialGradient(x,y,0,x,y,90);g.addColorStop(0,i%3?'#ffd95a38':'#2f5a2038');g.addColorStop(1,'#ffd95a00');c.fillStyle=g;c.fillRect(x-90,y-90,180,180)}
   const tuft=(x:number,y:number,col:string,h=9)=>{c.strokeStyle=col;c.lineWidth=1.8;c.beginPath();for(const d of[-6,-2,2,6]){c.moveTo(x,y);c.quadraticCurveTo(x+d*.3,y-h*.7,x+d,y-h-rnd()*4)}c.stroke()};
-  for(let i=0;i<7000;i++)tuft(rnd()*W,rnd()*H,['#48722a','#bfd65a','#66932f','#d9d06a'][i%4]);
+  for(let i=0;i<8600;i++)tuft(rnd()*W,rnd()*H,['#48722a','#bfd65a','#66932f','#d9d06a'][i%4]);
   for(let px=70;px<1700;px+=270)for(let py=1080;py<1700;py+=220){
     if(px<700&&px+240>420)continue;
     c.fillStyle='#7a5630';c.beginPath();c.roundRect(px-9,py-9,258,210,26);c.fill();
@@ -38,7 +38,7 @@ export function paintGround(c:C,W:number,H:number,riverX:(y:number)=>number,keep
   brush(c,1765,842,295,118,'#a06c38',['#cf9658','#5d3c20'],120);for(let x=1765;x<2060;x+=19){c.fillStyle='#4b2f19aa';c.fillRect(x,842,2.5,118)}
   for(const y of[832,956]){c.fillStyle='#6d4526';c.fillRect(1760,y,305,12);c.fillStyle='#e0ad6c';c.fillRect(1760,y,305,4);for(let x=1765;x<2065;x+=58){c.fillStyle='#4b2f19';c.fillRect(x,y-14,9,28)}}
   const free=(x:number,y:number)=>!keep.some(([a,b,w,h])=>x>a&&x<a+w&&y>b&&y<b+h)&&Math.abs(x-riverX(y))>140&&!(x<1710&&y>1070&&y<1720&&!(x>420&&x<700))&&!(x>100&&x<660&&y>2060&&y<2420)&&!all.some(r=>r.p.some(([a,b])=>Math.abs(a-x)<r.w/2+14&&Math.abs(b-y)<r.w/2+14));
-  for(let i=0;i<5200;i++){const x=rnd()*W,y=rnd()*H;if(!free(x,y))continue;const k=i%10;
+  for(let i=0;i<6400;i++){const x=rnd()*W,y=rnd()*H;if(!free(x,y))continue;const k=i%10;
     if(k<4){const col=['#fff8dc','#ffd23f','#ff7d72','#c99cf0'][k];for(let j=0;j<6;j++){const a=x+rnd()*22,b=y+rnd()*14;tuft(a,b+7,'#4d7a28',6);dab(c,a,b,3,3,col);dab(c,a,b,1,1,'#a85a10')}}
     else if(k<7){dab(c,x+6,y+8,22,9,'#1d3008',.3);for(let j=0;j<26;j++)dab(c,x+(rnd()-.5)*36,y-rnd()*16,8,5,['#376a24','#56902f','#8fbf3f'][Math.floor(j/9)])}
     else if(k<8){rock(x,y,6+rnd()*9);tuft(x-10,y+5,'#5d8a28')}
