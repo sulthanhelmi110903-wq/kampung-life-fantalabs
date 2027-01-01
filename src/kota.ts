@@ -461,12 +461,15 @@ export function makeKota(sc:Phaser.Scene,s:Save,say:(t:string)=>void,travel:(keK
     if(near.length>1)return{label:`${near.length} warga kota dekat: pilih`,run:()=>dialog('Pilih warga kota','Mau bicara dengan siapa?',[...near.map(n=>[NPCK[n.i][0],()=>talkKota(n.i)] as [string,()=>void]),['Batal',()=>{}]])};
     if(near.length)return{label:NPCK[near[0].i][0],run:()=>talkKota(near[0].i)};
   }
+  let fxT=0;
   function tick(dt:number,dark:number){
     night.setAlpha(dark*.42);
-    lamps.forEach((l,i)=>l.setAlpha(dark*(.8+Math.sin(sc.time.now/180+i)*.12)));
+    const fx=(fxT-=dt)<=0;if(fx)fxT=1/15;
+    if(fx)lamps.forEach((l,i)=>l.setAlpha(dark*(.8+Math.sin(sc.time.now/180+i)*.12)));
     const vFaktor=macet()?.38:1; // macet jam sibuk
     for(const car of cars){car.x+=car.getData('v')*vFaktor*dt;if(car.x>CX+CW+90)car.x=CX-90;if(car.x<CX-90)car.x=CX+CW+90}
     kereta.x+=260*dt;if(kereta.x>CX+CW+320)kereta.x=CX-320;
+    if(fx){
     // lampu lalu lintas berganti tiap 6 detik
     const fase=Math.floor(sc.time.now/2000)%3;
     tl.clear();tl.fillStyle(0x2b2b33).fillRoundedRect(CX+452,CY+548,26,74,6);
@@ -488,6 +491,7 @@ export function makeKota(sc:Phaser.Scene,s:Save,say:(t:string)=>void,travel:(keK
         rainG.lineBetween(rx,ry,rx-5,ry+16)}
       rainG.fillStyle(0x6cc8f5,.16);
       for(let i=0;i<14;i++)rainG.fillEllipse(ox-420+(i*173)%840,oy-200+(i*131)%420,70,13);
+    }
     }
     for(const n of knpcs){
       const dp=Math.hypot(n.x-s.x,n.y-s.y);

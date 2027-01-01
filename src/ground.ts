@@ -2,6 +2,21 @@ import {dab,brush,rnd,poly,grad} from './art';
 type C=CanvasRenderingContext2D;
 type Seg=[number,number,number,number,number];
 export const roads:Seg[]=[[0,900,1800,900,132],[1800,900,3800,900,100],[1470,900,1470,2950,88],[560,1990,560,2950,96],[0,2950,3800,2950,140],[3000,900,3000,1070,90],[560,200,560,1990,104],[1470,300,1470,860,100],[250,550,1150,550,82],[0,1945,1780,1945,112],[0,3660,3800,3660,96],[415,2950,415,3660,80],[1405,2950,1405,3660,80],[3580,900,3580,3660,84]]; // jalan Kampung Baru + penghubung + jalan timur tepi danau/pantai
+
+/** Jalur jalan lurus tertata ke tiap bangunan: jalan depan + cabang pintu,
+ * menyambung jalan utama. [x1,y1,x2,y2,lebar] */
+export const paths:Seg[]=[
+ [190,2560,1470,2560,54],[340,2460,340,2560,46],[800,2460,800,2560,46],[1240,2460,1240,2560,46], // puskesmas/balai/bank
+ [1470,2890,1900,2890,54],[1740,2820,1740,2890,46], // bengkel modif
+ [1405,3340,2320,3340,54],[2150,3280,2150,3340,46],[2150,3340,2150,3660,46], // sekolah baru
+ [340,2080,340,2240,46],[340,2140,560,2140,46], // hajatan ke lapangan/jalan
+ [350,950,350,1030,46],[900,990,900,1080,44],[690,800,690,900,46], // homestay/ronda/masjid besar
+ [2880,720,2880,900,46],[3200,420,3200,900,44],[3120,2950,3120,3120,46], // tambang/camping/pantai
+ [240,340,240,470,44],[1300,380,1300,550,46],[1665,380,1665,550,46],[900,2180,900,2260,46],[1280,2180,1280,2260,46], // rumah/warung/toko/balai lama/bengkel
+ [300,2770,300,2950,46],[1060,2720,1060,2950,54], // SD lama/terminal
+ [820,340,820,470,42],[280,720,280,830,42],[970,720,970,830,42], // rumah warga utara
+ ...[250,580,910,1240,1570,2280,2610,2940,3270,3600].map(x=>[x,3600,x,3660,42] as Seg), // Kampung Baru
+ [3580,1600,3580,1700,42]];
 export function paintGround(c:C,W:number,H:number,riverX:(y:number)=>number,keep:[number,number,number,number][]){
   c.lineCap=c.lineJoin='round';
   brush(c,0,0,W,H,'#7fa335',['#a9c146','#5c8a2c','#c9c653','#6f9a32'],18500);
@@ -30,6 +45,15 @@ export function paintGround(c:C,W:number,H:number,riverX:(y:number)=>number,keep
       const px=x+(rnd()-.5)*r.w*.9,py=y+(rnd()-.5)*r.w*.9,k=2+rnd()*3;dab(c,px+1,py+2,k,k*.7,'#6b4522');dab(c,px,py,k,k*.7,'#f0d9a8');
       for(const s of[-1,1])dab(c,x+s*r.w*.2,y+s*r.w*.2,5,4,'#7d5228',.3)}
     for(const[x,y]of r.p)for(const s of[-1,1]){const v=r.w===104||r.w===100&&y<880;tuft(x+(v?s*r.w/2:rnd()*10),y+(v?rnd()*10:s*r.w/2+4),rnd()>.5?'#5d8a28':'#a3bd3e',11)}}
+  // jalur bangunan: lurus, tepi batu, tengah tanah terang, pijakan
+  for(const[x1,y1,x2,y2,w]of paths){
+    c.strokeStyle='#8d7a36';c.lineWidth=w+14;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+    c.strokeStyle='#c49a58';c.lineWidth=w;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+    c.strokeStyle='#dcb878';c.lineWidth=w*.62;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+    const L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/(L||1),uy=(y2-y1)/(L||1);
+    for(let d=14;d<L;d+=30){const px=x1+ux*d,py=y1+uy*d;
+      dab(c,px-uy*(w/2+2),py+ux*(w/2+2),5,4,'#9a8a72');dab(c,px+uy*(w/2+2),py-ux*(w/2+2),5,4,'#9a8a72');
+      dab(c,px,py,9,5,'#e8cf9a',.8)}}
   const river=(w:number,col:string)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(let y=-20;y<=H+20;y+=20)c.lineTo(riverX(y),y);c.stroke()};
   river(272,'#6f8a35');river(236,'#c3a468');river(208,'#63c2c0');river(160,'#349fb4');river(80,'#1f7798');
   for(let y=0;y<H;y+=4){c.strokeStyle=rnd()>.4?'#e6ffffaa':'#14577066';c.lineWidth=2;c.beginPath();c.arc(riverX(y)+(rnd()-.5)*180,y,6+rnd()*13,.5,2.6);c.stroke()}

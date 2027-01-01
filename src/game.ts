@@ -229,7 +229,7 @@ export class Game extends Phaser.Scene{
     if(input.act){input.act=false;if(out)this.leave();else if(who.length)this.talkNear(who,hot);else if(hot)this.use(hot.act)}
     if((this.toastT-=dt)<0)this.toast.textContent=out?'Keluar: tekan Aksi / E':who.length>1?`${who.length} warga dekat: tekan Aksi / E untuk memilih`:who.length?`${who[0].name}: tekan Aksi / E`:hot?`${hot.label}: tekan Aksi / E`:'';
   }
-  private errs=0;
+  private errs=0;private fpsAcc=0;private fpsN=0;private ecoAuto=false;
   update(_:number,ms:number){
     try{this.frame(ms);this.hidup.tick(Math.min(ms,50)/1000,this.s.minutes/60,this.weather,this.night_(),this.room?this.roomId:this.sitting?'saung':this.s.usaha.kota?'kota':'')}
     catch(e){if(this.errs++<5)console.error('frame',e)}
@@ -238,6 +238,8 @@ export class Game extends Phaser.Scene{
   private roomId='';
   private frame(ms:number){
     if(innerHeight>innerWidth){input.x=input.y=0;input.run=false;return}
+    if(!this.ecoAuto&&(this.water||this.d4||this.amb)){this.fpsAcc+=ms;if(++this.fpsN>=240){const avg=this.fpsAcc/this.fpsN;this.fpsAcc=0;this.fpsN=0;
+      if(avg>30){this.ecoAuto=true;this.water=undefined;this.d4=undefined;this.amb=undefined;this.say('Mode hemat otomatis aktif agar tidak lag.')}}}
     const dt=Math.min(ms,50)/1000,gm=dt*.4,s=this.s;
     if(this.sitting&&input.act&&!isOpen()){input.act=false;this.stand()}
     const a=isOpen()||this.sitting?{x:0,y:0,run:false}:axis(),moving=Math.hypot(a.x,a.y)>.15;
