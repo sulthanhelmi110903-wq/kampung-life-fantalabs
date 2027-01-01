@@ -71,7 +71,7 @@ export class Game extends Phaser.Scene{
     if(u.pmcKopi)this.solids.push({x:2850-72,y:1960-96,w:144,h:90});
     if(u.pmcToilet)this.solids.push({x:3160-48,y:1960-92,w:96,h:86});
     this.solids.push(...USAHA4_SOLIDS(u)); // bengkel las/salon/laundry bertabrakan persis visual
-    this.solids.push(...USAHA5_SOLIDS(u)); // 10 usaha baru + Toko Serba Ada bertabrakan persis visual
+    this.solids.push(...USAHA5_SOLIDS(u)); // 11 usaha baru (termasuk Depot Air Isi Ulang di ruko) + Toko Serba Ada bertabrakan persis visual
     // tabrakan pohon kecil di zona lahan/usaha ikut dibersihkan
     this.solids=this.solids.filter(o=>!(o.w<=34&&o.h<=24&&clearZones.some(r=>o.x+o.w/2>r.x&&o.x+o.w/2<r.x+r.w&&o.y+o.h/2>r.y&&o.y+o.h/2<r.y+r.h)))
     this.rooms=makeRooms(this);

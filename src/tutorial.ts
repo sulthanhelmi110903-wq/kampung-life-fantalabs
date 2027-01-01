@@ -14,7 +14,7 @@ export const TUR:[string,number,number,string][]=[
  ['Sekolah',330,2920,'SD Sukamaju: anak-anak warga sekolah pagi, pulang siang, main sore, ngaji, lalu pulang.'],
  ['Terminal',1050,2895,'Terminal: bus ke Kota Sebelah, ojek desa, dan titik antar paket. Di kota ada mal, bank, kampus, RS, dan grosir bahan usaha.'],
  ['Lahan & Warungmu',2495,2760,'Depan lahan pemain: beli lahan, bangun rumah dan warung di sini. Di samping warung bisa dibangun Toko Serba Ada, ruko besar segala kebutuhan usaha.'],
- ['Perumahan & Usaha Baru',715,5750,'Perumahan baru: 10 usaha (kelontong, bengkel motor, warung kopi, toko bangunan, peternakan telur, kebun buah, jasa antar, sewa alat, toko pakaian, apotek & jamu). Kamu bisa bangun sendiri atau warga membuka usahanya; pelanggan dan pemilik berjalan sungguhan.'],
+ ['Perumahan & Usaha Baru',715,5750,'Perumahan baru: 11 usaha (kelontong, bengkel motor, warung kopi, toko bangunan, peternakan telur, kebun buah, jasa antar, sewa alat, toko pakaian, apotek & jamu, dan Depot Air Isi Ulang di ruko Blok I1). Kamu bisa bangun sendiri atau warga membuka usahanya; pelanggan dan pemilik berjalan sungguhan.'],
 ];
 export function makeTutorial(s:Save,say:(t:string)=>void){
   const u=s.usaha,save=()=>storeSave(s);

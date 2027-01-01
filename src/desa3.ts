@@ -32,7 +32,7 @@ export function makeDesa3(sc:Phaser.Scene,s:Save,say:(t:string)=>void){
   },DPR);
   for(const[l,i]of LOTS.map((l,i)=>[l,i] as const)){
     const milikPemain=l.x===RUKO_PEMAIN.x&&l.y===RUKO_PEMAIN.y;
-    if(terpakai.has(i)||(i>=5&&i<=14)||(milikPemain&&u.rukoDesa))continue; // lot 5-14: 10 usaha baru (usaha5)
+    if(terpakai.has(i)||(i>=5&&i<=14)||i===21||(milikPemain&&u.rukoDesa))continue; // lot 5-14 + lot ruko 21: 11 usaha baru (usaha5, termasuk Depot Air Isi Ulang)
     sc.add.image(l.x,l.y+40,'lotkosong').setOrigin(.5,1).setDepth(l.y+40).setScale(1/DPR);
     papan(l.x,l.y+96,`${l.blok} • ${l.jenis==='ruko'?'lahan ruko':'lahan rumah'}`,'#2f5a44');
   }

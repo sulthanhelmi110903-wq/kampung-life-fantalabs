@@ -164,7 +164,7 @@ export function makeUsaha(sc:Phaser.Scene,s:Save,say:(t:string)=>void,extra:[str
       `<b>Penghasilan kerja &amp; lainnya</b> (kerja, misi, jual hasil tani/ikan): ${rp(kerja)}<br>`+
       `<b>Penghasilan warung/bisnis</b>: ${rp(bisnis)}<br>`+
       `&nbsp;&nbsp;Warung utama: ${rp(q.income)} · Cabang desa/kota/menu musiman/online: ${rp(u.pendapatan)} · Royalti waralaba: ${rp(u.waralabaPendapatan)} · Kos/kolam/pabrik: ${rp(u.pendapatan2)} · Pemancingan: ${rp(u.pmcPendapatan)}<br>`+
-      `&nbsp;&nbsp;10 usaha baru milikmu: ${rp(u5pend)} · Toko Serba Ada: ${rp(u.tokoPend)} (gaji karyawan toko ${rp(u.tokoGaji)})<br>`+
+      `&nbsp;&nbsp;11 usaha baru milikmu (termasuk Depot Air Isi Ulang): ${rp(u5pend)} · Toko Serba Ada: ${rp(u.tokoPend)} (gaji karyawan toko ${rp(u.tokoGaji)})<br>`+
       `&nbsp;&nbsp;Bengkel las: ${rp(u.lasPendapatan)} · Salon: ${rp(u.salonPendapatan)} · Laundry: ${rp(u.laundryPendapatan)} (pembukuan terpisah per usaha)<br>Ruko desa: ${rp(u.rukoDesaPendapatan)} · Sumur bor: ${rp(u.sumurBorPendapatan)} · Tagihan listrik: ${rp(u.listrikTagihan)}<br>`+
       `<b>Modal usaha</b>: ${rp(modalUsaha)} (warung ${rp(modalWarung)} + cabang/karyawan/tower ${rp(u.modal)} + kos/kolam/pabrik ${rp(u.modal2)} + pemancingan ${rp(u.pmcModal)})<br>`+
       `Kota besar: gaji kantor & kerja kota ${rp(u.kotaGaji)} (penghasilan kerja) · bisnis kota ${rp(u.kotaBisnis)} · modal kota ${rp(u.kotaModal)} · biaya kota ${rp(u.kotaBiaya)} · pinjaman bank ${rp(u.pinjam)}<br>`+
